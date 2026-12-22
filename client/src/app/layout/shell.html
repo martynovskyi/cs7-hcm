@@ -1,0 +1,18 @@
+<mat-sidenav-container class="container">
+  <mat-sidenav mode="over" [opened]="isMobile() && drawerOpen()" (closedStart)="drawerOpen.set(false)">
+    <nav aria-label="Навігація" class="drawer">
+      <mat-nav-list>
+        @for (item of navItems(); track item.path) {
+          <button mat-list-item type="button" [disabled]="!item.enabled" (click)="navigateFromDrawer(item.path)">{{ item.label }}</button>
+        }
+      </mat-nav-list>
+      <span class="version">v{{ version }}</span>
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content class="content">
+    <app-top-bar [isMobile]="isMobile()" (menuClick)="drawerOpen.set(true)" />
+    <main class="main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

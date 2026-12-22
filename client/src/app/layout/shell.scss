@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: transparent;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  height: 100%;
+}
+
+.version {
+  margin-top: auto;
+  padding: 16px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// Centered content column with side borders, like the React version.
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 1126px;
+  max-width: 100%;
+  margin-inline: auto;
+  border-inline: 1px solid var(--mat-sys-outline-variant);
+  box-sizing: border-box;
+
+  > :not(router-outlet) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+}

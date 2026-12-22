@@ -1,0 +1,19 @@
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h1>Вхід</h1>
+
+  <mat-form-field>
+    <mat-label>Логін</mat-label>
+    <input matInput id="login" formControlName="login" autocomplete="username" required />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Пароль</mat-label>
+    <input matInput id="password" formControlName="password" type="password" autocomplete="current-password" required />
+  </mat-form-field>
+
+  @if (error()) {
+    <app-alert severity="error">{{ error() }}</app-alert>
+  }
+
+  <button mat-flat-button class="submit" type="submit" [disabled]="loading()">{{ loading() ? 'Вхід…' : 'Увійти' }}</button>
+</form>

@@ -1,0 +1,62 @@
+<th scope="row">{{ label() }}</th>
+<td>
+  @if (editing()) {
+    <mat-form-field subscriptSizing="dynamic">
+      @if (options(); as opts) {
+        <mat-select [aria-label]="label()" [ngModel]="draft()" (ngModelChange)="draft.set($event)" [disabled]="saving()">
+          @for (option of opts; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      } @else if (multiline()) {
+        <textarea
+          matInput
+          rows="3"
+          [attr.aria-label]="label()"
+          [attr.minlength]="minLength()"
+          [attr.maxlength]="maxLength()"
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          [disabled]="saving()"
+        ></textarea>
+      } @else {
+        <input
+          matInput
+          [attr.aria-label]="label()"
+          [attr.minlength]="minLength()"
+          [attr.maxlength]="maxLength()"
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          [disabled]="saving()"
+        />
+      }
+      @if (error()) {
+        <mat-hint class="error-hint" role="alert">{{ error() }}</mat-hint>
+      } @else if (hint()) {
+        <mat-hint>{{ hint() }}</mat-hint>
+      }
+    </mat-form-field>
+  } @else {
+    <ng-content>{{ value() }}</ng-content>
+  }
+</td>
+<td class="actions">
+  @if (editable()) {
+    @if (editing()) {
+      <button mat-icon-button type="button" [disabled]="saving()" (click)="save()" [attr.aria-label]="'Зберегти ' + label().toLowerCase()">
+        @if (saving()) {
+          <mat-progress-spinner mode="indeterminate" diameter="16" />
+        } @else {
+          <mat-icon>check</mat-icon>
+        }
+      </button>
+      <button mat-icon-button type="button" [disabled]="saving()" (click)="cancelEdit()" [attr.aria-label]="'Скасувати редагування ' + label().toLowerCase()">
+        <mat-icon>close</mat-icon>
+      </button>
+    } @else {
+      <button mat-icon-button type="button" [disabled]="disabled()" (click)="startEdit()" [attr.aria-label]="'Редагувати ' + label().toLowerCase()">
+        <mat-icon>edit</mat-icon>
+      </button>
+    }
+  }
+</td>

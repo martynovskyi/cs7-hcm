@@ -1,0 +1,76 @@
+<div class="page">
+  <div class="header">
+    <h1 class="page-title">Користувачі</h1>
+    <button mat-flat-button type="button" [disabled]="!canWrite()" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Створити
+    </button>
+  </div>
+
+  @if (list.error()) {
+    <app-alert severity="error" class="error">Не вдалося завантажити список</app-alert>
+  }
+
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      placeholder="Пошук за логіном, ім'ям або прізвищем"
+      [value]="searchInput()"
+      (input)="onSearchInput($any($event.target).value)"
+    />
+  </mat-form-field>
+
+  <div class="outlined-panel">
+    <table mat-table [dataSource]="list.isLoading() ? [] : rows()">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let a">{{ a.id }}</td>
+      </ng-container>
+      <ng-container matColumnDef="login">
+        <th mat-header-cell *matHeaderCellDef>Логін</th>
+        <td mat-cell *matCellDef="let a">{{ a.login }}</td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let a">{{ a.email ?? '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Ім'я</th>
+        <td mat-cell *matCellDef="let a">{{ a.name ?? '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="surname">
+        <th mat-header-cell *matHeaderCellDef>Прізвище</th>
+        <td mat-cell *matCellDef="let a">{{ a.surname ?? '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Статус</th>
+        <td mat-cell *matCellDef="let a"><app-status-chip [status]="a.status" /></td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+        <td mat-cell *matCellDef="let a" class="actions">
+          <button mat-icon-button type="button" [disabled]="!canWrite()" [attr.aria-label]="'Редагувати ' + a.login" (click)="edit(a, $event)">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" class="row" (click)="open(row)"></tr>
+    </table>
+
+    @if (list.isLoading()) {
+      <div class="loading"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+    }
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="onPage($event)"
+    />
+  </div>
+</div>

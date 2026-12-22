@@ -1,0 +1,155 @@
+@use '@angular/material' as mat;
+@use '@fontsource-variable/montserrat';
+
+// Brand palette:
+// fern green brand primary, french-blue accent, platinum borders, gold-tinted header.
+// The dark variant uses the lighter/darker steps of the same scales.
+// `color-scheme` + light-dark() follow the OS preference.
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        tertiary: mat.$violet-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: "'Montserrat Variable', system-ui, 'Segoe UI', Roboto, sans-serif",
+        brand-family: "'Montserrat Variable', system-ui, 'Segoe UI', Roboto, sans-serif",
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      // fern-600 / fern-400
+      primary: light-dark(#478b41, #7abe74),
+      on-primary: light-dark(#ffffff, #0c180b),
+      primary-container: light-dark(#d7ecd4, #244521),
+      on-primary-container: light-dark(#0d1f05, #eef7ee),
+      // french-blue accent
+      tertiary: light-dark(#5654ab, #9998cd),
+      surface: light-dark(#ffffff, #0c180b),
+      surface-container-lowest: light-dark(#ffffff, #0c180b),
+      surface-container-low: light-dark(#ffffff, #122310),
+      surface-container: light-dark(#ffffff, #122310),
+      surface-container-high: light-dark(#ffffff, #122310),
+      surface-container-highest: light-dark(#f2f2ef, #182d21),
+      on-surface: light-dark(#0d1f05, #eef7ee),
+      on-surface-variant: light-dark(#626263, #b5b5b0),
+      outline: light-dark(#9e9e99, #3f6b3a),
+      outline-variant: light-dark(#cececa, #244521),
+      corner-extra-small: 8px,
+      corner-small: 8px,
+      corner-medium: 8px,
+    )
+  );
+
+  // App-level tokens not covered by Material's system variables.
+  --app-header-bg: light-dark(#fff8cc, #182d21);
+  --app-header-fg: light-dark(#0d1f05, #eef7ee);
+  --app-success: light-dark(#2e7d32, #66bb6a);
+  --app-success-bg: light-dark(#edf7ed, #10291a);
+  --app-error: light-dark(#d32f2f, #f44336);
+  --app-error-bg: light-dark(#fdeded, #2b1111);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+}
+
+app-root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+// Shared page scaffolding used by feature pages.
+.page {
+  padding: 32px;
+
+  @media (max-width: 599.98px) {
+    padding: 16px;
+  }
+}
+
+.page-title {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+  font-weight: 600;
+}
+
+.outlined-panel {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+// Two-column "label | value" layout used in dialogs and the account detail card.
+.attr-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    width: 30%;
+    font-weight: 400;
+    color: var(--mat-sys-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  tr:last-child th,
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .mat-mdc-form-field {
+    width: 100%;
+  }
+}
+
+// Removes the reserved hint/error space under compact form fields inside tables.
+.compact-field .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.helper-text {
+  margin: 8px 0 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// Destructive actions (block account, log out).
+.danger {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-error),
+      filled-label-text-color: var(--mat-sys-on-error),
+      outlined-label-text-color: var(--mat-sys-error),
+      outlined-outline-color: var(--mat-sys-error),
+    )
+  );
+}
+

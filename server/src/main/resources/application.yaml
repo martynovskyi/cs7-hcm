@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: cs7-hcm
+  config:
+    # Local development: the repo-root .env (the server runs from server/).
+    import: optional:file:../.env[.properties]
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    # docker/initdb creates the initial schema, so an existing database is taken as version 0 and
+    # only the scripts in db/migration are applied on top of it.
+    baseline-on-migrate: true
+    baseline-version: 0
+  jackson:
+    mapper:
+      allow-coercion-of-scalars: false
+    deserialization:
+      accept-float-as-int: false
+
+server:
+  port: ${PORT:5000}
+  # The app sits behind two reverse proxies; resolve the visitor address from X-Forwarded-For.
+  forward-headers-strategy: native
+  shutdown: graceful
+
+app:
+  database-url: ${DATABASE_URL}
+  jwt-secret: ${JWT_SECRET}
+  refresh-secret: ${REFRESH_SECRET}
+  client-dist: ${CLIENT_DIST:../client/dist}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:info}
+  pattern:
+    # %kvp prints the structured fields; the prod profile logs JSON instead.
+    console: "%d{HH:mm:ss.SSS} %clr(%5p) %clr(%-36.36logger{36}){cyan} : %m %kvp%n%wEx"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+logging:
+  structured:
+    format:
+      console: logstash

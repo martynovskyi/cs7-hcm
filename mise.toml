@@ -1,0 +1,4 @@
+[tools]
+# Keep in sync with NODE_VERSION and JAVA_VERSION in Dockerfile
+node = "26"
+java = "25"

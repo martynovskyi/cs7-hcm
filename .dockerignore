@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/build
+**/.gradle
+**/.git
+**/*.log
+
+.env
+.env.*
+!**/.env.example
+
+docker
+docs
+.claude
+*.md
+test-all.ps1

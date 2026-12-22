@@ -1,0 +1,64 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Редагувати користувача' : 'Новий користувач' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    @if (error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
+    }
+    <table class="attr-table">
+      <tbody>
+        <tr>
+          <th scope="row">Логін</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput formControlName="login" aria-label="Логін" autocomplete="username" required minlength="5" maxlength="32" />
+            </mat-form-field>
+          </td>
+        </tr>
+        @if (!isEdit) {
+          <tr>
+            <th scope="row">Пароль</th>
+            <td>
+              <mat-form-field class="compact-field">
+                <input matInput formControlName="password" type="password" aria-label="Пароль" autocomplete="new-password" required minlength="8" maxlength="64" />
+              </mat-form-field>
+            </td>
+          </tr>
+        }
+        <tr>
+          <th scope="row">Email</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput formControlName="email" type="email" aria-label="Email" />
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Ім'я</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput formControlName="name" aria-label="Ім'я" maxlength="255" />
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Прізвище</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput formControlName="surname" aria-label="Прізвище" maxlength="255" />
+            </mat-form-field>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="loading()" (click)="dialogRef.close()">Скасувати</button>
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      @if (isEdit) {
+        {{ loading() ? 'Збереження…' : 'Зберегти' }}
+      } @else {
+        {{ loading() ? 'Створення…' : 'Створити' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

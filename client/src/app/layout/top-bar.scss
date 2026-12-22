@@ -1,0 +1,45 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+.top-bar {
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: var(--app-header-bg),
+      container-text-color: var(--app-header-fg),
+    )
+  );
+
+  gap: 4px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.nav-button,
+.user-button {
+  @include mat.button-overrides((text-label-text-color: var(--app-header-fg)));
+}
+
+.spacer {
+  flex: 1;
+}
+
+.version {
+  margin-right: 8px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.menu-username {
+  padding: 8px 16px;
+  font: var(--mat-sys-title-small);
+}
+
+.logout {
+  color: var(--mat-sys-error);
+
+  .mat-icon {
+    color: var(--mat-sys-error);
+  }
+}

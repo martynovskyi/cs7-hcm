@@ -1,0 +1,60 @@
+## Spec
+
+### Summary
+Assign/unassign roles on an existing account as account manager
+
+### Actors / permissions
+- Any user with `identity:write` permission can call API
+- On UI, the roles edit action is disabled for non `identity:write` permission
+- Reuses the `identity:write` gate already used by `account-mngmt-edit`/`account-mngmt-change-password` — no new permission
+
+### API contract
+GET `/api/v1/roles`
+Auth mandatory, requires `identity:write`
+
+PATCH `/api/v1/accounts/:id/roles`
+Auth mandatory
+
+#### Body (`PATCH .../roles`)
+- `roleIds` — `number[]`, the full desired set of role ids for the account (replaces the current set, not a delta)
+
+#### Responses (`GET /api/v1/roles`)
+- `200` - returns all roles (`id`, `name`), used to populate the assignment picker
+- `401` - caller is unauthorized
+- `403` - caller does not have permission
+- `500` - server failed to handle request
+
+#### Responses (`PATCH .../roles`)
+- `200` - roles updated, returns `{ roles: string[] }` — the account's current role names after the change
+- `400` - validation not passed (`roleIds` missing/not an array, or contains a non-integer)
+- `401` - caller is unauthorized
+- `403` - caller does not have permission
+- `404` - account with given `id` does not exist, or `roleIds` contains an id that doesn't exist
+- `500` - server failed to handle request
+
+### Data model
+- No new tables/columns; uses existing `identity.account_role` join table
+- `RoleDto.listByAccount` (current roles), `RoleDto.assignToAccount`, `RoleDto.unassignFromAccount` are already implemented and currently unused — this feature wires them up
+- `RoleDto.list()` (already implemented, currently unused) backs the new `GET /api/v1/roles` endpoint
+
+### Business rules
+- validate `roleIds`: must be an array of integers (empty array is valid — clears all roles from the account)
+- account must exist, otherwise `404`
+- every id in `roleIds` must reference an existing role, otherwise `404`
+- diff the requested set against `RoleDto.listByAccount(id)`: call `assignToAccount` for ids newly present, `unassignFromAccount` for ids no longer present; unchanged ids are left untouched
+- identify caller and pass as `createdBy` on newly assigned `account_role` rows
+- role/permission changes only take effect on the affected account's next login or token refresh — unlike `account-mngmt-change-password`, this does not revoke existing refresh tokens/sessions
+- refresh the roles chips on the account detail page after save
+
+### UI
+- Add "Ролі" button in action bar on the account detail page (`AccountDetail.tsx`), gated by `identity:write`, hidden/disabled when `id == null` (not shown on `/me`)
+- Clicking opens a popup with a multi-select (checkbox list) of all roles from `GET /api/v1/roles`, pre-checked with the account's current roles
+- Save calls `PATCH /api/v1/accounts/:id/roles` with the selected role ids; on success, close the popup, update the "Ролі" chips from the response, and show a brief confirmation (snackbar/alert), matching the pattern used by `account-mngmt-edit`
+- On `400`/`404`, surface the server's message in the popup the same way the create/edit popups do
+- No confirmation dialog on removing a role from the set — selection state in the popup is the single source of truth until "Save" is pressed
+
+### Out of scope
+- creating, renaming, or deleting roles themselves, and managing role→permission assignments — a separate role-management feature area
+- self-service role changes (a user editing their own roles) — always account-manager driven, no `/me/roles` endpoint
+- forcing re-login or revoking sessions when roles change
+- audit/history log of role changes beyond `account_role.created_by`/`created_at`

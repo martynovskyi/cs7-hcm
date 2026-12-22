@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>Заблокувати обліковий запис</h2>
+<form (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    @if (error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
+    }
+    <p>
+      Користувача <strong>{{ data.login }}</strong> буде розлогінено на всіх пристроях. Щоб підтвердити, введіть логін
+      облікового запису.
+    </p>
+    <mat-form-field class="full-width">
+      <mat-label>Логін</mat-label>
+      <input matInput name="confirmLogin" autocomplete="off" required [ngModel]="confirmLogin()" (ngModelChange)="confirmLogin.set($event)" />
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="loading()" (click)="dialogRef.close()">Скасувати</button>
+    <button mat-flat-button class="danger" type="submit" [disabled]="loading() || !matches()">
+      {{ loading() ? 'Блокування…' : 'Заблокувати' }}
+    </button>
+  </mat-dialog-actions>
+</form>

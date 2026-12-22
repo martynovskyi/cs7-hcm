@@ -1,0 +1,6 @@
+# Overrides anything a developer has in ../.env.
+app:
+  database-url: postgresql://test:test@localhost:1/test
+  jwt-secret: test-jwt-secret-0123456789-0123456789
+  refresh-secret: test-refresh-secret-0123456789-01234567
+  client-dist: src/test/resources/client-dist
