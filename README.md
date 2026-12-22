@@ -1,16 +1,27 @@
 # CS7 HCM
 
-Internal web service for document management.
+Open-source, self-hosted web service for document management.
 
 ## DB Init
 
-`docker compose up -d postgres` runs the scripts in `docker/initdb/` on first start: the `identity` schema plus a `master` account (Admin role). Its default password is stored only as a bcrypt hash in `02_seed-identity.sql`; change it after the first login.
+`docker compose up -d postgres` runs the scripts in `docker/initdb/` on first start: the `identity` schema plus a `master` account (Admin role). On its first start the server generates a random password for `master` and prints it once in its log (look for `one-time password`); you must change it at the first login.
 
 Later schema changes are Flyway scripts in `server/src/main/resources/db/migration`; the server applies pending ones when it starts. Create one with `.\migrate.ps1 create <name>`.
 
 ## Development
 
 `mise install` provides Node 26 and JDK 25. Run `.\gradlew.bat bootRun` in `server/` (port 5000) and `npm run dev` in `client/` (port 4200).
+
+## Deployment
+
+`docker compose up -d` needs a `.env` file next to `docker-compose.yml` with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET` and `REFRESH_SECRET` (two different random values of at least 32 characters, e.g. `openssl rand -hex 32`).
+
+- **HTTPS**: the app itself speaks plain HTTP, so put a reverse proxy with HTTPS in front. Port 8080 listens on `127.0.0.1` only; set `APP_BIND` if the proxy runs on another host, and keep the port closed to everyone else.
+- **`TRUSTED_PROXIES`**: a regular expression matching the IP addresses of your reverse proxies as the app sees them, e.g. `172[.]18[.]0[.]1`. `X-Forwarded-For` is ignored from any other address. Without it, all visitors appear to come from the proxy and share one login limit (100 failed attempts in 15 minutes). List every proxy in the chain, but never a range that also contains visitors. To find the address, look at `remoteAddress` in the request log.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Release
 
@@ -23,3 +34,7 @@ Bumps `version.json`, runs lint and tests, then commits, tags `v0.2.0` and pushe
 ```bash
 docker pull ghcr.io/martynovskyi/cs7-hcm:latest   # or :0.2 / :0.2.0
 ```
+
+## License
+
+[Apache License 2.0](LICENSE)

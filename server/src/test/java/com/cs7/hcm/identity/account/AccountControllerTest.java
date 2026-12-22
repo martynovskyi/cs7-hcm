@@ -16,6 +16,7 @@ import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.errors.ErrorCode;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -224,5 +225,22 @@ class AccountControllerTest extends ApiTest {
                 .hasStatus(404).bodyJson().isStrictlyEqualTo("{\"error\":\"Обліковий запис не знайдено\"}");
         assertThat(send(GET, BASE + "/2", read(), null))
                 .hasStatus(500).bodyJson().isStrictlyEqualTo("{\"error\":\"Внутрішня помилка сервера\"}");
+    }
+
+    @Test
+    void disabledAccountIs401EvenWithALiveToken() {
+        String token = token("identity:read", "identity:write");
+        given(access.permissions(USER_ID)).willReturn(Optional.empty());
+
+        assertThat(send(GET, "/api/v1/accounts", token, null)).hasStatus(401);
+        assertThat(send(GET, "/api/v1/accounts/me", token, null)).hasStatus(401);
+    }
+
+    @Test
+    void permissionsComeFromTheAccountNotTheToken() {
+        String token = token("identity:read", "identity:write");
+        given(access.permissions(USER_ID)).willReturn(Optional.of(List.of()));
+
+        assertThat(send(GET, "/api/v1/accounts", token, null)).hasStatus(403);
     }
 }

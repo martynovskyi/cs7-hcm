@@ -8,7 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 // Deletes are bulk queries so that removing an already removed token is a no-op, not an error.
 interface RefreshTokenRepository extends JpaRepository<RefreshToken, String> {
 
-    boolean existsByTokenAndExpiresAtAfter(String token, Instant now);
+    /** Returns 1 for exactly one of any concurrent callers, 0 for the others. */
+    @Modifying
+    @Query("delete from RefreshToken t where t.token = :token and t.expiresAt > :now")
+    int deleteValidToken(String token, Instant now);
+
+    @Modifying
+    @Query("delete from RefreshToken t where t.expiresAt <= :now")
+    int deleteExpired(Instant now);
 
     @Modifying
     @Query("delete from RefreshToken t where t.token = :token")

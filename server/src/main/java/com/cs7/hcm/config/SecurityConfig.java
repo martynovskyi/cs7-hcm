@@ -2,6 +2,7 @@ package com.cs7.hcm.config;
 
 import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.errors.ErrorResponse;
+import com.cs7.hcm.shared.AccountAccess;
 import com.cs7.hcm.shared.SignService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -9,15 +10,18 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -49,7 +53,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
-    SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiChain(HttpSecurity http, AccountAccess access) throws Exception {
         return stateless(http.securityMatcher("/api/**"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/accounts/me", "/api/v1/accounts/me/password").authenticated()
@@ -59,7 +63,7 @@ public class SecurityConfig {
                         .hasAuthority(Permissions.IDENTITY_WRITE)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(permissionsConverter()))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(accountConverter(access)))
                         .authenticationEntryPoint((req, res, ex) -> write(res, HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED))
                         .accessDeniedHandler((req, res, ex) -> write(res, HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN)))
                 .build();
@@ -90,13 +94,14 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
     }
 
-    private static JwtAuthenticationConverter permissionsConverter() {
-        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
-        authorities.setAuthoritiesClaimName("permissions");
-        authorities.setAuthorityPrefix("");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authorities);
-        return converter;
+    // The token only identifies the account. Its status and permissions are read on each request, so
+    // disabling an account or changing its roles works at once, not when the token expires.
+    private static Converter<Jwt, JwtAuthenticationToken> accountConverter(AccountAccess access) {
+        return jwt -> {
+            List<String> permissions = access.permissions(Integer.parseInt(jwt.getSubject()))
+                    .orElseThrow(() -> new InvalidBearerTokenException("Account is disabled or missing"));
+            return new JwtAuthenticationToken(jwt, AuthorityUtils.createAuthorityList(permissions));
+        };
     }
 
     private void write(HttpServletResponse response, HttpStatus status, ErrorCode code) throws IOException {

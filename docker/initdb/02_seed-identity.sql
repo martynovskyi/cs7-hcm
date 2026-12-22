@@ -1,5 +1,7 @@
+-- '!' is not a valid hash, so nobody can sign in until the server replaces it on first start
+-- (InitialPasswordSetup) and prints the generated password in its log.
 INSERT INTO identity.account (login, password_hash, name, created_by, updated_by)
-VALUES ('master', '$2b$10$qCJrk5w0vOttCFldTvltZ.qlYcOky3JZQMAhGvs31TTrORHWwiN6G', 'Master', 1000, 1000)
+VALUES ('master', '!', 'Master', 1000, 1000)
 ON CONFLICT (login) DO NOTHING;
 
 DO $$

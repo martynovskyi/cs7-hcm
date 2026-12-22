@@ -184,9 +184,21 @@ class AccountServiceTest {
         verifyNoInteractions(refreshTokens);
 
         given(signService.comparePassword("current", "old-hash")).willReturn(true);
+        assertFails(HttpStatus.BAD_REQUEST, ErrorCode.NEW_PASSWORD_SAME,
+                () -> service.changeMyPassword(1000, "current", "current"));
+        ReflectionTestUtils.setField(account, "mustChangePassword", true);
         service.changeMyPassword(1000, "current", "newpass1");
         assertThat(account.getPasswordHash()).isEqualTo("new-hash");
+        assertThat(account.isMustChangePassword()).isFalse();
         verify(refreshTokens).revokeAllForAccount(1000);
+    }
+
+    @Test
+    void findEnabledSkipsDisabledAccounts() {
+        assertThat(service.findEnabled(1000)).contains(account);
+        ReflectionTestUtils.setField(account, "status", AccountStatus.DISABLED);
+        assertThat(service.findEnabled(1000)).isEmpty();
+        assertThat(service.findEnabled(9)).isEmpty();
     }
 
     @Test

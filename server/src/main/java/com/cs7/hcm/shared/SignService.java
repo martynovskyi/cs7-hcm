@@ -35,6 +35,7 @@ public class SignService {
     private final JwtEncoder accessEncoder;
     private final JwtEncoder refreshEncoder;
     private final JwtDecoder refreshDecoder;
+    private final String dummyHash = bcrypt(UUID.randomUUID().toString());
 
     public SignService(AppProperties properties) {
         accessEncoder = new NimbusJwtEncoder(new ImmutableSecret<>(key(properties.jwtSecret())));
@@ -52,7 +53,16 @@ public class SignService {
         return BCrypt.checkpw(password, hash);
     }
 
+    /** Takes as long as a real comparison, so response time does not reveal whether a login exists. */
+    public void compareWithDummy(String password) {
+        comparePassword(password, dummyHash);
+    }
+
     public String hashPassword(String password) {
+        return bcrypt(password);
+    }
+
+    private static String bcrypt(String password) {
         // bcrypt only reads the first 72 bytes and Spring rejects anything longer, but a valid
         // 64-character Cyrillic password takes 128 bytes, so cut it the way bcrypt would.
         byte[] bytes = password.getBytes(StandardCharsets.UTF_8);
@@ -60,10 +70,12 @@ public class SignService {
         return BCrypt.hashpw(used, BCrypt.gensalt("$2b", BCRYPT_COST));
     }
 
-    public String signAccessToken(int accountId, String login, List<String> roles, List<String> permissions) {
+    public String signAccessToken(
+            int accountId, String login, List<String> roles, List<String> permissions, boolean mustChangePassword) {
         return sign(accessEncoder, claims(accountId, login, ACCESS_TOKEN_TTL)
                 .claim("roles", roles)
-                .claim("permissions", permissions));
+                .claim("permissions", permissions)
+                .claim("mustChangePassword", mustChangePassword));
     }
 
     public String signRefreshToken(int accountId, String login) {

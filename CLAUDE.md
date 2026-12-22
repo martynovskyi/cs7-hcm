@@ -1,8 +1,20 @@
 # CLAUDE.md
 
-CS7 HCM — internal web service for document management. Currently has only the identity features (accounts, auth, roles, permissions).
+CS7 HCM — open-source, self-hosted web service for document management. Currently has only the identity features (accounts, auth, roles, permissions).
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Open-source rules
+
+The code, git history, issues, CI logs and Docker images are to be treated as public, and strangers run the app on their own servers.
+
+- **Nothing private in the repo**: no secrets, real personal data, customer names, or internal hostnames/IPs, including in tests, seeds, docs, screenshots and commit messages. Use made-up data and `example.com`. A secret that was ever committed must be replaced, not just deleted.
+- **Secure by default**: a fresh install must be safe without reading the docs. Do not add shared default passwords or keys, and do not expose ports or endpoints more widely than needed. Never rely on attackers not knowing the code.
+- **Nothing specific to one organization**: make such values settings with sensible defaults, and add new environment variables to `server/.env.example`.
+- **Upgrades must work for others**: never edit a released migration; add a new one. Call out breaking changes to the API, settings or schema.
+- **Dependencies and copied code**: check that the license allows redistribution and is compatible with the project's license (Apache-2.0); keep required notices. Ask before adding anything copyleft or without a license.
+- **Security issues**: do not describe an unfixed vulnerability in public issues, PRs, commits, `TODO.md` or docs.
+- **Docs for newcomers**: when setup, settings or behaviour change, update `README.md`/`docs/` in the same change, without assuming inside knowledge.
 
 ## Project structure
 
@@ -48,7 +60,7 @@ In Git Bash, do not pipe `gradlew` output: the Gradle daemon keeps the pipe open
 - **Components**: standalone, `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/signals, built-in control flow (`@if`/`@for`). Reactive forms (`NonNullableFormBuilder`) for multi-field forms.
 - **Build env**: `src/environments/environment.ts` (swapped for `environment.stage.ts` by the `stage` configuration). App version comes from the root `version.json` (`shared/app-version.ts`).
 
-**Server**: Spring Boot app, entry point `HcmApplication`, package root `com.cs7.hcm`. Settings are in `src/main/resources/application.yaml`, bound to `config/AppProperties`; values come from environment variables or the repo-root `.env` (`DATABASE_URL`, `JWT_SECRET`, `REFRESH_SECRET`, optional `PORT`, `LOG_LEVEL`, `CLIENT_DIST`). It also serves the built client, falling back to `index.html` for non-`/api` paths. The `prod` profile switches logs to JSON.
+**Server**: Spring Boot app, entry point `HcmApplication`, package root `com.cs7.hcm`. Settings are in `src/main/resources/application.yaml`, bound to `config/AppProperties`; values come from environment variables or the repo-root `.env` (`DATABASE_URL`, `JWT_SECRET`, `REFRESH_SECRET`, optional `PORT`, `LOG_LEVEL`, `CLIENT_DIST`, `TRUSTED_PROXIES`). It also serves the built client, falling back to `index.html` for non-`/api` paths. The `prod` profile switches logs to JSON.
 
 **No shared code** between client and server — they are fully separate workspaces with no cross-imports. (Each workspace has its own internal `shared/`, described below — that's intra-workspace only.)
 
@@ -75,7 +87,7 @@ controller  →  service  →  repository  →  db
 | **Service** (`FooService`) | Business logic. `@Transactional` on the class, `readOnly = true` on reads. Returns response records, not entities, where the entity holds anything private. |
 | **Repository** (`FooRepository`) | Spring Data JPA interface. Database access only. |
 
-- **Permissions** are declared per path in `config/SecurityConfig`, not with `@PreAuthorize`, so that 403 is decided before the body is validated. A new route needs only a signed-in user until you add a rule there.
+- **Permissions** are declared per path in `config/SecurityConfig`, not with `@PreAuthorize`, so that 403 is decided before the body is validated. A new route needs only a signed-in user until you add a rule there. The access token only identifies the caller: account status and permissions are read from the database on every request (`shared/AccountAccess`).
 - `@CurrentUserId int userId` injects the caller's account id.
 - JSON keeps the existing names: `created_at`-style for database fields (`@JsonProperty`), timestamps formatted with `UtcTime.JSON_PATTERN`.
 
@@ -89,7 +101,7 @@ Request bodies are records in `<Feature>Requests` with Bean Validation annotatio
 
 ### Logging
 
-Use SLF4J with structured fields, never `System.out`. Do not log tokens, passwords or request headers.
+Use SLF4J with structured fields, never `System.out`. Do not log tokens, passwords or request headers (sole exception: the one-time password in `InitialPasswordSetup`).
 
 ```java
 log.atInfo().addKeyValue("accountId", id).log("Account password changed by owner");

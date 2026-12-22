@@ -9,7 +9,9 @@ export function makeToken(payload: object): string {
   return `${encode({ alg: 'none' })}.${encode(payload)}.sig`;
 }
 
-export function signIn(payload: { id?: number; login?: string; permissions?: string[] }) {
+// Like the server's tokens, carries the account id as the `sub` string.
+export function signIn({ id, ...claims }: { id?: number; login?: string; permissions?: string[]; mustChangePassword?: boolean }) {
+  const payload = id === undefined ? claims : { sub: String(id), ...claims };
   window.localStorage.setItem('accessToken', makeToken(payload));
   window.localStorage.setItem('refreshToken', 'refresh-1');
 }

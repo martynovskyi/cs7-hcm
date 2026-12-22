@@ -56,6 +56,11 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
+    public Optional<Account> findEnabled(int id) {
+        return accounts.findById(id).filter(a -> a.getStatus() != AccountStatus.DISABLED);
+    }
+
+    @Transactional(readOnly = true)
     AccountResponses.Detail findById(int id) {
         Account account = require(id);
         return AccountResponses.Detail.of(account, roleNames(id));
@@ -93,6 +98,9 @@ public class AccountService {
         Account account = accounts.findById(id)
                 .filter(a -> signService.comparePassword(currentPassword, a.getPasswordHash()))
                 .orElseThrow(() -> new AppException(HttpStatus.BAD_REQUEST, ErrorCode.CURRENT_PASSWORD_INCORRECT));
+        if (currentPassword.equals(newPassword)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.NEW_PASSWORD_SAME);
+        }
 
         account.changePasswordHash(signService.hashPassword(newPassword), id);
         refreshTokens.revokeAllForAccount(id);

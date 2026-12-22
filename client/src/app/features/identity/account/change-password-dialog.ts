@@ -2,13 +2,18 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
-import { MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatFormField } from '@angular/material/form-field';
 import type { ErrorStateMatcher } from '@angular/material/core';
 import { MatInput } from '@angular/material/input';
 import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
 import { AccountService } from './account.service';
+
+export interface ChangePasswordDialogData {
+  // The generated password must be replaced: the dialog can only be left by changing it or logging out.
+  forced?: boolean;
+}
 
 // Signed-in user changes their own password. Closes with `true` once changed — the caller
 // logs out, since the server revokes the user's sessions.
@@ -21,6 +26,7 @@ import { AccountService } from './account.service';
 export class ChangePasswordDialog {
   protected readonly dialogRef = inject<MatDialogRef<ChangePasswordDialog, boolean>>(MatDialogRef);
   private readonly accounts = inject(AccountService);
+  protected readonly forced = inject<ChangePasswordDialogData | null>(MAT_DIALOG_DATA)?.forced ?? false;
 
   protected readonly loading = signal(false);
   protected readonly error = signal('');
@@ -58,6 +64,6 @@ export class ChangePasswordDialog {
 
   private setLoading(loading: boolean): void {
     this.loading.set(loading);
-    this.dialogRef.disableClose = loading;
+    this.dialogRef.disableClose = loading || this.forced;
   }
 }

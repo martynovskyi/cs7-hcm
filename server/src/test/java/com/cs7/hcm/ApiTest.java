@@ -1,14 +1,19 @@
 package com.cs7.hcm;
 
+import static org.mockito.BDDMockito.given;
+
 import com.cs7.hcm.config.JacksonConfig;
 import com.cs7.hcm.config.SecurityConfig;
+import com.cs7.hcm.shared.AccountAccess;
 import com.cs7.hcm.shared.SignService;
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -24,8 +29,13 @@ public abstract class ApiTest {
     @Autowired
     protected SignService signService;
 
+    @MockitoBean
+    protected AccountAccess access;
+
+    /** Signs in USER_ID with these permissions; replaces those of an earlier call. */
     protected String token(String... permissions) {
-        return signService.signAccessToken(USER_ID, "test-user", List.of("Role"), List.of(permissions));
+        given(access.permissions(USER_ID)).willReturn(Optional.of(List.of(permissions)));
+        return signService.signAccessToken(USER_ID, "test-user", List.of("Role"), List.of(permissions), false);
     }
 
     /** Sends a request; {@code token} and {@code body} may be null. */

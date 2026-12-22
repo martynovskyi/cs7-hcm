@@ -3,7 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { screen } from '@testing-library/angular';
+import { screen, waitFor } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { expectRequest, signIn } from '../test/helpers';
 import { routes } from './app.routes';
 
@@ -31,6 +32,25 @@ describe('app routes', () => {
     await navigate('/');
     expect(screen.getByRole('heading', { name: 'Ласкаво просимо до системи документообігу' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /test-user/ })).toBeInTheDocument();
+  });
+
+  it('forces a one-time password to be changed, then logs out', async () => {
+    signIn({ login: 'master', mustChangePassword: true });
+    const { router } = await navigate('/');
+    const user = userEvent.setup();
+    expect(await screen.findByRole('dialog')).toHaveTextContent('одноразовим паролем');
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Поточний пароль'), 'one-time1');
+    await user.type(screen.getByLabelText('Новий пароль'), 'newpass1');
+    await user.type(screen.getByLabelText('Підтвердження пароля'), 'newpass1');
+    await user.click(screen.getByRole('button', { name: 'Змінити' }));
+    (await expectRequest('/api/v1/accounts/me/password')).flush(null);
+
+    await waitFor(() => expect(router.url).toBe('/login'));
+    expect(localStorage.getItem('accessToken')).toBeNull();
   });
 
   it('renders the accounts page at /accounts', async () => {

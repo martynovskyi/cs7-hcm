@@ -7,6 +7,7 @@ public enum ErrorCode {
     ACCOUNT_EMAIL_EXISTS("Обліковий запис з такою електронною поштою вже існує"),
     DEFAULT_ROLE_NOT_CONFIGURED("Роль за замовчуванням не налаштована"),
     CURRENT_PASSWORD_INCORRECT("Поточний пароль невірний"),
+    NEW_PASSWORD_SAME("Новий пароль має відрізнятися від поточного"),
     CANNOT_CHANGE_OWN_STATUS("Неможливо змінити статус власного облікового запису"),
     ROLE_NOT_FOUND("Роль не знайдено"),
     ROLE_NAME_EXISTS("Роль з такою назвою вже існує"),
@@ -15,6 +16,7 @@ public enum ErrorCode {
     FORBIDDEN("Доступ заборонено"),
     UNAUTHORIZED("Необхідна автентифікація"),
     INVALID_CREDENTIALS("Невірний логін або пароль"),
+    TOO_MANY_LOGIN_ATTEMPTS("Забагато спроб входу. Спробуйте за 15 хвилин"),
     INVALID_REFRESH_TOKEN("Недійсний токен оновлення"),
     INVALID_REQUEST("Некоректний запит"),
     INTERNAL_SERVER_ERROR("Внутрішня помилка сервера");

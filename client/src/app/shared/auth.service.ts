@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, finalize, map, of, shareReplay } from 'rxjs';
+import { Observable, catchError, defer, finalize, firstValueFrom, from, map, of, shareReplay } from 'rxjs';
 
 export interface Tokens {
   accessToken: string;
@@ -12,22 +12,30 @@ export interface CurrentUser {
   id: number | undefined;
   login: string;
   permissions: string[];
+  mustChangePassword: boolean;
 }
 
 const ACCESS_KEY = 'accessToken';
 const REFRESH_KEY = 'refreshToken';
+const REFRESH_LOCK = 'auth-refresh';
 
 export function decodeToken(accessToken: string): CurrentUser {
   try {
     const part = accessToken.split('.')[1] ?? '';
     const payload = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as {
-      id?: number;
+      sub?: string;
       login?: string;
       permissions?: string[];
+      mustChangePassword?: boolean;
     };
-    return { id: payload.id, login: payload.login ?? '', permissions: payload.permissions ?? [] };
+    return {
+      id: payload.sub ? Number(payload.sub) : undefined,
+      login: payload.login ?? '',
+      permissions: payload.permissions ?? [],
+      mustChangePassword: payload.mustChangePassword ?? false,
+    };
   } catch {
-    return { id: undefined, login: '', permissions: [] };
+    return { id: undefined, login: '', permissions: [], mustChangePassword: false };
   }
 }
 
@@ -64,24 +72,45 @@ export class AuthService {
     );
   }
 
-  // Exchanges the refresh token for a new pair. Concurrent callers share one request.
+  // Exchanges the refresh token for a new pair. Concurrent callers share one request. A refresh token
+  // works only once, so tabs take turns (where Web Locks exist: HTTPS or localhost) and reuse the
+  // pair another tab has just fetched.
   refresh(): Observable<boolean> {
+    if (!this.tokens()) return of(false);
+    const locks = (navigator as Partial<Navigator>).locks;
+    const exchange = defer(() => this.exchangeRefreshToken());
+    this.refreshInFlight ??= (
+      locks ? defer(() => from(locks.request(REFRESH_LOCK, () => firstValueFrom(exchange)))) : exchange
+    ).pipe(
+      finalize(() => {
+        this.refreshInFlight = null;
+      }),
+      shareReplay(1),
+    );
+    return this.refreshInFlight;
+  }
+
+  private exchangeRefreshToken(): Observable<boolean> {
+    if (this.adoptStoredTokens()) return of(true);
     const current = this.tokens();
     if (!current) return of(false);
-    this.refreshInFlight ??= this.http
-      .post<Tokens>('/api/v1/auth/refresh', { refreshToken: current.refreshToken })
-      .pipe(
-        map((tokens) => {
-          this.setTokens(tokens);
-          return true;
-        }),
-        catchError(() => of(false)),
-        finalize(() => {
-          this.refreshInFlight = null;
-        }),
-        shareReplay(1),
-      );
-    return this.refreshInFlight;
+    return this.http.post<Tokens>('/api/v1/auth/refresh', { refreshToken: current.refreshToken }).pipe(
+      map((tokens) => {
+        this.setTokens(tokens);
+        return true;
+      }),
+      catchError(() => of(this.adoptStoredTokens())),
+    );
+  }
+
+  // Takes over a newer pair stored by another tab, unless that tab signed in as someone else.
+  private adoptStoredTokens(): boolean {
+    const current = this.tokens();
+    const stored = loadStoredTokens();
+    if (!current || !stored || stored.refreshToken === current.refreshToken) return false;
+    if (decodeToken(stored.accessToken).id !== decodeToken(current.accessToken).id) return false;
+    this.tokens.set(stored);
+    return true;
   }
 
   logout(): void {

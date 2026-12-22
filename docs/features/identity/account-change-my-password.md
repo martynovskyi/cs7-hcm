@@ -19,7 +19,7 @@ Auth mandatory
 
 #### Responses
 - `204` - password updated, no body
-- `400` - validation not passed, or `currentPassword` does not match the account's current password
+- `400` - validation not passed, or `currentPassword` does not match the account's current password, or the new password equals the current one
 - `401` - caller is unauthorized
 - `500` - server failed to handle request
 
@@ -42,6 +42,7 @@ No `403`/`404`: a valid access token already implies the account exists; no perm
 - revoke all of the caller's refresh tokens on success (reuse `RefreshTokenService.revokeAllForAccount`), forcing re-login
   everywhere including the current session — mirrors `account-mngmt-change-password`
 - does not change `status`
+- clears `must_change_password`; while it is set (generated `master` password) the account has no permissions, and the UI shows this popup without a way to skip it, other than logging out
 
 ### UI
 - Wire up the existing "Змінити пароль" menu item in the top bar's account menu (`TopBar.tsx`, currently a no-op `MenuItem`
