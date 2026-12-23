@@ -43,7 +43,7 @@ Auth mandatory
 - every id in `roleIds` must reference an existing role, otherwise `404`
 - diff the requested set against `RoleDto.listByAccount(id)`: call `assignToAccount` for ids newly present, `unassignFromAccount` for ids no longer present; unchanged ids are left untouched
 - identify caller and pass as `createdBy` on newly assigned `account_role` rows
-- role/permission changes only take effect on the affected account's next login or token refresh — unlike `account-mngmt-change-password`, this does not revoke existing refresh tokens/sessions
+- the server applies role/permission changes at once (permissions are read from the database on every request); the affected user's UI catches up on the next token refresh — unlike `account-mngmt-change-password`, this does not revoke existing refresh tokens/sessions
 - refresh the roles chips on the account detail page after save
 
 ### UI

@@ -33,7 +33,7 @@ Auth mandatory
 - account must exist, otherwise `404`
 - caller cannot target their own account id (`req.userId === id`), otherwise `400` — prevents an account manager from locking themselves out
 - identify caller and set `updated_by`
-- setting `status: 'disabled'` revokes all of the target account's refresh tokens (`RefreshTokenService.revokeAllForAccount`), forcing immediate logout everywhere, mirroring `account-mngmt-change-password`; any still-live access token simply expires naturally (max a few minutes) since access tokens aren't individually revocable
+- setting `status: 'disabled'` revokes all of the target account's refresh tokens (`RefreshTokenService.revokeAllForAccount`), forcing immediate logout everywhere, mirroring `account-mngmt-change-password`; a still-live access token stops working at once too, because the account status is checked on every request
 - setting `status: 'active'` does not revoke sessions
 - no-op is allowed: setting the account to the status it already has still updates `updated_by`/`updated_at`
 - refresh the status chip on the account detail page after the change

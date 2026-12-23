@@ -7,7 +7,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      # Local access only; the app reaches the database over the compose network.
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
       - ./docker/initdb:/docker-entrypoint-initdb.d:ro
@@ -32,8 +33,11 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       REFRESH_SECRET: ${REFRESH_SECRET}
       PORT: 8080
+      # Regular expression for the reverse proxies' IP addresses, see README.md.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127[.]0[.]0[.]1}
     ports:
-      - "8080:8080"
+      # Local only, for a reverse proxy with HTTPS on this host. Set APP_BIND to listen elsewhere.
+      - "${APP_BIND:-127.0.0.1}:8080:8080"
 
 volumes:
   postgres_data:

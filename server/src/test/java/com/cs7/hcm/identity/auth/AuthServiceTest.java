@@ -1,12 +1,15 @@
 package com.cs7.hcm.identity.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
+import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.identity.account.Account;
 import com.cs7.hcm.identity.account.AccountService;
 import com.cs7.hcm.identity.account.AccountStatus;
@@ -33,11 +36,14 @@ import org.springframework.test.util.ReflectionTestUtils;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class AuthServiceTest {
 
+    private static final String IP = "10.0.0.1";
+
     @Mock AccountService accounts;
     @Mock RoleRepository roles;
     @Mock PermissionRepository permissions;
     @Mock SignService signService;
     @Mock RefreshTokenService refreshTokens;
+    @Mock LoginThrottle throttle;
     @InjectMocks AuthService service;
 
     private final Account account = new Account("test-user", "hash", null, null, null, 1);
@@ -46,14 +52,15 @@ class AuthServiceTest {
     void setUp() {
         ReflectionTestUtils.setField(account, "id", 1);
         status(AccountStatus.ACTIVE);
+        given(throttle.tryAcquire(any(), any())).willReturn(true);
         given(accounts.findByLogin("test-user")).willReturn(Optional.of(account));
         given(roles.listByAccount(1)).willReturn(List.of(new Role("Admin", 1)));
         given(permissions.namesByAccount(1)).willReturn(List.of("identity:read"));
         given(signService.comparePassword("right", "hash")).willReturn(true);
-        given(signService.signAccessToken(1, "test-user", List.of("Admin"), List.of("identity:read")))
+        given(signService.signAccessToken(1, "test-user", List.of("Admin"), List.of("identity:read"), false))
                 .willReturn("access");
         given(signService.signRefreshToken(1, "test-user")).willReturn("new-refresh");
-        given(refreshTokens.isValid("refresh")).willReturn(true);
+        given(refreshTokens.consume("refresh")).willReturn(true);
         Jwt jwt = Jwt.withTokenValue("refresh").header("alg", "HS256").claim("login", "test-user").build();
         given(signService.verifyRefreshToken("refresh")).willReturn(jwt);
     }
@@ -64,7 +71,7 @@ class AuthServiceTest {
 
     @Test
     void loginIssuesAndStoresTokens() {
-        assertThat(service.login("test-user", "right")).contains(new Tokens("access", "new-refresh"));
+        assertThat(service.login("test-user", "right", IP)).contains(new Tokens("access", "new-refresh"));
         verify(refreshTokens).store("new-refresh", 1);
         verify(accounts, never()).activate(anyInt());
     }
@@ -72,23 +79,55 @@ class AuthServiceTest {
     @Test
     void firstLoginActivatesTheAccount() {
         status(AccountStatus.NEW);
-        assertThat(service.login("test-user", "right")).isPresent();
+        assertThat(service.login("test-user", "right", IP)).isPresent();
         verify(accounts).activate(1);
     }
 
     @Test
     void loginFailsForUnknownUserWrongPasswordOrDisabledAccount() {
-        assertThat(service.login("nobody", "right")).isEmpty();
-        assertThat(service.login("test-user", "wrong")).isEmpty();
+        assertThat(service.login("nobody", "right", IP)).isEmpty();
+        assertThat(service.login("test-user", "wrong", IP)).isEmpty();
         status(AccountStatus.DISABLED);
-        assertThat(service.login("test-user", "right")).isEmpty();
+        assertThat(service.login("test-user", "right", IP)).isEmpty();
         verify(refreshTokens, never()).store(any(), anyInt());
+    }
+
+    @Test
+    void throttledLoginDoesNotCheckThePassword() {
+        given(throttle.tryAcquire("test-user", IP)).willReturn(false);
+
+        assertThatThrownBy(() -> service.login("test-user", "right", IP))
+                .isInstanceOfSatisfying(AppException.class, e -> assertThat(e.status().value()).isEqualTo(429));
+        verifyNoInteractions(accounts, signService);
+    }
+
+    @Test
+    void onlyASuccessfulLoginResetsTheThrottle() {
+        service.login("test-user", "wrong", IP);
+        verify(throttle, never()).succeeded(any(), any());
+
+        service.login("test-user", "right", IP);
+        verify(throttle).succeeded("test-user", IP);
+    }
+
+    @Test
+    void oneTimePasswordGivesATokenWithoutPermissions() {
+        ReflectionTestUtils.setField(account, "mustChangePassword", true);
+        given(signService.signAccessToken(1, "test-user", List.of("Admin"), List.of(), true)).willReturn("limited");
+
+        assertThat(service.login("test-user", "right", IP)).contains(new Tokens("limited", "new-refresh"));
+    }
+
+    @Test
+    void unknownLoginStillSpendsTimeOnAPasswordCheck() {
+        service.login("nobody", "right", IP);
+        verify(signService).compareWithDummy("right");
     }
 
     @Test
     void refreshReplacesTheToken() {
         assertThat(service.refresh("refresh")).contains(new Tokens("access", "new-refresh"));
-        verify(refreshTokens).revoke("refresh");
+        verify(refreshTokens).consume("refresh");
         verify(refreshTokens).store("new-refresh", 1);
     }
 
@@ -99,17 +138,17 @@ class AuthServiceTest {
     }
 
     @Test
-    void refreshRevokesTokensThatDoNotVerify() {
+    void refreshRejectsTokensThatDoNotVerify() {
         given(signService.verifyRefreshToken("refresh")).willThrow(new BadJwtException("bad"));
         assertThat(service.refresh("refresh")).isEmpty();
-        verify(refreshTokens).revoke("refresh");
+        verify(refreshTokens).consume("refresh");
     }
 
     @Test
-    void refreshRevokesTheTokenOfADisabledAccount() {
+    void refreshUsesUpTheTokenOfADisabledAccount() {
         status(AccountStatus.DISABLED);
         assertThat(service.refresh("refresh")).isEmpty();
-        verify(refreshTokens).revoke("refresh");
+        verify(refreshTokens).consume("refresh");
         verify(refreshTokens, never()).store(any(), anyInt());
     }
 

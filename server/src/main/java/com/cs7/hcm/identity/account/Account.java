@@ -21,6 +21,7 @@ public class Account {
     private Integer id;
     private String login;
     private String passwordHash;
+    private boolean mustChangePassword;
     private String name;
     private String surname;
     private String email;
@@ -52,6 +53,7 @@ public class Account {
 
     void changePasswordHash(String passwordHash, int updatedBy) {
         this.passwordHash = passwordHash;
+        this.mustChangePassword = false;
         touch(updatedBy);
     }
 
@@ -77,6 +79,10 @@ public class Account {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
     }
 
     public String getName() {

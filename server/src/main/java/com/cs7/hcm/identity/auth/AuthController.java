@@ -2,6 +2,7 @@ package com.cs7.hcm.identity.auth;
 
 import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.errors.ErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,8 +22,8 @@ class AuthController {
     }
 
     @PostMapping("/login")
-    Tokens login(@Valid @RequestBody AuthRequests.Login body) {
-        return authService.login(body.login(), body.password())
+    Tokens login(@Valid @RequestBody AuthRequests.Login body, HttpServletRequest request) {
+        return authService.login(body.login(), body.password(), request.getRemoteAddr())
                 .orElseThrow(() -> new AppException(HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_CREDENTIALS));
     }
 

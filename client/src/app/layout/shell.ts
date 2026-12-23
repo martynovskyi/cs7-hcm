@@ -1,12 +1,15 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
 import { MatListItem, MatNavList } from '@angular/material/list';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { Router, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
+import { ChangePasswordDialog, type ChangePasswordDialogData } from '@/features/identity/account/change-password-dialog';
 import { APP_VERSION } from '@/shared/app-version';
 import { AuthService } from '@/shared/auth.service';
+import { FORM_DIALOG } from '@/shared/dialog';
 import { NAV_ITEMS } from './nav-items';
 import { TopBar } from './top-bar';
 
@@ -21,6 +24,7 @@ import { TopBar } from './top-bar';
 export class Shell {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   protected readonly version = APP_VERSION;
   // Same breakpoint as MUI's theme.breakpoints.down('md') in the React version.
   protected readonly isMobile = toSignal(
@@ -34,6 +38,22 @@ export class Shell {
     const permissions = this.auth.user()?.permissions ?? [];
     return NAV_ITEMS.map((item) => ({ ...item, enabled: permissions.includes(item.permission) }));
   });
+
+  constructor() {
+    if (this.auth.user()?.mustChangePassword) afterNextRender(() => this.forcePasswordChange());
+  }
+
+  // Either way out ends the session: the server revokes it on success, and "Вийти" logs out.
+  private forcePasswordChange(): void {
+    this.dialog
+      .open<ChangePasswordDialog, ChangePasswordDialogData, boolean>(ChangePasswordDialog, {
+        ...FORM_DIALOG,
+        disableClose: true,
+        data: { forced: true },
+      })
+      .afterClosed()
+      .subscribe(() => this.auth.logout());
+  }
 
   protected navigateFromDrawer(path: string): void {
     this.drawerOpen.set(false);

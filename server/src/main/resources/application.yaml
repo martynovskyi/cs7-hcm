@@ -21,8 +21,12 @@ spring:
 
 server:
   port: ${PORT:5000}
-  # The app sits behind two reverse proxies; resolve the visitor address from X-Forwarded-For.
+  # X-Forwarded-* headers are believed only from the proxies in TRUSTED_PROXIES (a regular expression
+  # matching their IP addresses); from anyone else they are ignored, as they can be forged.
   forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: ${TRUSTED_PROXIES:127[.]0[.]0[.]1|0:0:0:0:0:0:0:1|::1}
   shutdown: graceful
 
 app:

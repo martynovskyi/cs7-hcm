@@ -33,11 +33,12 @@ class SignServiceTest {
 
     @Test
     void accessTokenCarriesIdentityAndIsNotARefreshToken() {
-        String token = service.signAccessToken(1, "test-user", List.of("admin"), List.of("read"));
+        String token = service.signAccessToken(1, "test-user", List.of("admin"), List.of("read"), true);
 
         var jwt = SignService.decoder(JWT_SECRET).decode(token);
         assertThat(jwt.getSubject()).isEqualTo("1");
         assertThat(jwt.getClaimAsStringList("permissions")).containsExactly("read");
+        assertThat(jwt.getClaimAsBoolean("mustChangePassword")).isTrue();
         assertThatThrownBy(() -> service.verifyRefreshToken(token)).isInstanceOf(JwtException.class);
     }
 

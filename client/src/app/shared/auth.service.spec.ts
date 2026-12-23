@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { makeToken, signIn } from '../../test/helpers';
 import { AuthService, decodeToken } from './auth.service';
 
@@ -14,15 +15,17 @@ function setup() {
 
 describe('decodeToken', () => {
   it('reads id, login and permissions from the JWT payload', () => {
-    expect(decodeToken(makeToken({ id: 3, login: 'admin', permissions: ['identity:read'] }))).toEqual({
+    expect(decodeToken(makeToken({ sub: '3', login: 'admin', permissions: ['identity:read'] }))).toEqual({
       id: 3,
       login: 'admin',
       permissions: ['identity:read'],
+      mustChangePassword: false,
     });
+    expect(decodeToken(makeToken({ mustChangePassword: true })).mustChangePassword).toBe(true);
   });
 
   it('returns an empty user for a malformed token', () => {
-    expect(decodeToken('garbage')).toEqual({ id: undefined, login: '', permissions: [] });
+    expect(decodeToken('garbage')).toEqual({ id: undefined, login: '', permissions: [], mustChangePassword: false });
   });
 });
 
@@ -82,6 +85,62 @@ describe('AuthService', () => {
     http.expectOne('/api/v1/auth/refresh').flush(null, { status: 401, statusText: 'Unauthorized' });
 
     expect(result).toBe(false);
+  });
+
+  it('refresh reuses the pair another tab has already fetched', () => {
+    signIn({ id: 1, login: 'u' });
+    const { auth, http } = setup();
+    localStorage.setItem('accessToken', makeToken({ sub: '1', login: 'u', v: 2 }));
+    localStorage.setItem('refreshToken', 'refresh-2');
+    let result: boolean | undefined;
+
+    auth.refresh().subscribe((r) => (result = r));
+
+    http.expectNone('/api/v1/auth/refresh');
+    expect(result).toBe(true);
+    expect(auth.tokens()?.refreshToken).toBe('refresh-2');
+  });
+
+  it('refresh survives losing the race to another tab', () => {
+    signIn({ id: 1, login: 'u' });
+    const { auth, http } = setup();
+    let result: boolean | undefined;
+
+    auth.refresh().subscribe((r) => (result = r));
+    const req = http.expectOne('/api/v1/auth/refresh');
+    localStorage.setItem('refreshToken', 'refresh-2');
+    req.flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(result).toBe(true);
+    expect(auth.tokens()?.refreshToken).toBe('refresh-2');
+  });
+
+  it('refresh does not switch to another account signed in from another tab', () => {
+    signIn({ id: 1, login: 'u' });
+    const { auth, http } = setup();
+    signIn({ id: 2, login: 'other' });
+    localStorage.setItem('refreshToken', 'refresh-other');
+
+    auth.refresh().subscribe();
+
+    expect(http.expectOne('/api/v1/auth/refresh').request.body).toEqual({ refreshToken: 'refresh-1' });
+    expect(auth.user()?.login).toBe('u');
+  });
+
+  it('refresh takes the cross-tab lock when the browser has one', async () => {
+    const request = vi.fn((_name: string, run: () => Promise<boolean>) => run());
+    Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
+    try {
+      signIn({ id: 1, login: 'u' });
+      const { auth, http } = setup();
+      const result = firstValueFrom(auth.refresh());
+      http.expectOne('/api/v1/auth/refresh').flush({ accessToken: makeToken({ sub: '1' }), refreshToken: 'refresh-2' });
+
+      expect(await result).toBe(true);
+      expect(request).toHaveBeenCalledOnce();
+    } finally {
+      Reflect.deleteProperty(navigator, 'locks');
+    }
   });
 
   it('logout revokes the refresh token, clears the session and goes to /login', () => {
