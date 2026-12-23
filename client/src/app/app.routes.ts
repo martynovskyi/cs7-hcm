@@ -17,6 +17,10 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', loadComponent: () => import('./layout/home').then((m) => m.Home) },
       { path: 'people', loadComponent: () => import('./features/people/person/people').then((m) => m.People) },
       {
+        path: 'people/import',
+        loadComponent: () => import('./features/people/person-import/person-import').then((m) => m.PersonImport),
+      },
+      {
         path: 'people/:id',
         loadComponent: () => import('./features/people/person/person-detail').then((m) => m.PersonDetail),
       },

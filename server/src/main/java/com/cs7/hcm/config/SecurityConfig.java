@@ -81,6 +81,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/people").hasAuthority(Permissions.PERSON_CREATE)
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/people/*").hasAuthority(Permissions.PERSON_UPDATE)
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/people/*").hasAuthority(Permissions.PERSON_DELETE)
+                        // An import shows existing people and may both add and change them.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/people/import", "/api/v1/people/import/preview")
+                        .hasAllAuthorities(
+                                Permissions.PERSON_READ, Permissions.PERSON_CREATE, Permissions.PERSON_UPDATE)
                         // A new route is closed to everyone until it gets a rule above.
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

@@ -52,6 +52,8 @@ export class People {
   protected readonly columns = ['full_name', 'birth_date', 'actions'];
   protected readonly canCreate = computed(() => this.auth.hasPermission('person:create'));
   protected readonly canUpdate = computed(() => this.auth.hasPermission('person:update'));
+  // An import may both add and change people.
+  protected readonly canImport = computed(() => this.canCreate() && this.canUpdate());
   protected readonly pageIndex = signal(0);
   protected readonly pageSize = signal(20);
   protected readonly searchInput = signal('');

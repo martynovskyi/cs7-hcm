@@ -3,6 +3,7 @@ package com.cs7.hcm.people.person;
 import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.shared.PageQuery;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,12 @@ public class PersonService {
                 found.getTotalElements(),
                 query.page(),
                 query.limit());
+    }
+
+    /** Everyone, for comparing with imported data. */
+    @Transactional(readOnly = true)
+    List<PersonResponses.Summary> listAll() {
+        return people.findAll(Sort.by("id")).stream().map(PersonResponses.Summary::of).toList();
     }
 
     @Transactional(readOnly = true)

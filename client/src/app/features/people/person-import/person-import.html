@@ -1,0 +1,144 @@
+<div class="page">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+    <a routerLink="/people">Люди</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Імпорт</span>
+  </nav>
+
+  <div class="header">
+    <h1 class="page-title">Імпорт людей</h1>
+    <button mat-stroked-button type="button" [disabled]="!canImport() || loading()" (click)="file.click()">
+      <mat-icon>upload_file</mat-icon>
+      {{ preview() ? 'Вибрати інший файл' : 'Вибрати файл' }}
+    </button>
+    <input #file type="file" accept=".csv,text/csv" aria-label="Файл CSV" hidden (change)="choose(file)" />
+  </div>
+
+  @if (error()) {
+    <app-alert severity="error" class="block">{{ error() }}</app-alert>
+  }
+  @if (result(); as r) {
+    <app-alert severity="success" class="block">
+      Імпорт завершено. Створено: {{ r.created }}, оновлено: {{ r.updated }}
+      <a mat-button alertAction routerLink="/people">До списку</a>
+    </app-alert>
+  }
+
+  @if (!preview()) {
+    <div class="outlined-panel help">
+      <p>
+        Файл CSV до 2 МБ і 5000 записів. Перший рядок містить назви стовпців: <strong>Прізвище</strong>,
+        <strong>Ім'я</strong>, а також, за потреби, <strong>По батькові</strong> та <strong>Дата народження</strong>
+        (ДД.ММ.РРРР). Порядок стовпців довільний, інші стовпці ігноруються.
+      </p>
+      <p>Спочатку ви побачите, що знайдено у файлі. Дані збережуться лише після підтвердження.</p>
+    </div>
+  } @else {
+    <p class="block">
+      Файл: <strong>{{ fileName() }}</strong
+      >.
+      Схожих людей знайдено за прізвищем та ім'ям.
+    </p>
+
+    <mat-button-toggle-group
+      class="block"
+      aria-label="Показати записи"
+      hideSingleSelectionIndicator
+      [value]="filter()"
+      (change)="setFilter($event.value)"
+    >
+      <mat-button-toggle value="all">Усі: {{ rows().length }}</mat-button-toggle>
+      @for (s of counts(); track s.status) {
+        <mat-button-toggle [value]="s.status">{{ s.filterLabel }}: {{ s.count }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (undecided() > 0) {
+      <div class="bulk block" role="group" aria-label="Дія для всіх невирішених">
+        <span>Потребують рішення: {{ undecided() }}. Для всіх одразу:</span>
+        <button mat-button type="button" [disabled]="loading()" (click)="decideRest('update')">Оновити наявних</button>
+        <button mat-button type="button" [disabled]="loading()" (click)="decideRest('create')">Створити нових</button>
+        <button mat-button type="button" [disabled]="loading()" (click)="decideRest('skip')">Пропустити</button>
+      </div>
+    }
+
+    <div class="outlined-panel table-panel">
+      <table mat-table [dataSource]="visible()">
+        <ng-container matColumnDef="line">
+          <th mat-header-cell *matHeaderCellDef>Рядок</th>
+          <td mat-cell *matCellDef="let r">{{ r.line }}</td>
+        </ng-container>
+        <ng-container matColumnDef="person">
+          <th mat-header-cell *matHeaderCellDef>Прізвище, ім'я, по батькові</th>
+          <td mat-cell *matCellDef="let r">
+            {{ rowName(r) }}
+            @for (match of r.matches; track match.id) {
+              <div class="note">У системі: {{ describe(match) }}</div>
+            }
+            @if (r.duplicate_of) {
+              <div class="note">Схожий на рядок {{ r.duplicate_of }}</div>
+            }
+            @if (r.error) {
+              <div class="note error">{{ r.error }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="birth_date">
+          <th mat-header-cell *matHeaderCellDef>Дата народження</th>
+          <td mat-cell *matCellDef="let r">{{ rowDate(r) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Стан</th>
+          <td mat-cell *matCellDef="let r">{{ statusLabel(r) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="decision">
+          <th mat-header-cell *matHeaderCellDef>Дія</th>
+          <td mat-cell *matCellDef="let r">
+            @if (r.status === 'invalid') {
+              Буде пропущено
+            } @else {
+              <mat-form-field class="compact-field decision">
+                <mat-select
+                  [aria-label]="'Дія для рядка ' + r.line"
+                  placeholder="Виберіть дію"
+                  [value]="decisions().get(r.line)"
+                  [disabled]="loading()"
+                  (selectionChange)="decide(r, $event.value)"
+                >
+                  @for (match of r.matches; track match.id) {
+                    <mat-option [value]="match.id">Оновити: {{ describe(match) }}</mat-option>
+                  }
+                  <mat-option value="create">Створити нову людину</mat-option>
+                  <mat-option value="skip">Пропустити</mat-option>
+                </mat-select>
+              </mat-form-field>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+      <mat-paginator
+        [length]="filtered().length"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="onPage($event)"
+      />
+    </div>
+
+    <div class="footer">
+      <span>Буде створено: {{ toCreate() }}, оновлено: {{ toUpdate() }}, пропущено: {{ toSkip() }}</span>
+      <button mat-button type="button" [disabled]="loading()" (click)="reset()">Скасувати</button>
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="loading() || undecided() > 0 || toCreate() + toUpdate() === 0"
+        (click)="confirm()"
+      >
+        {{ loading() ? 'Імпорт…' : 'Імпортувати' }}
+      </button>
+    </div>
+  }
+</div>

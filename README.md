@@ -19,6 +19,8 @@ Later schema changes are Flyway scripts in `server/src/main/resources/db/migrati
 
 `mise install` provides Node 26 and JDK 25. Run `.\gradlew.bat bootRun` in `server/` (port 5000) and `npm run dev` in `client/` (port 4200).
 
+To start over with an empty database, run `./scripts/reset-db.ps1` (PowerShell 7). It deletes all data in the local Postgres container after asking; add `-Backup` to save a dump to the temp folder first.
+
 ## Deployment
 
 `docker compose up -d` needs a `.env` file next to `docker-compose.yml` with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET` and `REFRESH_SECRET` (two different random values of at least 32 characters, e.g. `openssl rand -hex 32`).

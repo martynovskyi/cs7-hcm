@@ -126,6 +126,16 @@ describe('People', () => {
     await expectRequest(FIRST_PAGE);
   });
 
+  it('offers the import only to those who may both create and update', async () => {
+    await renderPeople();
+    expect(screen.getByRole('button', { name: 'Імпорт' })).toBeEnabled();
+  });
+
+  it('disables the import without person:update', async () => {
+    await renderPeople(['person:read', 'person:create']);
+    expect(screen.getByRole('button', { name: 'Імпорт' })).toBeDisabled();
+  });
+
   it('opens the create dialog', async () => {
     const { user } = await renderPeople();
     await user.click(screen.getByRole('button', { name: 'Створити' }));

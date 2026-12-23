@@ -13,6 +13,11 @@ spring:
     # only the scripts in db/migration are applied on top of it.
     baseline-on-migrate: true
     baseline-version: 0
+  servlet:
+    multipart:
+      # People import; the limit is also named in ErrorCode and checked by the client.
+      max-file-size: 2MB
+      max-request-size: 3MB
   jackson:
     mapper:
       allow-coercion-of-scalars: false

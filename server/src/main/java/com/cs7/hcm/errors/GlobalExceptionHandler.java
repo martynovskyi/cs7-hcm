@@ -14,6 +14,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -38,6 +40,17 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler
     ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return respond(HttpStatusCode.valueOf(400), ErrorCode.INVALID_REQUEST);
+    }
+
+    // The import is the only upload in the API.
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException ex) {
+        return respond(HttpStatusCode.valueOf(413), ErrorCode.IMPORT_FILE_TOO_LARGE);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> handleBadUpload(MultipartException ex) {
         return respond(HttpStatusCode.valueOf(400), ErrorCode.INVALID_REQUEST);
     }
 

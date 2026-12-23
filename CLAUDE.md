@@ -68,7 +68,7 @@ In Git Bash, do not pipe `gradlew` output: the Gradle daemon keeps the pipe open
 
 Both workspaces group code by domain feature rather than by technical layer:
 
-- `server/src/main/java/com/cs7/hcm/<domain>/<feature>/` — e.g. `iam/account/` holds `AccountController`, `AccountService`, `AccountRepository`, the `Account` entity, and the `AccountRequests`/`AccountResponses` JSON records together, flat, no layer subfolders. Tests mirror the package under `src/test/java`. Keep classes package-private unless another feature needs them.
+- `server/src/main/java/com/cs7/hcm/<domain>/<feature>/` — e.g. `iam/account/` holds `AccountController`, `AccountService`, `AccountRepository`, the `Account` entity, and the `AccountRequests`/`AccountResponses` JSON records together, flat, no layer subfolders. Tests mirror the package under `src/test/java`. Package names are single lowercase words; a feature that would need several belongs inside an existing one (the people import is in `people/person/`). Keep classes package-private unless another feature needs them.
 - `client/src/app/features/<domain>/<feature>/` — e.g. `features/iam/account/` holds the feature's components (`accounts.ts` + `.html` + `.scss`), its `account.service.ts`, `account.types.ts`, and their `*.spec.ts` files. App chrome lives in `client/src/app/layout/`.
 - `com.cs7.hcm.shared` and `client/src/app/shared/` — code used across multiple features within that workspace (e.g. `SignService`, `RefreshTokenService` on the server; `shared/auth.service.ts`, `shared/alert.ts` on the client).
 - Cross-cutting server infra lives in `config/` (security, database, JSON, static client) and `errors/` (`AppException`, `ErrorCode`, `GlobalExceptionHandler`).

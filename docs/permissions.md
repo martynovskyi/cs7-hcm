@@ -21,6 +21,8 @@ A permission is `<area>:<operation>`, e.g. `person:update`. There are four opera
 | `role` | ✓ | ✓ | ✓ | ✓ |
 | `person` | ✓ | ✓ | ✓ | ✓ |
 
+Importing people needs `person:read`, `person:create` and `person:update` together.
+
 Accounts are blocked, not deleted, because other records refer to them. Blocking, resetting a password
 and giving or removing roles are `account:update`; choosing the roles also needs `role:read`. Nobody can
 hand out or take over access they do not have themselves (`GrantGuard`).

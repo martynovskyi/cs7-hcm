@@ -95,6 +95,9 @@ describe('app routes', () => {
 
     await harness.navigateByUrl('/people/7');
     await expectRequest('/api/v1/people/7');
+
+    await harness.navigateByUrl('/people/import');
+    expect(await screen.findByRole('heading', { name: 'Імпорт людей' })).toBeInTheDocument();
   });
 
   it('passes the :id route param to the account detail page', async () => {
