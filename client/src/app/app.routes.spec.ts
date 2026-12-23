@@ -35,7 +35,7 @@ describe('app routes', () => {
   it('shows the welcome page at / when signed in', async () => {
     signIn({ login: 'test-user' });
     await navigate('/');
-    expect(screen.getByRole('heading', { name: 'Ласкаво просимо до системи документообігу' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Головна' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /test-user/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Налаштування' })).toBeEnabled();
   });

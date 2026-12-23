@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { OfficeCat } from './office-cat';
 
 @Component({
   selector: 'app-home',
+  imports: [OfficeCat],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<h1>Ласкаво просимо до системи документообігу</h1>`,
+  template: `<h1>Головна</h1><app-office-cat />`,
   styles: `
     :host {
       display: flex;
@@ -11,6 +13,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 24px;
       padding: 48px;
     }
     h1 {
