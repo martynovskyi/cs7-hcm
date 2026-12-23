@@ -126,6 +126,18 @@ app-root {
   }
 }
 
+// Dialogs are narrow: wrap long labels and let the fields shrink (Material gives them a fixed
+// 180px inner width), otherwise the table is wider than the dialog.
+.mat-mdc-dialog-content .attr-table {
+  th {
+    white-space: normal;
+  }
+
+  .mat-mdc-form-field-infix {
+    width: auto;
+  }
+}
+
 // Removes the reserved hint/error space under compact form fields inside tables.
 .compact-field .mat-mdc-form-field-subscript-wrapper {
   display: none;
