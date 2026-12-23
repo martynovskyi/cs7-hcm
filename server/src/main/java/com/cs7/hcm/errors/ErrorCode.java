@@ -17,6 +17,7 @@ public enum ErrorCode {
     SCOPE_NOT_ALLOWED("Дозвіл не підтримує таку область дії"),
     PERMISSION_NOT_FOUND("Дозвіл не знайдено"),
     PERMISSION_NAME_EXISTS("Дозвіл з такою назвою вже існує"),
+    PERSON_NOT_FOUND("Людину не знайдено"),
     FORBIDDEN("Доступ заборонено"),
     UNAUTHORIZED("Необхідна автентифікація"),
     INVALID_CREDENTIALS("Невірний логін або пароль"),

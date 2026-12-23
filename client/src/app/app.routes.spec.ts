@@ -84,6 +84,19 @@ describe('app routes', () => {
     expect(screen.getByRole('heading', { name: 'Ролі' })).toBeInTheDocument();
   });
 
+  it('opens the people pages from the top bar and by address', async () => {
+    signIn({ login: 'test-user' });
+    const { harness, router } = await navigate('/');
+    TestBed.inject(AuthService).permissions.set(['person:read']);
+    await userEvent.click(await screen.findByRole('button', { name: 'Люди' }));
+    (await expectRequest('/api/v1/people?page=1&limit=20&sort=full_name&order=asc')).flush(accounts);
+    expect(router.url).toBe('/people');
+    expect(screen.getByRole('heading', { name: 'Люди' })).toBeInTheDocument();
+
+    await harness.navigateByUrl('/people/7');
+    await expectRequest('/api/v1/people/7');
+  });
+
   it('passes the :id route param to the account detail page', async () => {
     signIn({ login: 'test-user' });
     await navigate('/settings/iam/accounts/7');

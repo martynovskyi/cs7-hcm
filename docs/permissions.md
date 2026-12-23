@@ -19,6 +19,7 @@ A permission is `<area>:<operation>`, e.g. `person:update`. There are four opera
 |---|---|---|---|---|
 | `account` | ✓ | ✓ | ✓ | – |
 | `role` | ✓ | ✓ | ✓ | ✓ |
+| `person` | ✓ | ✓ | ✓ | ✓ |
 
 Accounts are blocked, not deleted, because other records refer to them. Blocking, resetting a password
 and giving or removing roles are `account:update`; choosing the roles also needs `role:read`. Nobody can

@@ -4,7 +4,8 @@ import { provideRouter } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { errorResponse, expectRequest, signIn, withPermissions } from '../../../../test/helpers';
-import { AccountDetail, formatDateTime } from './account-detail';
+import { formatDateTime } from '@/shared/format-date';
+import { AccountDetail } from './account-detail';
 import type { AccountDetailData } from './account.types';
 
 const account: AccountDetailData = {

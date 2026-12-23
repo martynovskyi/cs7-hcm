@@ -1,0 +1,73 @@
+<div class="page">
+  <div class="header">
+    <h1 class="page-title">Люди</h1>
+    <button mat-flat-button type="button" [disabled]="!canCreate()" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Створити
+    </button>
+  </div>
+
+  @if (list.error()) {
+    <app-alert severity="error" class="error">Не вдалося завантажити список</app-alert>
+  }
+
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      aria-label="Пошук"
+      placeholder="Пошук за прізвищем або ім'ям"
+      [value]="searchInput()"
+      (input)="onSearchInput($any($event.target).value)"
+    />
+  </mat-form-field>
+
+  <div class="outlined-panel">
+    <table
+      mat-table
+      matSort
+      matSortDisableClear
+      [matSortActive]="sort().field"
+      [matSortDirection]="sort().order"
+      (matSortChange)="onSort($event)"
+      [dataSource]="list.isLoading() ? [] : rows()"
+    >
+      <ng-container matColumnDef="full_name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Прізвище, ім'я, по батькові</th>
+        <td mat-cell *matCellDef="let p">
+          <a class="name" [routerLink]="['/people', p.id]" (click)="$event.stopPropagation()">{{ fullName(p) }}</a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="birth_date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Дата народження</th>
+        <td mat-cell *matCellDef="let p">{{ p.birth_date ? formatDate(p.birth_date) : '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions" stickyEnd>
+        <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+        <td mat-cell *matCellDef="let p" class="actions">
+          <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати ' + fullName(p)" (click)="edit(p, $event)">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" class="row" (click)="open(row)"></tr>
+    </table>
+
+    @if (list.isLoading()) {
+      <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+    } @else if (list.hasValue() && rows().length === 0) {
+      <div class="placeholder">{{ search() ? 'Нікого не знайдено' : 'Ще нікого не додано' }}</div>
+    }
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="onPage($event)"
+    />
+  </div>
+</div>

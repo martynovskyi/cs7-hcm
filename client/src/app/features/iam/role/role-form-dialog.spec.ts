@@ -24,8 +24,8 @@ describe('RoleFormDialog', () => {
     await user.type(await screen.findByRole('textbox', { name: 'Назва' }), 'Editor');
     await user.click(screen.getByRole('checkbox', { name: 'Ролі: Перегляд' }));
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox', { name: 'person: Перегляд' }));
-    expect(screen.getByRole('combobox', { name: /person: Перегляд/ })).toHaveTextContent('Лише власні дані');
+    await user.click(screen.getByRole('checkbox', { name: 'Люди: Перегляд' }));
+    expect(screen.getByRole('combobox', { name: /Люди: Перегляд/ })).toHaveTextContent('Лише власні дані');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 
     const req = await expectRequest({ method: 'POST', url: '/api/v1/roles' });
@@ -54,7 +54,7 @@ describe('RoleFormDialog', () => {
 
     expect(await screen.findByRole('textbox', { name: 'Назва' })).toHaveValue('Editor');
     await user.click(screen.getByRole('checkbox', { name: 'Ролі: Перегляд' }));
-    await user.click(screen.getByRole('combobox', { name: /person: Перегляд/ }));
+    await user.click(screen.getByRole('combobox', { name: /Люди: Перегляд/ }));
     await user.click(await screen.findByRole('option', { name: 'Усі дані' }));
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 

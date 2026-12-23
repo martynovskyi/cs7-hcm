@@ -9,7 +9,7 @@ use this doc two ways:
 2. **Implementing a spec** — follow the "Implementation checklist" section, which maps directly
    onto this repo's layered architecture (see root `CLAUDE.md`).
 
-Domains map to Postgres schemas: `iam` (existing), `blog`, `content` (planned). Each domain
+Domains map to Postgres schemas: `iam` and `people` (existing), `blog`, `content` (planned). Each domain
 gets its own schema, repositories, services, controllers, and permission namespace — never use
 another domain's repositories directly; go through the service layer.
 

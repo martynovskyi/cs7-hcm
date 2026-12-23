@@ -1,0 +1,48 @@
+<div class="page">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+    <a routerLink="/people">Люди</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ data() ? fullName(data()!) : '…' }}</span>
+  </nav>
+
+  @if (person.error(); as error) {
+    <app-alert severity="error" class="alert">
+      {{ error.message }}
+      <a mat-button alertAction routerLink="/people">До списку</a>
+    </app-alert>
+  }
+
+  @if (notice()) {
+    <app-alert severity="success" class="alert" closable (closed)="notice.set('')">{{ notice() }}</app-alert>
+  }
+
+  @if (person.isLoading() && !data()) {
+    <div class="loading"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+  }
+
+  @if (data(); as p) {
+    <div class="outlined-panel">
+      <div class="actions">
+        <button mat-stroked-button type="button" [disabled]="!canUpdate()" (click)="edit(p)">
+          <mat-icon>edit</mat-icon>
+          Редагувати
+        </button>
+        <button mat-stroked-button type="button" class="danger" [disabled]="!canDelete()" (click)="delete(p)">
+          <mat-icon>delete</mat-icon>
+          Видалити
+        </button>
+      </div>
+
+      <table class="attr-table">
+        <tbody>
+          <tr><th scope="row">Прізвище</th><td>{{ p.surname }}</td></tr>
+          <tr><th scope="row">Ім'я</th><td>{{ p.name }}</td></tr>
+          <tr><th scope="row">По батькові</th><td>{{ p.patronymic ?? '—' }}</td></tr>
+          <tr><th scope="row">Дата народження</th><td>{{ p.birth_date ? formatDate(p.birth_date) : '—' }}</td></tr>
+          <tr><th scope="row">Створено</th><td>{{ formatDateTime(p.created_at) }} (ID {{ p.created_by }})</td></tr>
+          <tr><th scope="row">Оновлено</th><td>{{ formatDateTime(p.updated_at) }} (ID {{ p.updated_by }})</td></tr>
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

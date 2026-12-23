@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Редагувати дані людини' : 'Нова людина' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit(birthDate.validity.badInput)" novalidate>
+  <mat-dialog-content>
+    @if (error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
+    }
+    <table class="attr-table">
+      <tbody>
+        <tr>
+          <th scope="row">Прізвище</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput formControlName="surname" aria-label="Прізвище" autocomplete="off" required maxlength="255" />
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Ім'я</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput formControlName="name" aria-label="Ім'я" autocomplete="off" required maxlength="255" />
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">По батькові</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput formControlName="patronymic" aria-label="По батькові" autocomplete="off" maxlength="255" />
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Дата народження</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput #birthDate formControlName="birthDate" type="date" aria-label="Дата народження" min="1900-01-01" />
+            </mat-form-field>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="loading()" (click)="dialogRef.close()">Скасувати</button>
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      @if (isEdit) {
+        {{ loading() ? 'Збереження…' : 'Зберегти' }}
+      } @else {
+        {{ loading() ? 'Створення…' : 'Створити' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

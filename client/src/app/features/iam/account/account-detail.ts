@@ -10,6 +10,7 @@ import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
 import { AuthService } from '@/shared/auth.service';
 import { FORM_DIALOG } from '@/shared/dialog';
+import { formatDateTime } from '@/shared/format-date';
 import { StatusChip } from '@/shared/status-chip';
 import { AccountFormDialog, type AccountFormDialogData } from './account-form-dialog';
 import { AccountService } from './account.service';
@@ -17,10 +18,6 @@ import type { AccountDetailData } from './account.types';
 import { DeactivateAccountDialog, type DeactivateAccountDialogData } from './deactivate-account-dialog';
 import { EditRolesDialog, type EditRolesDialogData } from './edit-roles-dialog';
 import { ResetPasswordDialog, type ResetPasswordDialogData } from './reset-password-dialog';
-
-export function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString('uk-UA');
-}
 
 // Shows one account (/accounts/:id) or the signed-in user's own profile (/me, no id).
 @Component({

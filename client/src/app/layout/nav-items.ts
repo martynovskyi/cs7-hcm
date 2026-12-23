@@ -7,4 +7,4 @@ export interface NavItem {
 
 // Everyday pages, shown in the top bar and the mobile drawer. Administration belongs in
 // settings-sections.ts.
-export const NAV_ITEMS: NavItem[] = [];
+export const NAV_ITEMS: NavItem[] = [{ path: '/people', label: 'Люди', permission: 'person:read' }];

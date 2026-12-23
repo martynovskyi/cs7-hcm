@@ -4,7 +4,14 @@ Open-source, self-hosted web service for document management.
 
 ## DB Init
 
-`docker compose up -d postgres` runs the scripts in `docker/initdb/` on first start: the `iam` schema plus a `master` account (Admin role). On its first start the server generates a random password for `master` and prints it once in its log (look for `one-time password`); you must change it at the first login.
+`docker compose up -d postgres` runs the scripts in `docker/initdb/` on first start: the `iam` schema with a `master` account (Admin role) and the `people` schema. On its first start the server generates a random password for `master` and prints it once in its log (look for `one-time password`); you must change it at the first login.
+
+A database created before the `people` schema was added needs it once, before the new server starts:
+
+```bash
+docker compose cp docker/initdb/03_people.sql postgres:/tmp/03_people.sql
+docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/03_people.sql'
+```
 
 Later schema changes are Flyway scripts in `server/src/main/resources/db/migration`; the server applies pending ones when it starts. Create one with `.\migrate.ps1 create <name>`.
 

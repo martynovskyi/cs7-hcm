@@ -15,6 +15,11 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./layout/home').then((m) => m.Home) },
+      { path: 'people', loadComponent: () => import('./features/people/person/people').then((m) => m.People) },
+      {
+        path: 'people/:id',
+        loadComponent: () => import('./features/people/person/person-detail').then((m) => m.PersonDetail),
+      },
       {
         path: 'settings',
         loadComponent: () => import('./layout/settings').then((m) => m.Settings),

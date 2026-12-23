@@ -76,6 +76,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/roles").hasAuthority(Permissions.ROLE_CREATE)
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/roles/*").hasAuthority(Permissions.ROLE_UPDATE)
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/roles/*").hasAuthority(Permissions.ROLE_DELETE)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/people", "/api/v1/people/*")
+                        .hasAuthority(Permissions.PERSON_READ)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/people").hasAuthority(Permissions.PERSON_CREATE)
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/people/*").hasAuthority(Permissions.PERSON_UPDATE)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/people/*").hasAuthority(Permissions.PERSON_DELETE)
                         // A new route is closed to everyone until it gets a rule above.
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

@@ -17,6 +17,10 @@ public final class Permissions {
     public static final String ROLE_CREATE = "role:create";
     public static final String ROLE_UPDATE = "role:update";
     public static final String ROLE_DELETE = "role:delete";
+    public static final String PERSON_READ = "person:read";
+    public static final String PERSON_CREATE = "person:create";
+    public static final String PERSON_UPDATE = "person:update";
+    public static final String PERSON_DELETE = "person:delete";
 
     /** Permissions that may be limited to the person's own records. The rest are all or nothing. */
     private static final Set<String> SCOPED = Set.of();

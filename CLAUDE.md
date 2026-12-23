@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CS7 HCM — open-source, self-hosted web service for document management. Currently has only the IAM (identity and access management) features (accounts, auth, roles, permissions).
+CS7 HCM — open-source, self-hosted web service for document management. Currently has the IAM (identity and access management) features (accounts, auth, roles, permissions) and people (general data).
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 

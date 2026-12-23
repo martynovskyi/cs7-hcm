@@ -24,12 +24,10 @@ async function renderTopBar({ permissions = ['account:read', 'account:create'], 
 }
 
 describe('TopBar', () => {
-  beforeEach(() => {
-    NAV_ITEMS.push({ path: '/people', label: 'Люди', permission: 'person:read' });
-  });
+  const navItems = [...NAV_ITEMS];
 
   afterEach(() => {
-    NAV_ITEMS.length = 0;
+    NAV_ITEMS.splice(0, NAV_ITEMS.length, ...navItems);
   });
 
   it('shows the user, the version and navigation on desktop', async () => {

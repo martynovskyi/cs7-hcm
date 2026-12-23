@@ -2,6 +2,7 @@ package com.cs7.hcm.iam.account;
 
 import com.cs7.hcm.shared.AccountAccess;
 import com.cs7.hcm.shared.CurrentUserId;
+import com.cs7.hcm.shared.PageQuery;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -20,9 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/accounts")
 class AccountController {
 
-    private static final int DEFAULT_LIMIT = 20;
-    private static final int MAX_LIMIT = 100;
-
     private final AccountService accountService;
     private final AccountAccess access;
 
@@ -36,9 +34,8 @@ class AccountController {
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String limit,
             @RequestParam(required = false) String search) {
-        String term = search == null || search.isBlank() ? null : search.strip();
-        return accountService.list(
-                Math.max(1, parseOr(page, 1)), Math.clamp(parseOr(limit, DEFAULT_LIMIT), 1, MAX_LIMIT), term);
+        PageQuery query = PageQuery.of(page, limit, search);
+        return accountService.list(query.page(), query.limit(), query.search());
     }
 
     @GetMapping("/me")
@@ -97,15 +94,5 @@ class AccountController {
     AccountResponses.Status updateStatus(
             @PathVariable int id, @Valid @RequestBody AccountRequests.UpdateStatus body, @CurrentUserId int userId) {
         return accountService.updateStatus(id, AccountStatus.of(body.status()), userId);
-    }
-
-    // Bad paging values fall back to the default instead of failing the request.
-    private static int parseOr(String value, int fallback) {
-        try {
-            int parsed = value == null ? 0 : Integer.parseInt(value.strip());
-            return parsed == 0 ? fallback : parsed;
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
     }
 }

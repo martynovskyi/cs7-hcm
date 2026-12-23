@@ -23,7 +23,7 @@ export interface PermissionInfo {
 
 export const SCOPE_LABELS: Record<Scope, string> = { own: 'Лише власні дані', all: 'Усі дані' };
 
-const AREA_LABELS: Record<string, string> = { account: 'Користувачі', role: 'Ролі' };
+const AREA_LABELS: Record<string, string> = { account: 'Користувачі', role: 'Ролі', person: 'Люди' };
 
 // In the order of the grid's columns.
 const OPERATION_LABELS: Record<string, string> = {
