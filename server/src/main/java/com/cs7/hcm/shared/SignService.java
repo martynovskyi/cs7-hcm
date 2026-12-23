@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -70,16 +69,14 @@ public class SignService {
         return BCrypt.hashpw(used, BCrypt.gensalt("$2b", BCRYPT_COST));
     }
 
-    public String signAccessToken(
-            int accountId, String login, List<String> roles, List<String> permissions, boolean mustChangePassword) {
+    /** Carries no permissions: it is sent with every request, and their list grows with the app. */
+    public String signAccessToken(int accountId, String login, boolean mustChangePassword) {
         return sign(accessEncoder, claims(accountId, login, ACCESS_TOKEN_TTL)
-                .claim("roles", roles)
-                .claim("permissions", permissions)
                 .claim("mustChangePassword", mustChangePassword));
     }
 
     public String signRefreshToken(int accountId, String login) {
-        // The token is the primary key of identity.refresh_token, and iat/exp only have one-second
+        // The token is the primary key of iam.refresh_token, and iat/exp only have one-second
         // resolution, so a jti is needed to keep tokens signed within the same second distinct.
         return sign(refreshEncoder, claims(accountId, login, REFRESH_TOKEN_TTL).id(UUID.randomUUID().toString()));
     }

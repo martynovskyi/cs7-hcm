@@ -1,21 +1,11 @@
 <mat-toolbar class="top-bar">
-  @if (isMobile()) {
+  @if (isMobile() && navItems().length > 0) {
     <button mat-icon-button type="button" aria-label="Меню" (click)="menuClick.emit()">
       <mat-icon>menu</mat-icon>
     </button>
   }
 
   <a mat-icon-button routerLink="/" aria-label="Головна"><mat-icon>home</mat-icon></a>
-
-  <button mat-icon-button type="button" aria-label="Створити" [matMenuTriggerFor]="createMenu">
-    <mat-icon>add</mat-icon>
-  </button>
-  <mat-menu #createMenu="matMenu">
-    <button mat-menu-item type="button" [disabled]="!canWriteIdentity()" (click)="createAccount()">
-      <mat-icon>person_add</mat-icon>
-      <span>Користувач</span>
-    </button>
-  </mat-menu>
 
   @if (!isMobile()) {
     @for (item of navItems(); track item.path) {
@@ -30,6 +20,16 @@
   @if (!isMobile()) {
     <span class="version">v{{ version }}</span>
   }
+
+  <button
+    mat-icon-button
+    type="button"
+    aria-label="Налаштування"
+    [disabled]="!canOpenSettings()"
+    (click)="router.navigateByUrl('/settings')"
+  >
+    <mat-icon>settings</mat-icon>
+  </button>
 
   @if (isMobile()) {
     <button mat-icon-button type="button" [attr.aria-label]="username()" [matMenuTriggerFor]="userMenu">

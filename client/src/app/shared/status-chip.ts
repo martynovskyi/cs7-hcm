@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { AccountStatus } from '@/features/identity/account/account.types';
+import type { AccountStatus } from '@/features/iam/account/account.types';
 
 export const STATUS_LABELS: Record<AccountStatus, string> = {
   new: 'Новий',

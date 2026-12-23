@@ -35,7 +35,7 @@ public abstract class ApiTest {
     /** Signs in USER_ID with these permissions; replaces those of an earlier call. */
     protected String token(String... permissions) {
         given(access.permissions(USER_ID)).willReturn(Optional.of(List.of(permissions)));
-        return signService.signAccessToken(USER_ID, "test-user", List.of("Role"), List.of(permissions), false);
+        return signService.signAccessToken(USER_ID, "test-user", false);
     }
 
     /** Sends a request; {@code token} and {@code body} may be null. */

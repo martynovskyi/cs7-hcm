@@ -6,12 +6,12 @@ import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
-import { AccountFormDialog } from '@/features/identity/account/account-form-dialog';
-import { ChangePasswordDialog } from '@/features/identity/account/change-password-dialog';
+import { ChangePasswordDialog } from '@/features/iam/account/change-password-dialog';
 import { APP_VERSION } from '@/shared/app-version';
 import { AuthService } from '@/shared/auth.service';
 import { FORM_DIALOG } from '@/shared/dialog';
 import { NAV_ITEMS } from './nav-items';
+import { firstAllowedSection } from './settings-sections';
 
 @Component({
   selector: 'app-top-bar',
@@ -29,15 +29,10 @@ export class TopBar {
   protected readonly router = inject(Router);
   protected readonly version = APP_VERSION;
   protected readonly username = computed(() => this.auth.user()?.login ?? '');
-  protected readonly canWriteIdentity = computed(() => this.auth.user()?.permissions.includes('identity:write') ?? false);
-  protected readonly navItems = computed(() => {
-    const permissions = this.auth.user()?.permissions ?? [];
-    return NAV_ITEMS.map((item) => ({ ...item, enabled: permissions.includes(item.permission) }));
-  });
-
-  protected createAccount(): void {
-    this.dialog.open(AccountFormDialog, { ...FORM_DIALOG, data: {} });
-  }
+  protected readonly canOpenSettings = computed(() => !!firstAllowedSection((p) => this.auth.hasPermission(p)));
+  protected readonly navItems = computed(() =>
+    NAV_ITEMS.map((item) => ({ ...item, enabled: this.auth.hasPermission(item.permission) })),
+  );
 
   protected changePassword(): void {
     this.dialog

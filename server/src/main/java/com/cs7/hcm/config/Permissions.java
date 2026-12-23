@@ -1,9 +1,29 @@
 package com.cs7.hcm.config;
 
+import com.cs7.hcm.shared.Scope;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Permission names ({@code <area>:<operation>}, see docs/permissions.md), as checked in SecurityConfig. Each one also needs a row in iam.permission so
+ * that roles can hold it, and must be given to the Admin role: nobody can grant what they lack.
+ */
 public final class Permissions {
 
-    public static final String IDENTITY_READ = "identity:read";
-    public static final String IDENTITY_WRITE = "identity:write";
+    public static final String ACCOUNT_READ = "account:read";
+    public static final String ACCOUNT_CREATE = "account:create";
+    public static final String ACCOUNT_UPDATE = "account:update";
+    public static final String ROLE_READ = "role:read";
+    public static final String ROLE_CREATE = "role:create";
+    public static final String ROLE_UPDATE = "role:update";
+    public static final String ROLE_DELETE = "role:delete";
+
+    /** Permissions that may be limited to the person's own records. The rest are all or nothing. */
+    private static final Set<String> SCOPED = Set.of();
 
     private Permissions() {}
+
+    public static List<Scope> allowedScopes(String permission) {
+        return SCOPED.contains(permission) ? List.of(Scope.OWN, Scope.ALL) : List.of(Scope.ALL);
+    }
 }

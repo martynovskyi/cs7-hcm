@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CS7 HCM — open-source, self-hosted web service for document management. Currently has only the identity features (accounts, auth, roles, permissions).
+CS7 HCM — open-source, self-hosted web service for document management. Currently has only the IAM (identity and access management) features (accounts, auth, roles, permissions).
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -52,9 +52,9 @@ In Git Bash, do not pipe `gradlew` output: the Gradle daemon keeps the pipe open
 
 ## Architecture
 
-**Client**: Angular CLI app (`@angular/build:application`, esbuild). Entry at `client/src/main.ts`, providers in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (lazy `loadComponent` per page). Signed-in pages are children of `layout/shell` (top bar + mobile drawer) behind `authGuard`; `/login` sits behind `guestGuard`. Route params bind to component inputs (`withComponentInputBinding`).
+**Client**: Angular CLI app (`@angular/build:application`, esbuild). Entry at `client/src/main.ts`, providers in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (lazy `loadComponent` per page). Signed-in pages are children of `layout/shell` (top bar + mobile drawer) behind `authGuard`; `/login` sits behind `guestGuard`. Settings (`/settings`, `layout/settings`) holds administration, including accounts and roles, as sections in groups: add one to `layout/settings-sections.ts` plus a child route. Route params bind to component inputs (`withComponentInputBinding`).
 
-- **Auth**: `shared/auth.service.ts` keeps the JWT pair in localStorage and exposes `tokens`/`user` signals; `shared/auth.interceptor.ts` adds the Bearer token to `/api/` calls and refreshes once on 401 (logs out if that fails). Use `HttpClient` — never raw `fetch`.
+- **Auth**: `shared/auth.service.ts` keeps the JWT pair in localStorage and exposes `tokens`/`user`/`permissions` signals (check with `hasPermission`; permissions come from `GET /accounts/me/permissions`, loaded by `authGuard` and after each token refresh, never from the JWT); `shared/auth.interceptor.ts` adds the Bearer token to `/api/` calls and refreshes once on 401 (logs out if that fails). Use `HttpClient` — never raw `fetch`.
 - **HTTP**: each feature has a `<feature>.service.ts` wrapping its endpoints; components load data with `rxResource` and turn errors into messages with `apiErrorMessage(err, fallback)` from `shared/api-error.ts`.
 - **UI**: Angular Material (M3). Theme/brand colours live in `src/styles.scss` (`mat.theme` + `mat.theme-overrides` with `light-dark()` — follows the OS colour scheme). Icons are self-hosted Material Symbols (`<mat-icon>name</mat-icon>`). Form fields default to `outline`. Dialogs are opened with `MatDialog` using `FORM_DIALOG` from `shared/dialog.ts` and return their result through `dialogRef.close(value)`. No Material alert exists — use `shared/alert.ts`.
 - **Components**: standalone, `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/signals, built-in control flow (`@if`/`@for`). Reactive forms (`NonNullableFormBuilder`) for multi-field forms.
@@ -68,8 +68,8 @@ In Git Bash, do not pipe `gradlew` output: the Gradle daemon keeps the pipe open
 
 Both workspaces group code by domain feature rather than by technical layer:
 
-- `server/src/main/java/com/cs7/hcm/<domain>/<feature>/` — e.g. `identity/account/` holds `AccountController`, `AccountService`, `AccountRepository`, the `Account` entity, and the `AccountRequests`/`AccountResponses` JSON records together, flat, no layer subfolders. Tests mirror the package under `src/test/java`. Keep classes package-private unless another feature needs them.
-- `client/src/app/features/<domain>/<feature>/` — e.g. `features/identity/account/` holds the feature's components (`accounts.ts` + `.html` + `.scss`), its `account.service.ts`, `account.types.ts`, and their `*.spec.ts` files. App chrome lives in `client/src/app/layout/`.
+- `server/src/main/java/com/cs7/hcm/<domain>/<feature>/` — e.g. `iam/account/` holds `AccountController`, `AccountService`, `AccountRepository`, the `Account` entity, and the `AccountRequests`/`AccountResponses` JSON records together, flat, no layer subfolders. Tests mirror the package under `src/test/java`. Keep classes package-private unless another feature needs them.
+- `client/src/app/features/<domain>/<feature>/` — e.g. `features/iam/account/` holds the feature's components (`accounts.ts` + `.html` + `.scss`), its `account.service.ts`, `account.types.ts`, and their `*.spec.ts` files. App chrome lives in `client/src/app/layout/`.
 - `com.cs7.hcm.shared` and `client/src/app/shared/` — code used across multiple features within that workspace (e.g. `SignService`, `RefreshTokenService` on the server; `shared/auth.service.ts`, `shared/alert.ts` on the client).
 - Cross-cutting server infra lives in `config/` (security, database, JSON, static client) and `errors/` (`AppException`, `ErrorCode`, `GlobalExceptionHandler`).
 
@@ -87,7 +87,9 @@ controller  →  service  →  repository  →  db
 | **Service** (`FooService`) | Business logic. `@Transactional` on the class, `readOnly = true` on reads. Returns response records, not entities, where the entity holds anything private. |
 | **Repository** (`FooRepository`) | Spring Data JPA interface. Database access only. |
 
-- **Permissions** are declared per path in `config/SecurityConfig`, not with `@PreAuthorize`, so that 403 is decided before the body is validated. A new route needs only a signed-in user until you add a rule there. The access token only identifies the caller: account status and permissions are read from the database on every request (`shared/AccountAccess`).
+- **Permissions** are declared per path in `config/SecurityConfig`, not with `@PreAuthorize`, so that 403 is decided before the body is validated. A new route is closed to everyone (403) until you add a rule there. `docs/permissions.md` defines the operations a permission can have. Permission names live in `config/Permissions`; each also needs a row in `iam.permission` and must be given to the Admin role. The access token only identifies the caller: account status and permissions are read from the database on every request (`shared/AccountAccess`).
+- **Scope**: a role holds each permission with a scope (`own` or `all`, see `docs/glossary.md`). `all` gives the authority `person:read`, `own` gives `person:read:own`. Name the `:own` form in `SecurityConfig` only if the service filters by it in the query, and list the permission in `Permissions.SCOPED`.
+- **No escalation**: anything that hands out access or takes over an account (roles, password reset, status) must call `GrantGuard`, which rejects access the caller does not have.
 - `@CurrentUserId int userId` injects the caller's account id.
 - JSON keeps the existing names: `created_at`-style for database fields (`@JsonProperty`), timestamps formatted with `UtcTime.JSON_PATTERN`.
 
@@ -135,9 +137,13 @@ The server uses **JUnit 5 + Mockito + AssertJ** (`FooServiceTest` in the same pa
 - Runner: `ng test` (Angular `@angular/build:unit-test` builder → Vitest + jsdom, globals on). Config is in `angular.json` → `test.options`: `src/test/setup.ts` (jest-dom matchers, in-memory localStorage that is cleared after each test) and `src/test/providers.ts` (providers added to every TestBed, e.g. Material animations disabled). There is no `vitest.config.ts`.
 - Render components with `@testing-library/angular` (`render(Component, { providers, inputs })`) + `@testing-library/user-event`; query by role/name the way a user would (`getByRole('button', { name: ... })`), not by CSS class or test id, unless there's no accessible alternative. Material icon ligatures are `aria-hidden`, so they don't pollute accessible names.
 - HTTP: provide `provideHttpClient()` + `provideHttpClientTesting()` and answer requests via `HttpTestingController`. Data loaded through `rxResource` is requested after a change-detection pass, so use `await expectRequest(url)` from `src/test/helpers.ts` (it waits for the request), then `.flush(body)` / `.flush(...errorResponse(status, msg))`.
-- Session: `signIn({ id, login, permissions })` from `src/test/helpers.ts` stores a fake JWT pair before rendering.
-- Dialogs: either render the dialog component directly with `dialogProviders(data)` (`features/identity/account/dialog-test-utils.ts`, mocks `MatDialogRef`) and assert on `dialogRef.close`, or drive the real `MatDialog` from the parent page (see `account-detail.spec.ts`).
+- Session: `signIn({ id, login })` from `src/test/helpers.ts` stores a fake JWT pair before rendering; pass `configureTestBed: withPermissions([...])` to `render` to give the user permissions.
+- Dialogs: either render the dialog component directly with `dialogProviders(data)` (`features/iam/account/dialog-test-utils.ts`, mocks `MatDialogRef`) and assert on `dialogRef.close`, or drive the real `MatDialog` from the parent page (see `account-detail.spec.ts`).
 - Services/interceptors/guards: plain `TestBed` (see `auth.interceptor.spec.ts`, `auth.guards.spec.ts`); routing end-to-end via `RouterTestingHarness` (`app.routes.spec.ts`).
+
+## Terminology
+
+Use the names in `docs/glossary.md` for code, database, API and UI text, and add new concepts there in the same change. In short: an **account** signs in, a **person** is who records are about, and employee/student are derived from a person's **relations** (`employment`, `enrollment`), never stored as a type.
 
 ## Language
 

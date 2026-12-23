@@ -32,6 +32,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Access rules live here rather than in {@code @PreAuthorize}, so that a caller without the
  * permission gets a 403 before the request body is validated. Paths outside /api (the client app)
  * match no chain and are public.
+ *
+ * <p>An account whose permission is limited to a scope has e.g. {@code person:read:own} instead of
+ * {@code person:read}. Name that authority here only for routes whose service filters by scope.
  */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
@@ -56,12 +59,25 @@ public class SecurityConfig {
     SecurityFilterChain apiChain(HttpSecurity http, AccountAccess access) throws Exception {
         return stateless(http.securityMatcher("/api/**"))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/accounts/me", "/api/v1/accounts/me/password").authenticated()
+                        .requestMatchers(
+                                "/api/v1/accounts/me", "/api/v1/accounts/me/password", "/api/v1/accounts/me/permissions")
+                        .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/accounts", "/api/v1/accounts/*")
-                        .hasAuthority(Permissions.IDENTITY_READ)
-                        .requestMatchers("/api/v1/accounts/**", "/api/v1/roles/**")
-                        .hasAuthority(Permissions.IDENTITY_WRITE)
-                        .anyRequest().authenticated())
+                        .hasAuthority(Permissions.ACCOUNT_READ)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/accounts")
+                        .hasAuthority(Permissions.ACCOUNT_CREATE)
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/accounts/*", "/api/v1/accounts/*/password",
+                                "/api/v1/accounts/*/roles", "/api/v1/accounts/*/status")
+                        .hasAuthority(Permissions.ACCOUNT_UPDATE)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/roles", "/api/v1/roles/*", "/api/v1/permissions")
+                        .hasAuthority(Permissions.ROLE_READ)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/roles").hasAuthority(Permissions.ROLE_CREATE)
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/roles/*").hasAuthority(Permissions.ROLE_UPDATE)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/roles/*").hasAuthority(Permissions.ROLE_DELETE)
+                        // A new route is closed to everyone until it gets a rule above.
+                        .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(accountConverter(access)))
                         .authenticationEntryPoint((req, res, ex) -> write(res, HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED))

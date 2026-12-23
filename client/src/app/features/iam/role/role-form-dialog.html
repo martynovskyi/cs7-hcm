@@ -1,0 +1,66 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Редагувати роль' : 'Нова роль' }}</h2>
+<form (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    @if (error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
+    }
+    @if (loaded()) {
+      <mat-form-field class="full-width">
+        <mat-label>Назва</mat-label>
+        <input matInput name="name" autocomplete="off" required maxlength="100" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+      </mat-form-field>
+      <div class="grid">
+        <table>
+          <caption>Дозволи</caption>
+          <thead>
+            <tr>
+              <td></td>
+              @for (operation of grid().operations; track operation.name) {
+                <th scope="col">{{ operation.label }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (area of grid().areas; track area.name) {
+              <tr>
+                <th scope="row">{{ area.label }}</th>
+                @for (operation of grid().operations; track operation.name) {
+                  <td>
+                    @if (area.cells[$index]; as permission) {
+                      <mat-checkbox
+                        [aria-label]="area.label + ': ' + operation.label"
+                        [checked]="selected().has(permission.name)"
+                        (change)="toggle(permission, $event.checked)"
+                      />
+                      @if (permission.scopes.length > 1 && selected().has(permission.name)) {
+                        <mat-form-field class="compact-field">
+                          <mat-select
+                            [aria-label]="'Область дії: ' + area.label + ': ' + operation.label"
+                            [value]="selected().get(permission.name)"
+                            (valueChange)="setScope(permission.name, $event)"
+                          >
+                            @for (scope of permission.scopes; track scope) {
+                              <mat-option [value]="scope">{{ scopeLabels[scope] }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                      }
+                    } @else {
+                      –
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!error()) {
+      <div class="spinner"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="saving()" (click)="dialogRef.close()">Скасувати</button>
+    <button mat-flat-button type="submit" [disabled]="saving() || !loaded()">{{ saving() ? 'Збереження…' : 'Зберегти' }}</button>
+  </mat-dialog-actions>
+</form>

@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { settingsIndexGuard } from './layout/settings.guard';
 import { authGuard, guestGuard } from './shared/auth.guards';
 
 export const routes: Routes = [
@@ -6,7 +7,7 @@ export const routes: Routes = [
     path: 'login',
     canActivate: [guestGuard],
     title: 'Вхід — CS7 HCM',
-    loadComponent: () => import('./features/identity/auth/login').then((m) => m.Login),
+    loadComponent: () => import('./features/iam/auth/login').then((m) => m.Login),
   },
   {
     path: '',
@@ -15,16 +16,27 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./layout/home').then((m) => m.Home) },
       {
-        path: 'accounts',
-        loadComponent: () => import('./features/identity/account/accounts').then((m) => m.Accounts),
+        path: 'settings',
+        loadComponent: () => import('./layout/settings').then((m) => m.Settings),
+        children: [
+          { path: '', pathMatch: 'full', canActivate: [settingsIndexGuard], children: [] },
+          {
+            path: 'iam/accounts',
+            loadComponent: () => import('./features/iam/account/accounts').then((m) => m.Accounts),
+          },
+          {
+            path: 'iam/accounts/:id',
+            loadComponent: () => import('./features/iam/account/account-detail').then((m) => m.AccountDetail),
+          },
+          { path: 'iam/roles', loadComponent: () => import('./features/iam/role/roles').then((m) => m.Roles) },
+        ],
       },
-      {
-        path: 'accounts/:id',
-        loadComponent: () => import('./features/identity/account/account-detail').then((m) => m.AccountDetail),
-      },
+      // Addresses used up to v0.1.1.
+      { path: 'accounts', pathMatch: 'full', redirectTo: '/settings/iam/accounts' },
+      { path: 'accounts/:id', redirectTo: '/settings/iam/accounts/:id' },
       {
         path: 'me',
-        loadComponent: () => import('./features/identity/account/account-detail').then((m) => m.AccountDetail),
+        loadComponent: () => import('./features/iam/account/account-detail').then((m) => m.AccountDetail),
       },
     ],
   },

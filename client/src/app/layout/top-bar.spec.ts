@@ -4,16 +4,18 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { expectRequest, signIn } from '../../test/helpers';
+import { expectRequest, signIn, withPermissions } from '../../test/helpers';
 import { AuthService } from '@/shared/auth.service';
 import { APP_VERSION } from '@/shared/app-version';
+import { NAV_ITEMS } from './nav-items';
 import { TopBar } from './top-bar';
 
-async function renderTopBar({ permissions = ['identity:read', 'identity:write'], isMobile = false } = {}) {
-  signIn({ id: 1, login: 'test-user', permissions });
+async function renderTopBar({ permissions = ['account:read', 'account:create'], isMobile = false } = {}) {
+  signIn({ id: 1, login: 'test-user' });
   const { fixture } = await render(TopBar, {
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     inputs: { isMobile },
+    configureTestBed: withPermissions(permissions),
   });
   const router = TestBed.inject(Router);
   const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
@@ -22,19 +24,44 @@ async function renderTopBar({ permissions = ['identity:read', 'identity:write'],
 }
 
 describe('TopBar', () => {
+  beforeEach(() => {
+    NAV_ITEMS.push({ path: '/people', label: 'Люди', permission: 'person:read' });
+  });
+
+  afterEach(() => {
+    NAV_ITEMS.length = 0;
+  });
+
   it('shows the user, the version and navigation on desktop', async () => {
-    const { navigateByUrl, user } = await renderTopBar();
+    const { navigateByUrl, user } = await renderTopBar({ permissions: ['person:read'] });
     expect(screen.getByRole('button', { name: /test-user/ })).toBeInTheDocument();
     expect(screen.getByText(`v${APP_VERSION}`)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Головна' })).toHaveAttribute('href', '/');
 
-    await user.click(screen.getByRole('button', { name: 'Користувачі' }));
-    expect(navigateByUrl).toHaveBeenCalledWith('/accounts');
+    await user.click(screen.getByRole('button', { name: 'Люди' }));
+    expect(navigateByUrl).toHaveBeenCalledWith('/people');
   });
 
   it('disables navigation the user has no permission for', async () => {
     await renderTopBar({ permissions: [] });
-    expect(screen.getByRole('button', { name: 'Користувачі' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Люди' })).toBeDisabled();
+  });
+
+  it('opens settings when the user may see at least one section', async () => {
+    const { navigateByUrl, user } = await renderTopBar({ permissions: ['role:read'] });
+    await user.click(screen.getByRole('button', { name: 'Налаштування' }));
+    expect(navigateByUrl).toHaveBeenCalledWith('/settings');
+  });
+
+  it('disables settings when the user may see no section', async () => {
+    await renderTopBar({ permissions: [] });
+    expect(screen.getByRole('button', { name: 'Налаштування' })).toBeDisabled();
+  });
+
+  it('has no menu button on mobile when there is nothing to navigate to', async () => {
+    NAV_ITEMS.length = 0;
+    await renderTopBar({ isMobile: true });
+    expect(screen.queryByRole('button', { name: 'Меню' })).not.toBeInTheDocument();
   });
 
   it('collapses navigation into a menu button on mobile', async () => {
@@ -42,22 +69,9 @@ describe('TopBar', () => {
     const menuClick = vi.fn();
     fixture.componentInstance.menuClick.subscribe(menuClick);
 
-    expect(screen.queryByRole('button', { name: 'Користувачі' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Люди' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Меню' }));
     expect(menuClick).toHaveBeenCalled();
-  });
-
-  it('opens the create-account dialog from the create menu', async () => {
-    const { user } = await renderTopBar();
-    await user.click(screen.getByRole('button', { name: 'Створити' }));
-    await user.click(await screen.findByRole('menuitem', { name: /Користувач/ }));
-    expect(await screen.findByRole('heading', { name: 'Новий користувач' })).toBeInTheDocument();
-  });
-
-  it('disables creating accounts without identity:write', async () => {
-    const { user } = await renderTopBar({ permissions: ['identity:read'] });
-    await user.click(screen.getByRole('button', { name: 'Створити' }));
-    expect(await screen.findByRole('menuitem', { name: /Користувач/ })).toBeDisabled();
   });
 
   it('logs out from the user menu', async () => {

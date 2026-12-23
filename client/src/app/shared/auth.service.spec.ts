@@ -6,6 +6,8 @@ import { firstValueFrom } from 'rxjs';
 import { makeToken, signIn } from '../../test/helpers';
 import { AuthService, decodeToken } from './auth.service';
 
+const PERMISSIONS = '/api/v1/accounts/me/permissions';
+
 function setup() {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
   const router = TestBed.inject(Router);
@@ -14,30 +16,27 @@ function setup() {
 }
 
 describe('decodeToken', () => {
-  it('reads id, login and permissions from the JWT payload', () => {
-    expect(decodeToken(makeToken({ sub: '3', login: 'admin', permissions: ['identity:read'] }))).toEqual({
+  it('reads id and login from the JWT payload', () => {
+    expect(decodeToken(makeToken({ sub: '3', login: 'admin' }))).toEqual({
       id: 3,
       login: 'admin',
-      permissions: ['identity:read'],
       mustChangePassword: false,
     });
     expect(decodeToken(makeToken({ mustChangePassword: true })).mustChangePassword).toBe(true);
   });
 
   it('returns an empty user for a malformed token', () => {
-    expect(decodeToken('garbage')).toEqual({ id: undefined, login: '', permissions: [], mustChangePassword: false });
+    expect(decodeToken('garbage')).toEqual({ id: undefined, login: '', mustChangePassword: false });
   });
 });
 
 describe('AuthService', () => {
   it('restores the session from localStorage', () => {
-    signIn({ id: 7, login: 'stored', permissions: ['identity:write'] });
+    signIn({ id: 7, login: 'stored' });
     const { auth } = setup();
 
     expect(auth.isLoggedIn()).toBe(true);
     expect(auth.user()?.login).toBe('stored');
-    expect(auth.hasPermission('identity:write')).toBe(true);
-    expect(auth.hasPermission('identity:read')).toBe(false);
   });
 
   it('starts signed out without stored tokens', () => {
@@ -58,6 +57,61 @@ describe('AuthService', () => {
     expect(auth.user()?.login).toBe('new-user');
     expect(localStorage.getItem('accessToken')).toBe(accessToken);
     expect(localStorage.getItem('refreshToken')).toBe('r2');
+  });
+
+  it('loads permissions once for concurrent callers', () => {
+    signIn({ id: 1, login: 'u' });
+    const { auth, http } = setup();
+    const done = vi.fn();
+
+    auth.loadPermissions().subscribe(done);
+    auth.loadPermissions().subscribe(done);
+    http.expectOne(PERMISSIONS).flush({ permissions: ['account:read'] });
+
+    expect(done).toHaveBeenCalledTimes(2);
+    expect(auth.hasPermission('account:read')).toBe(true);
+    expect(auth.hasPermission('account:update')).toBe(false);
+  });
+
+  it('keeps the known permissions when loading them fails', () => {
+    signIn({ id: 1, login: 'u' });
+    const { auth, http } = setup();
+    auth.permissions.set(['account:read']);
+    const done = vi.fn();
+
+    auth.loadPermissions().subscribe(done);
+    http.expectOne(PERMISSIONS).flush(null, { status: 500, statusText: 'Error' });
+
+    expect(done).toHaveBeenCalledOnce();
+    expect(auth.hasPermission('account:read')).toBe(true);
+  });
+
+  it('reloads permissions after a token refresh', () => {
+    signIn({ id: 1, login: 'u' });
+    const { auth, http } = setup();
+
+    auth.refresh().subscribe();
+    http.expectOne('/api/v1/auth/refresh').flush({ accessToken: makeToken({ sub: '1' }), refreshToken: 'refresh-2' });
+    http.expectOne(PERMISSIONS).flush({ permissions: ['account:update'] });
+
+    expect(auth.hasPermission('account:update')).toBe(true);
+  });
+
+  it('does not give the next user the permissions requested for the previous one', () => {
+    signIn({ id: 1, login: 'first' });
+    const { auth, http } = setup();
+    auth.loadPermissions().subscribe();
+    const late = http.expectOne(PERMISSIONS);
+
+    auth.logout();
+    auth.login('second', 'secret').subscribe();
+    http.expectOne('/api/v1/auth/login').flush({ accessToken: makeToken({ sub: '2' }), refreshToken: 'r2' });
+    auth.loadPermissions().subscribe();
+    late.flush({ permissions: ['account:update'] });
+    expect(auth.permissions()).toEqual([]);
+
+    http.expectOne(PERMISSIONS).flush({ permissions: ['account:read'] });
+    expect(auth.permissions()).toEqual(['account:read']);
   });
 
   it('refresh shares one request between concurrent callers', () => {
@@ -146,11 +200,13 @@ describe('AuthService', () => {
   it('logout revokes the refresh token, clears the session and goes to /login', () => {
     signIn({ login: 'u' });
     const { auth, http, navigate } = setup();
+    auth.permissions.set(['account:read']);
 
     auth.logout();
 
     expect(http.expectOne('/api/v1/auth/logout').request.body).toEqual({ refreshToken: 'refresh-1' });
     expect(auth.isLoggedIn()).toBe(false);
+    expect(auth.permissions()).toEqual([]);
     expect(localStorage.getItem('accessToken')).toBeNull();
     expect(navigate).toHaveBeenCalledWith('/login');
   });

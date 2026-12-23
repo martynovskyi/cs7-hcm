@@ -1,0 +1,84 @@
+<div class="page">
+  @if (isOtherAccount()) {
+    <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+      <a routerLink="/settings/iam/accounts">Користувачі</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{{ data()?.login ?? '…' }}</span>
+    </nav>
+  }
+
+  @if (account.error(); as error) {
+    <app-alert severity="error" class="alert">
+      {{ error.message }}
+      @if (isOtherAccount()) {
+        <a mat-button alertAction routerLink="/settings/iam/accounts">До списку</a>
+      }
+    </app-alert>
+  }
+
+  @if (notice()) {
+    <app-alert severity="success" class="alert" closable (closed)="notice.set('')">{{ notice() }}</app-alert>
+  }
+
+  @if (statusError()) {
+    <app-alert severity="error" class="alert" closable (closed)="statusError.set('')">{{ statusError() }}</app-alert>
+  }
+
+  @if (account.isLoading() && !data()) {
+    <div class="outlined-panel skeleton" aria-label="Завантаження" role="progressbar">
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+        <div class="skeleton-line"></div>
+      }
+    </div>
+  }
+
+  @if (data(); as a) {
+    <div class="outlined-panel">
+      <div class="actions">
+        <button mat-stroked-button type="button" [disabled]="isOtherAccount() && !canUpdate()" (click)="edit(a)">
+          <mat-icon>edit</mat-icon>
+          Редагувати
+        </button>
+        @if (isOtherAccount()) {
+          <button mat-stroked-button type="button" class="danger" [disabled]="!canUpdate() || isSelf() || statusLoading()" (click)="toggleStatus(a)">
+            <mat-icon>block</mat-icon>
+            {{ a.status === 'disabled' ? 'Активувати' : 'Заблокувати' }}
+          </button>
+          <button mat-stroked-button type="button" [disabled]="!canUpdate()" (click)="resetPassword()">
+            <mat-icon>lock_reset</mat-icon>
+            Скинути пароль
+          </button>
+          <button mat-stroked-button type="button" [disabled]="!canEditRoles() || isSelf()" (click)="editRoles(a)">
+            <mat-icon>badge</mat-icon>
+            Ролі
+          </button>
+        }
+      </div>
+
+      <table class="attr-table">
+        <tbody>
+          <tr><th scope="row">ID</th><td>{{ a.id }}</td></tr>
+          <tr><th scope="row">Логін</th><td>{{ a.login }}</td></tr>
+          <tr><th scope="row">Ім'я</th><td>{{ a.name ?? '—' }}</td></tr>
+          <tr><th scope="row">Прізвище</th><td>{{ a.surname ?? '—' }}</td></tr>
+          <tr><th scope="row">Email</th><td>{{ a.email ?? '—' }}</td></tr>
+          <tr><th scope="row">Статус</th><td><app-status-chip [status]="a.status" /></td></tr>
+          <tr>
+            <th scope="row">Ролі</th>
+            <td>
+              <div class="roles">
+                @for (role of a.roles; track role) {
+                  <span class="role">{{ role }}</span>
+                } @empty {
+                  <span class="muted">Ролі не призначено</span>
+                }
+              </div>
+            </td>
+          </tr>
+          <tr><th scope="row">Створено</th><td>{{ formatDateTime(a.created_at) }} (ID {{ a.created_by }})</td></tr>
+          <tr><th scope="row">Оновлено</th><td>{{ formatDateTime(a.updated_at) }} (ID {{ a.updated_by }})</td></tr>
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

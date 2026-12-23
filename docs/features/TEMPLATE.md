@@ -9,7 +9,7 @@ use this doc two ways:
 2. **Implementing a spec** — follow the "Implementation checklist" section, which maps directly
    onto this repo's layered architecture (see root `CLAUDE.md`).
 
-Domains map to Postgres schemas: `identity` (existing), `blog`, `content` (planned). Each domain
+Domains map to Postgres schemas: `iam` (existing), `blog`, `content` (planned). Each domain
 gets its own schema, repositories, services, controllers, and permission namespace — never use
 another domain's repositories directly; go through the service layer.
 
@@ -44,7 +44,7 @@ Fill these in for a feature before writing code. Keep it short — this is a wor
 ## Implementation checklist — server (`cd server`)
 
 Work through the layers (`controller → service → repository → db`). All classes of a feature live
-together in `com.cs7.hcm.<domain>.<feature>`; `identity/account` is the reference.
+together in `com.cs7.hcm.<domain>.<feature>`; `iam/account` is the reference.
 
 1. **DB** — if the feature needs new tables/columns, run `.\migrate.ps1 create <descriptive_name>`
    and write the SQL in the generated file. The server applies it on its next start. Flyway
@@ -64,9 +64,10 @@ together in `com.cs7.hcm.<domain>.<feature>`; `identity/account` is the referenc
    service, return its result. Errors are turned into JSON by `GlobalExceptionHandler`.
 6. **Permissions** — add any new permission to `config/Permissions` (`domain:action` naming, e.g.
    `BLOG_WRITE = "blog:write"`) and a rule for the new paths to `config/SecurityConfig`. Without a
-   rule, a route is open to every signed-in user — right only for self-service endpoints like "my
-   profile", which take `@CurrentUserId`. New permissions also need a row inserted by a migration
-   so a role can actually hold them.
+   rule, a route is closed to everyone. Use `authenticated()` only for self-service endpoints like
+   "my profile", which take `@CurrentUserId`. New permissions also need a row in `iam.permission`,
+   given to the Admin role, so that it can be granted to others. If a permission may be limited to the
+   person's own records, add it to `Permissions.SCOPED` and filter by scope in the query.
 7. **Logging** — log anything worth an audit trail (creates, deletes, permission-sensitive
    actions) with SLF4J structured fields. Don't log routine reads.
 8. **Tests** — `FooServiceTest` (Mockito, mocked repositories) and `FooControllerTest`

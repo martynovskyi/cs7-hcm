@@ -1,0 +1,25 @@
+# Permission operations
+
+A permission is `<area>:<operation>`, e.g. `person:update`. There are four operations:
+
+| Operation | In the UI | Allows |
+|---|---|---|
+| `read` | «Перегляд» | See lists and details |
+| `create` | «Створення» | Add a new record |
+| `update` | «Редагування» | Change an existing record |
+| `delete` | «Видалення» | Remove a record for good |
+
+- There is no `write`: a role gets exactly the operations it needs.
+- An operation never includes another one. To edit a record, a role needs both `read` and `update`.
+  The role editor adds `read` by itself.
+- Add another operation only when a feature needs different people to do it, e.g. `approve`.
+- An area has only the operations that make sense for it:
+
+| Area | `read` | `create` | `update` | `delete` |
+|---|---|---|---|---|
+| `account` | ✓ | ✓ | ✓ | – |
+| `role` | ✓ | ✓ | ✓ | ✓ |
+
+Accounts are blocked, not deleted, because other records refer to them. Blocking, resetting a password
+and giving or removing roles are `account:update`; choosing the roles also needs `role:read`. Nobody can
+hand out or take over access they do not have themselves (`GrantGuard`).

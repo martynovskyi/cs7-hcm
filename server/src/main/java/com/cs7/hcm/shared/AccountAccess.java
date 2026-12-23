@@ -7,7 +7,7 @@ import java.util.Optional;
 public interface AccountAccess {
 
     /**
-     * Permission names (none while the account must change its password), or empty when the account
+     * Authorities as in {@code Grant.authority()} (none while the account must change its password), or empty when the account
      * is disabled or no longer exists.
      */
     Optional<List<String>> permissions(int accountId);

@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { expectRequest, signIn } from '../test/helpers';
+import { AuthService } from '@/shared/auth.service';
 import { routes } from './app.routes';
 
 async function navigate(url: string) {
@@ -13,7 +14,11 @@ async function navigate(url: string) {
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding())],
   });
   const harness = await RouterTestingHarness.create();
-  await harness.navigateByUrl(url);
+  const navigation = harness.navigateByUrl(url);
+  if (localStorage.getItem('accessToken')) {
+    (await expectRequest('/api/v1/accounts/me/permissions')).flush({ permissions: ['account:read', 'role:read'] });
+  }
+  await navigation;
   document.body.appendChild(harness.routeNativeElement!.closest('div') ?? harness.routeNativeElement!);
   return { harness, router: TestBed.inject(Router) };
 }
@@ -22,16 +27,17 @@ const accounts = { data: [], total: 0, page: 1, limit: 20 };
 
 describe('app routes', () => {
   it('sends guests to the login page with a return URL', async () => {
-    const { router } = await navigate('/accounts');
-    expect(router.url).toBe('/login?returnUrl=%2Faccounts');
+    const { router } = await navigate('/settings/iam/accounts');
+    expect(router.url).toBe('/login?returnUrl=%2Fsettings%2Fiam%2Faccounts');
     expect(screen.getByRole('button', { name: 'Увійти' })).toBeInTheDocument();
   });
 
   it('shows the welcome page at / when signed in', async () => {
-    signIn({ login: 'test-user', permissions: [] });
+    signIn({ login: 'test-user' });
     await navigate('/');
     expect(screen.getByRole('heading', { name: 'Ласкаво просимо до системи документообігу' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /test-user/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Налаштування' })).toBeEnabled();
   });
 
   it('forces a one-time password to be changed, then logs out', async () => {
@@ -53,17 +59,43 @@ describe('app routes', () => {
     expect(localStorage.getItem('accessToken')).toBeNull();
   });
 
-  it('renders the accounts page at /accounts', async () => {
-    signIn({ login: 'test-user', permissions: ['identity:read'] });
-    await navigate('/accounts');
+  it('opens the first settings section at /settings', async () => {
+    signIn({ login: 'test-user' });
+    const { harness, router } = await navigate('/');
+    await harness.navigateByUrl('/settings');
+    expect(router.url).toBe('/settings/iam/accounts');
     (await expectRequest('/api/v1/accounts?page=1&limit=20')).flush(accounts);
     expect(screen.getByRole('heading', { name: 'Користувачі' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Користувачі', current: 'page' })).toBeInTheDocument();
+  });
+
+  it('sends users without any settings section home', async () => {
+    signIn({ login: 'test-user' });
+    const { harness, router } = await navigate('/me');
+    TestBed.inject(AuthService).permissions.set([]);
+    await harness.navigateByUrl('/settings');
+    expect(router.url).toBe('/');
+  });
+
+  it('renders the roles section', async () => {
+    signIn({ login: 'test-user' });
+    await navigate('/settings/iam/roles');
+    (await expectRequest('/api/v1/roles')).flush([]);
+    expect(screen.getByRole('heading', { name: 'Ролі' })).toBeInTheDocument();
   });
 
   it('passes the :id route param to the account detail page', async () => {
-    signIn({ login: 'test-user', permissions: ['identity:read'] });
-    await navigate('/accounts/7');
+    signIn({ login: 'test-user' });
+    await navigate('/settings/iam/accounts/7');
     await expectRequest('/api/v1/accounts/7');
+  });
+
+  it('keeps old account links working', async () => {
+    signIn({ login: 'test-user' });
+    const { harness, router } = await navigate('/accounts/7');
+    expect(router.url).toBe('/settings/iam/accounts/7');
+    await harness.navigateByUrl('/accounts');
+    expect(router.url).toBe('/settings/iam/accounts');
   });
 
   it('loads the own profile at /me', async () => {

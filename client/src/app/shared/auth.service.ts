@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, defer, finalize, firstValueFrom, from, map, of, shareReplay } from 'rxjs';
+import { Observable, catchError, defer, finalize, firstValueFrom, from, map, of, shareReplay, tap } from 'rxjs';
 
 export interface Tokens {
   accessToken: string;
@@ -11,7 +11,6 @@ export interface Tokens {
 export interface CurrentUser {
   id: number | undefined;
   login: string;
-  permissions: string[];
   mustChangePassword: boolean;
 }
 
@@ -25,17 +24,15 @@ export function decodeToken(accessToken: string): CurrentUser {
     const payload = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as {
       sub?: string;
       login?: string;
-      permissions?: string[];
       mustChangePassword?: boolean;
     };
     return {
       id: payload.sub ? Number(payload.sub) : undefined,
       login: payload.login ?? '',
-      permissions: payload.permissions ?? [],
       mustChangePassword: payload.mustChangePassword ?? false,
     };
   } catch {
-    return { id: undefined, login: '', permissions: [], mustChangePassword: false };
+    return { id: undefined, login: '', mustChangePassword: false };
   }
 }
 
@@ -52,16 +49,40 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private refreshInFlight: Observable<boolean> | null = null;
+  private permissionsInFlight: Observable<void> | null = null;
 
   readonly tokens = signal<Tokens | null>(loadStoredTokens());
   readonly user = computed(() => {
     const tokens = this.tokens();
     return tokens ? decodeToken(tokens.accessToken) : null;
   });
+  // What the UI offers; the server checks every request itself. Loaded by authGuard and after each
+  // token refresh, so that role changes show up without signing in again.
+  readonly permissions = signal<readonly string[]>([]);
   readonly isLoggedIn = computed(() => this.tokens() !== null);
 
   hasPermission(permission: string): boolean {
-    return this.user()?.permissions.includes(permission) ?? false;
+    return this.permissions().includes(permission);
+  }
+
+  // Never fails: without an answer the previous permissions stay. Concurrent callers share one request.
+  loadPermissions(): Observable<void> {
+    if (this.permissionsInFlight) return this.permissionsInFlight;
+    const accountId = this.user()?.id;
+    const load: Observable<void> = this.http.get<{ permissions: string[] }>('/api/v1/accounts/me/permissions').pipe(
+      tap(({ permissions }) => {
+        // Someone else may have signed in meanwhile.
+        if (this.isLoggedIn() && this.user()?.id === accountId) this.permissions.set(permissions);
+      }),
+      map(() => undefined),
+      catchError(() => of(undefined)),
+      finalize(() => {
+        if (this.permissionsInFlight === load) this.permissionsInFlight = null;
+      }),
+      shareReplay(1),
+    );
+    this.permissionsInFlight = load;
+    return load;
   }
 
   login(login: string, password: string): Observable<void> {
@@ -82,6 +103,9 @@ export class AuthService {
     this.refreshInFlight ??= (
       locks ? defer(() => from(locks.request(REFRESH_LOCK, () => firstValueFrom(exchange)))) : exchange
     ).pipe(
+      tap((refreshed) => {
+        if (refreshed) this.loadPermissions().subscribe();
+      }),
       finalize(() => {
         this.refreshInFlight = null;
       }),
@@ -121,6 +145,8 @@ export class AuthService {
     localStorage.removeItem(ACCESS_KEY);
     localStorage.removeItem(REFRESH_KEY);
     this.tokens.set(null);
+    this.permissions.set([]);
+    this.permissionsInFlight = null;
     void this.router.navigateByUrl('/login');
   }
 

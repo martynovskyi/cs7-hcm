@@ -1,0 +1,32 @@
+@use '@angular/material' as mat;
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.error {
+  margin-bottom: 16px;
+}
+
+.outlined-panel {
+  overflow-x: auto;
+}
+
+table {
+  @include mat.table-overrides((row-item-container-height: 44px, header-container-height: 44px));
+}
+
+.actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}

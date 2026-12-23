@@ -6,7 +6,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 @Entity
-@Table(schema = "identity", name = "refresh_token")
+@Table(schema = "iam", name = "refresh_token")
 public class RefreshToken {
 
     /** SHA-256 of the token, never the token itself. */

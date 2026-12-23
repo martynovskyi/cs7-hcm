@@ -4,7 +4,7 @@ Open-source, self-hosted web service for document management.
 
 ## DB Init
 
-`docker compose up -d postgres` runs the scripts in `docker/initdb/` on first start: the `identity` schema plus a `master` account (Admin role). On its first start the server generates a random password for `master` and prints it once in its log (look for `one-time password`); you must change it at the first login.
+`docker compose up -d postgres` runs the scripts in `docker/initdb/` on first start: the `iam` schema plus a `master` account (Admin role). On its first start the server generates a random password for `master` and prints it once in its log (look for `one-time password`); you must change it at the first login.
 
 Later schema changes are Flyway scripts in `server/src/main/resources/db/migration`; the server applies pending ones when it starts. Create one with `.\migrate.ps1 create <name>`.
 
@@ -18,6 +18,10 @@ Later schema changes are Flyway scripts in `server/src/main/resources/db/migrati
 
 - **HTTPS**: the app itself speaks plain HTTP, so put a reverse proxy with HTTPS in front. Port 8080 listens on `127.0.0.1` only; set `APP_BIND` if the proxy runs on another host, and keep the port closed to everyone else.
 - **`TRUSTED_PROXIES`**: a regular expression matching the IP addresses of your reverse proxies as the app sees them, e.g. `172[.]18[.]0[.]1`. `X-Forwarded-For` is ignored from any other address. Without it, all visitors appear to come from the proxy and share one login limit (100 failed attempts in 15 minutes). List every proxy in the chain, but never a range that also contains visitors. To find the address, look at `remoteAddress` in the request log.
+
+## Terminology
+
+[docs/glossary.md](docs/glossary.md) defines the terms used in the code and UI, such as account, person and employment.
 
 ## Contributing and security
 

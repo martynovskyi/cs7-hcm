@@ -90,6 +90,16 @@ app-root {
   font-weight: 600;
 }
 
+// A page shown inside another one, e.g. an account in the settings.
+.page .page {
+  padding: 0;
+}
+
+.section-title {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
 .outlined-panel {
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 8px;

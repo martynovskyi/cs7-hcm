@@ -1,0 +1,88 @@
+# Glossary
+
+One concept has one name. Use these terms in code, database, API, UI, docs and commit messages.
+When a feature needs a new concept, add it here in the same change.
+
+Status: **exists** is in the code now; **planned** is the agreed name for something not built yet.
+
+## The main distinction
+
+- An **account** is a way to sign in. It says what someone may do in the app.
+- A **person** is a human the organization keeps records about. It gives no access to the app.
+- A **relation** is what connects a person to the organization, such as employment or enrollment.
+
+A person may have no account (never signs in), and an account may have no person (`master`, an
+external accountant). When both exist, they can be linked one to one.
+
+"Employee" and "student" are not separate kinds of record: they are people with an employment or
+an enrollment. One person can have both, at the same time or one after the other.
+
+## Access: `iam` domain
+
+`iam` (identity and access management) covers signing in and access only. Personal details such as
+birth date belong to `people`.
+
+| Term | In code | In the UI | Meaning | Status |
+|---|---|---|---|---|
+| Account | `Account`, `iam.account` | «Обліковий запис»; «Користувачі» for the list in settings | Login, password, status and roles | exists |
+| Role | `Role`, `iam.role` | «Роль» | A named set of permissions given to accounts | exists |
+| Permission | `Permission`, `iam.permission` | «Дозвіл» | Allows one kind of action, e.g. `account:read` | exists |
+| Scope | `Scope`, `iam.role_permission.scope` | «Область дії» | Whose records a permission covers: `own` («Лише власні дані») or `all` («Усі дані») | exists |
+| Grant | `Grant` | – | A permission together with its scope | exists |
+
+«Користувач» always means someone who signs in, never a person record.
+
+## People: `people` domain
+
+| Term | In code | In the UI | Meaning | Status |
+|---|---|---|---|---|
+| Person | `Person`, `people.person` | «Людина»; «Люди» for the list and menu | General data: name, surname, patronymic, birth date | planned |
+| Contact | `PersonContact`, `people.person_contact` | «Контакт» | One way to reach a person: email, phone, messenger | planned |
+| Employment | `Employment`, `people.employment` | «Працевлаштування» | One period of work: position, start and end dates | planned |
+| Enrollment | `Enrollment`, `people.enrollment` | «Навчання» | One period of study: program or group, start and end dates | planned |
+| Note | `Note`, `people.note` | «Нотатка» | Free text about a person, written by an account | planned |
+| Reminder | `Reminder`, `people.reminder` | «Нагадування» | Something to do about a person by a date | planned |
+
+These words describe a person's current state. They are worked out from the relations and have no
+table or class of their own:
+
+| Term | In the UI | Meaning |
+|---|---|---|
+| Employee | «Працівник» | A person with a current employment |
+| Student | «Студент» | A person with a current enrollment |
+| Former employee / student | «Колишній працівник» / «Колишній студент» | A person who has only ended relations of that kind |
+
+A relation is **current** when it has started and its end date is empty or not yet passed (the end
+date is the last day). One that has not started yet is **upcoming**.
+
+## Actions
+
+| Action | In the UI | What it does |
+|---|---|---|
+| Hire | «Прийняти на роботу» | Adds an employment to a new or existing person |
+| Dismiss | «Звільнити» | Sets the end date of an employment; the person and history stay |
+| Enroll | «Зарахувати» | Adds an enrollment to a new or existing person |
+| End enrollment | «Завершити навчання» | Sets the end date of an enrollment |
+| Block / activate | «Заблокувати» / «Активувати» | Changes an account's status; never used for people |
+| Link account | «Прив'язати обліковий запис» | Connects a person to an account; always done by hand, never by matching emails |
+
+Dismissing someone does not block their account by itself. The app may offer to do both.
+
+## Words to avoid
+
+| Avoid | Use | Why |
+|---|---|---|
+| user (for a record) | account or person | It can mean either |
+| profile (for HR data) | person | "My profile" already means the signed-in user's own account |
+| staff, worker, «співробітник» | employee, «працівник» | One word per concept |
+| person type | relation | A person can have several relations |
+
+## Naming rules
+
+- Tables and classes are singular (`people.employment`, `Employment`); API paths are plural
+  (`/api/v1/people`, `/api/v1/people/{id}/employments`).
+- Permissions are `<area>:<operation>`; [permissions.md](permissions.md) defines the operations. In the
+  `people` domain the area is the feature, e.g. `person:read` or `employment:update`, so that access to
+  employees and students can be given separately.
+- A new kind of relation gets its own noun, table and feature folder, and a row in this file. Do
+  not add its fields to `person`.

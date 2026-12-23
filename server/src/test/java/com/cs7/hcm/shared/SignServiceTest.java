@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.cs7.hcm.config.AppProperties;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.JwtException;
 
@@ -33,11 +32,11 @@ class SignServiceTest {
 
     @Test
     void accessTokenCarriesIdentityAndIsNotARefreshToken() {
-        String token = service.signAccessToken(1, "test-user", List.of("admin"), List.of("read"), true);
+        String token = service.signAccessToken(1, "test-user", true);
 
         var jwt = SignService.decoder(JWT_SECRET).decode(token);
         assertThat(jwt.getSubject()).isEqualTo("1");
-        assertThat(jwt.getClaimAsStringList("permissions")).containsExactly("read");
+        assertThat(jwt.getClaims()).containsOnlyKeys("sub", "login", "mustChangePassword", "iat", "exp");
         assertThat(jwt.getClaimAsBoolean("mustChangePassword")).isTrue();
         assertThatThrownBy(() -> service.verifyRefreshToken(token)).isInstanceOf(JwtException.class);
     }

@@ -6,7 +6,7 @@ import { MatListItem, MatNavList } from '@angular/material/list';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { Router, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
-import { ChangePasswordDialog, type ChangePasswordDialogData } from '@/features/identity/account/change-password-dialog';
+import { ChangePasswordDialog, type ChangePasswordDialogData } from '@/features/iam/account/change-password-dialog';
 import { APP_VERSION } from '@/shared/app-version';
 import { AuthService } from '@/shared/auth.service';
 import { FORM_DIALOG } from '@/shared/dialog';
@@ -34,10 +34,9 @@ export class Shell {
     { initialValue: false },
   );
   protected readonly drawerOpen = signal(false);
-  protected readonly navItems = computed(() => {
-    const permissions = this.auth.user()?.permissions ?? [];
-    return NAV_ITEMS.map((item) => ({ ...item, enabled: permissions.includes(item.permission) }));
-  });
+  protected readonly navItems = computed(() =>
+    NAV_ITEMS.map((item) => ({ ...item, enabled: this.auth.hasPermission(item.permission) })),
+  );
 
   constructor() {
     if (this.auth.user()?.mustChangePassword) afterNextRender(() => this.forcePasswordChange());
