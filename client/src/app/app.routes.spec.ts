@@ -96,8 +96,39 @@ describe('app routes', () => {
     await harness.navigateByUrl('/people/7');
     await expectRequest('/api/v1/people/7');
 
+    await harness.navigateByUrl('/people/8/employments');
+    await expectRequest('/api/v1/people/8');
+    await expectRequest('/api/v1/people/8/employments');
+
     await harness.navigateByUrl('/people/import');
     expect(await screen.findByRole('heading', { name: 'Імпорт людей' })).toBeInTheDocument();
+  });
+
+  it('opens employees and positions in the HR department', async () => {
+    signIn({ login: 'test-user' });
+    const { harness, router } = await navigate('/');
+    TestBed.inject(AuthService).permissions.set(['employment:read', 'position:read']);
+    await userEvent.click(await screen.findByRole('button', { name: 'Відділ кадрів' }));
+    await expectRequest((req) => req.url === '/api/v1/employments');
+    expect(router.url).toBe('/hr/employees');
+    expect(screen.getByRole('main')).toHaveClass('full-width');
+    expect(screen.getByRole('heading', { name: 'Працівники' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Посади' }));
+    await expectRequest('/api/v1/positions');
+    expect(router.url).toBe('/hr/positions');
+    expect(screen.getByRole('heading', { name: 'Посади' })).toBeInTheDocument();
+
+    await harness.navigateByUrl('/hr/positions/import');
+    expect(await screen.findByRole('heading', { name: 'Імпорт посад' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Посади', current: 'page' })).toBeInTheDocument();
+
+    TestBed.inject(AuthService).permissions.set(['position:read']);
+    await harness.navigateByUrl('/hr');
+    expect(router.url).toBe('/hr/positions');
+
+    await harness.navigateByUrl('/people');
+    expect(screen.getByRole('main')).not.toHaveClass('full-width');
   });
 
   it('passes the :id route param to the account detail page', async () => {

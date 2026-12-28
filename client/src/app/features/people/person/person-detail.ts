@@ -34,6 +34,7 @@ export class PersonDetail {
   private readonly router = inject(Router);
 
   protected readonly canUpdate = computed(() => this.auth.hasPermission('person:update'));
+  protected readonly canSeeEmployments = computed(() => this.auth.hasPermission('employment:read'));
   protected readonly canDelete = computed(() => this.auth.hasPermission('person:delete'));
 
   protected readonly person = rxResource({
@@ -60,6 +61,10 @@ export class PersonDetail {
   protected readonly fullName = fullName;
   protected readonly formatDate = formatDate;
   protected readonly formatDateTime = formatDateTime;
+
+  protected openEmployments(person: PersonDetailData): void {
+    void this.router.navigate(['/people', person.id, 'employments']);
+  }
 
   protected edit(person: PersonDetailData): void {
     this.notice.set('');

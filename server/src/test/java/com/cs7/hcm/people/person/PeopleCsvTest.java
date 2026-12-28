@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.cs7.hcm.errors.ErrorCode;
+import com.cs7.hcm.shared.CsvTable;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -13,7 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class PeopleCsvTest {
 
-    private static final PeopleCsv.Row IVAN = new PeopleCsv.Row(2, Map.of(
+    private static final CsvTable.Row<PeopleCsv.Column> IVAN = new CsvTable.Row<>(2, Map.of(
             PeopleCsv.Column.SURNAME, "Петренко", PeopleCsv.Column.NAME, "Іван", PeopleCsv.Column.BIRTH_DATE, "01.05.1990"));
 
     private static byte[] utf8(String text) {
@@ -46,7 +47,7 @@ class PeopleCsvTest {
     void skipsBlankRowsButKeepsSpreadsheetRowNumbers() {
         var rows = PeopleCsv.read(utf8("surname,name\n\n , \n\"Нечуй,\nЛевицький\",Іван\nШевчук\n"));
 
-        assertThat(rows).extracting(PeopleCsv.Row::line).containsExactly(4, 5);
+        assertThat(rows).extracting(CsvTable.Row::line).containsExactly(4, 5);
         assertThat(rows.getFirst().values()).containsEntry(PeopleCsv.Column.SURNAME, "Нечуй,\nЛевицький");
         assertThat(rows.getLast().values()).containsOnlyKeys(PeopleCsv.Column.SURNAME);
     }
@@ -58,7 +59,7 @@ class PeopleCsvTest {
         assertRejected(ErrorCode.IMPORT_FILE_EMPTY, utf8(""));
         assertRejected(ErrorCode.IMPORT_FILE_EMPTY, utf8("surname,name\n,\n"));
         assertRejected(ErrorCode.IMPORT_COLUMNS_MISSING, utf8("Петренко,Іван\nШевчук,Олена"));
-        assertRejected(ErrorCode.IMPORT_TOO_MANY_ROWS, utf8("surname,name\n" + "a,b\n".repeat(PeopleCsv.MAX_ROWS + 1)));
-        assertThat(PeopleCsv.read(utf8("surname,name\n" + "a,b\n".repeat(PeopleCsv.MAX_ROWS)))).hasSize(PeopleCsv.MAX_ROWS);
+        assertRejected(ErrorCode.IMPORT_TOO_MANY_ROWS, utf8("surname,name\n" + "a,b\n".repeat(CsvTable.MAX_ROWS + 1)));
+        assertThat(PeopleCsv.read(utf8("surname,name\n" + "a,b\n".repeat(CsvTable.MAX_ROWS)))).hasSize(CsvTable.MAX_ROWS);
     }
 }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -22,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -103,8 +105,18 @@ class PersonServiceTest {
     }
 
     @Test
+    void aPersonWithRelatedRecordsCannotBeDeleted() {
+        willThrow(new DataIntegrityViolationException("fk")).given(people).flush();
+        assertThatThrownBy(() -> service.delete(5, ACTOR)).isInstanceOfSatisfying(AppException.class, e -> {
+            assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT);
+            assertThat(e.code()).isEqualTo(ErrorCode.PERSON_IN_USE);
+        });
+    }
+
+    @Test
     void unknownPeopleAre404() {
         assertNotFound(() -> service.findById(9));
+        assertNotFound(() -> service.get(9));
         assertNotFound(() -> service.update(9, new PersonRequests.Save("x", "y", null, null), ACTOR));
         assertNotFound(() -> service.delete(9, ACTOR));
         verify(people, never()).delete(any());

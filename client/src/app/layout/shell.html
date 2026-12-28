@@ -11,8 +11,8 @@
   </mat-sidenav>
   <mat-sidenav-content class="content">
     <app-top-bar [isMobile]="isMobile()" (menuClick)="drawerOpen.set(true)" />
-    <main class="main">
-      <router-outlet />
+    <main class="main" [class.full-width]="fullWidth()">
+      <router-outlet #outlet="outlet" (activate)="fullWidth.set(outlet.activatedRouteData['fullWidth'] === true)" />
     </main>
   </mat-sidenav-content>
 </mat-sidenav-container>

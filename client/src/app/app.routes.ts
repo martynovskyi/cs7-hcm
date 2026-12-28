@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
-import { settingsIndexGuard } from './layout/settings.guard';
+import { HR_GROUPS, SETTINGS_GROUPS } from './layout/sections';
+import { firstSectionGuard } from './layout/sections.guard';
 import { authGuard, guestGuard } from './shared/auth.guards';
 
 export const routes: Routes = [
@@ -25,10 +26,37 @@ export const routes: Routes = [
         loadComponent: () => import('./features/people/person/person-detail').then((m) => m.PersonDetail),
       },
       {
-        path: 'settings',
-        loadComponent: () => import('./layout/settings').then((m) => m.Settings),
+        path: 'people/:id/employments',
+        loadComponent: () =>
+          import('./features/employment/employment/person-employments').then((m) => m.PersonEmployments),
+      },
+      {
+        path: 'hr',
+        data: { heading: 'Відділ кадрів', groups: HR_GROUPS, fullWidth: true },
+        loadComponent: () => import('./layout/section-area').then((m) => m.SectionArea),
         children: [
-          { path: '', pathMatch: 'full', canActivate: [settingsIndexGuard], children: [] },
+          { path: '', pathMatch: 'full', canActivate: [firstSectionGuard(HR_GROUPS)], children: [] },
+          {
+            path: 'employees',
+            loadComponent: () => import('./features/employment/employment/employees').then((m) => m.Employees),
+          },
+          {
+            path: 'positions',
+            loadComponent: () => import('./features/employment/position/positions').then((m) => m.Positions),
+          },
+          {
+            path: 'positions/import',
+            loadComponent: () =>
+              import('./features/employment/position-import/position-import').then((m) => m.PositionImport),
+          },
+        ],
+      },
+      {
+        path: 'settings',
+        data: { heading: 'Налаштування', groups: SETTINGS_GROUPS },
+        loadComponent: () => import('./layout/section-area').then((m) => m.SectionArea),
+        children: [
+          { path: '', pathMatch: 'full', canActivate: [firstSectionGuard(SETTINGS_GROUPS)], children: [] },
           {
             path: 'iam/accounts',
             loadComponent: () => import('./features/iam/account/accounts').then((m) => m.Accounts),

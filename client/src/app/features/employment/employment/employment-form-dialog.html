@@ -1,0 +1,101 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Редагувати працевлаштування' : 'Прийняти на роботу' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit(startDate.validity.badInput || endDate.validity.badInput)" novalidate>
+  <mat-dialog-content>
+    @if (error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
+    }
+    @if (positionOptions.error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">Не вдалося завантажити посади</app-alert>
+    }
+    <table class="attr-table">
+      <tbody>
+        <tr>
+          <th scope="row">Людина</th>
+          <td>
+            @if (person) {
+              {{ fullName(person) }}
+            } @else {
+              <mat-form-field class="compact-field">
+                <input
+                  matInput
+                  [formControl]="personControl"
+                  [matAutocomplete]="people"
+                  aria-label="Людина"
+                  placeholder="Прізвище або ім'я"
+                  required
+                />
+                <mat-autocomplete #people="matAutocomplete" [displayWith]="displayPerson">
+                  @for (p of suggestions(); track p.id) {
+                    <mat-option [value]="p">
+                      {{ fullName(p) }}{{ p.birth_date ? ', ' + formatDate(p.birth_date) : '' }}
+                    </mat-option>
+                  }
+                </mat-autocomplete>
+              </mat-form-field>
+            }
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Посада, ставка</th>
+          <td formArrayName="positions">
+            @for (position of positions.controls; track position; let i = $index) {
+              <div class="position" [formGroupName]="i">
+                <mat-form-field class="compact-field position-select">
+                  <mat-select formControlName="positionId" [aria-label]="'Посада ' + (i + 1)" placeholder="Посада" required>
+                    @if (positionOptions.hasValue()) {
+                      @for (t of positionOptions.value(); track t.id) {
+                        <mat-option [value]="t.id">{{ t.name }}</mat-option>
+                      }
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field class="compact-field fte">
+                  <input matInput formControlName="fte" type="number" [attr.aria-label]="'Ставка ' + (i + 1) + ', %'" min="1" max="200" step="1" required />
+                </mat-form-field>
+                %
+                @if (positions.length > 1) {
+                  <button mat-icon-button type="button" [attr.aria-label]="'Прибрати посаду ' + (i + 1)" (click)="positions.removeAt(i)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+            <button mat-button type="button" [disabled]="positions.length >= maxPositions" (click)="addPosition()">
+              <mat-icon>add</mat-icon>
+              Додати посаду
+            </button>
+            @if (positions.length > 1) {
+              <p class="helper-text">Разом: {{ totalFte() }}%</p>
+            }
+            @if (positionOptions.hasValue() && positionOptions.value().length === 0) {
+              <p class="helper-text">Спочатку додайте посади на сторінці «Посади».</p>
+            }
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Дата прийняття</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput #startDate formControlName="startDate" type="date" aria-label="Дата прийняття" min="1900-01-01" />
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Дата звільнення</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <input matInput #endDate formControlName="endDate" type="date" aria-label="Дата звільнення" min="1900-01-01" />
+            </mat-form-field>
+            <p class="helper-text">Останній день роботи. Залиште порожнім, якщо він невідомий.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="loading()" (click)="dialogRef.close()">Скасувати</button>
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Збереження…' : isEdit ? 'Зберегти' : 'Прийняти' }}
+    </button>
+  </mat-dialog-actions>
+</form>

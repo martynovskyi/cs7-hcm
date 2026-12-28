@@ -11,7 +11,7 @@ import { APP_VERSION } from '@/shared/app-version';
 import { AuthService } from '@/shared/auth.service';
 import { FORM_DIALOG } from '@/shared/dialog';
 import { NAV_ITEMS } from './nav-items';
-import { firstAllowedSection } from './settings-sections';
+import { SETTINGS_GROUPS, firstAllowedSection } from './sections';
 
 @Component({
   selector: 'app-top-bar',
@@ -29,9 +29,11 @@ export class TopBar {
   protected readonly router = inject(Router);
   protected readonly version = APP_VERSION;
   protected readonly username = computed(() => this.auth.user()?.login ?? '');
-  protected readonly canOpenSettings = computed(() => !!firstAllowedSection((p) => this.auth.hasPermission(p)));
+  protected readonly canOpenSettings = computed(
+    () => !!firstAllowedSection(SETTINGS_GROUPS, (p) => this.auth.hasPermission(p)),
+  );
   protected readonly navItems = computed(() =>
-    NAV_ITEMS.map((item) => ({ ...item, enabled: this.auth.hasPermission(item.permission) })),
+    NAV_ITEMS.map((item) => ({ ...item, enabled: item.permissions.some((p) => this.auth.hasPermission(p)) })),
   );
 
   protected changePassword(): void {

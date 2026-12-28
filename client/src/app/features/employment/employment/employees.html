@@ -1,0 +1,105 @@
+<div class="page">
+  <div class="header">
+    <h1 class="page-title">Працівники</h1>
+    <button mat-flat-button type="button" [disabled]="!canCreate()" (click)="edit()">
+      <mat-icon>add</mat-icon>
+      Прийняти на роботу
+    </button>
+  </div>
+
+  @if (list.error()) {
+    <app-alert severity="error" class="error">Не вдалося завантажити список</app-alert>
+  }
+
+  <div class="filters">
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="search"
+        aria-label="Пошук"
+        placeholder="Пошук за ім'ям або посадою"
+        [value]="searchInput()"
+        (input)="onSearchInput($any($event.target).value)"
+      />
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-select aria-label="Стан" [value]="status()" (valueChange)="onStatus($event)">
+        @for (f of filters; track f.value) {
+          <mat-option [value]="f.value">{{ f.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="outlined-panel">
+    <table
+      mat-table
+      matSort
+      matSortDisableClear
+      [matSortActive]="sort().field"
+      [matSortDirection]="sort().order"
+      (matSortChange)="onSort($event)"
+      [dataSource]="list.isLoading() ? [] : rows()"
+    >
+      <ng-container matColumnDef="full_name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Прізвище, ім'я, по батькові</th>
+        <td mat-cell *matCellDef="let e">
+          @if (canSeePeople()) {
+            <a class="name" [routerLink]="['/people', e.person.id]">{{ fullName(e.person) }}</a>
+          } @else {
+            {{ fullName(e.person) }}
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="position">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Посада, ставка</th>
+        <td mat-cell *matCellDef="let e">
+          @for (p of e.positions; track p.position.id) {
+            <div>{{ p.position.name }}, {{ p.fte }}%</div>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="start_date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Дата прийняття</th>
+        <td mat-cell *matCellDef="let e">{{ e.start_date ? formatDate(e.start_date) : '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="end_date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Дата звільнення</th>
+        <td mat-cell *matCellDef="let e">{{ e.end_date ? formatDate(e.end_date) : '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Стан</th>
+        <td mat-cell *matCellDef="let e">{{ statusLabel(e.status) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions" stickyEnd>
+        <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+        <td mat-cell *matCellDef="let e" class="actions">
+          <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати ' + fullName(e.person)" (click)="edit(e)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button type="button" [disabled]="!canDelete()" [attr.aria-label]="'Видалити ' + fullName(e.person)" (click)="delete(e)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+
+    @if (list.isLoading()) {
+      <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+    } @else if (list.hasValue() && rows().length === 0) {
+      <div class="placeholder">Нікого не знайдено</div>
+    }
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="onPage($event)"
+    />
+  </div>
+</div>

@@ -1,0 +1,126 @@
+package com.cs7.hcm.employment.employment;
+
+import com.cs7.hcm.errors.AppException;
+import com.cs7.hcm.errors.ErrorCode;
+import com.cs7.hcm.people.person.Person;
+import com.cs7.hcm.people.person.PersonService;
+import com.cs7.hcm.shared.PageQuery;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class EmploymentService {
+
+    private static final Logger log = LoggerFactory.getLogger(EmploymentService.class);
+    // Catches mistyped years.
+    private static final LocalDate EARLIEST_DATE = LocalDate.of(1900, 1, 1);
+
+    private final EmploymentRepository employments;
+    private final PositionService positionService;
+    private final PersonService people;
+
+    EmploymentService(EmploymentRepository employments, PositionService positionService, PersonService people) {
+        this.employments = employments;
+        this.positionService = positionService;
+        this.people = people;
+    }
+
+    @Transactional(readOnly = true)
+    EmploymentResponses.PageOf list(EmploymentListQuery query) {
+        PageQuery page = query.page();
+        Page<Employment> found = employments.search(
+                page.search() == null ? "%" : "%" + page.search() + "%",
+                query.status(),
+                LocalDate.now(),
+                PageRequest.of(page.page() - 1, page.limit(), query.sort()));
+        return new EmploymentResponses.PageOf(
+                found.map(EmploymentResponses.Summary::of).getContent(),
+                found.getTotalElements(),
+                page.page(),
+                page.limit());
+    }
+
+    @Transactional(readOnly = true)
+    List<EmploymentResponses.Summary> listByPerson(int personId) {
+        people.get(personId);
+        return employments.listByPerson(personId).stream().map(EmploymentResponses.Summary::of).toList();
+    }
+
+    EmploymentResponses.Summary create(int personId, EmploymentRequests.Save input, int createdBy) {
+        Person person = people.get(personId);
+        Map<Position, Integer> positions = toPositions(input);
+        requireValidPeriod(personId, input, positions.keySet(), null);
+
+        Employment employment = new Employment(person, input.startDate(), input.endDate(), createdBy);
+        employment.setPositions(positions, createdBy);
+        employments.save(employment);
+        logChange("Employment created", employment.getId(), createdBy);
+        return EmploymentResponses.Summary.of(employment);
+    }
+
+    EmploymentResponses.Summary update(int id, EmploymentRequests.Save input, int updatedBy) {
+        Employment employment = require(id);
+        Map<Position, Integer> positions = toPositions(input);
+        requireValidPeriod(employment.getPerson().getId(), input, positions.keySet(), id);
+
+        employment.change(input.startDate(), input.endDate(), updatedBy);
+        employment.setPositions(positions, updatedBy);
+        logChange("Employment updated", id, updatedBy);
+        return EmploymentResponses.Summary.of(employment);
+    }
+
+    void delete(int id, int deletedBy) {
+        employments.delete(require(id));
+        logChange("Employment deleted", id, deletedBy);
+    }
+
+    // Keeps the order of the request.
+    private Map<Position, Integer> toPositions(EmploymentRequests.Save input) {
+        Map<Position, Integer> positions = new LinkedHashMap<>();
+        for (EmploymentRequests.PositionInput p : input.positions()) {
+            if (positions.put(positionService.require(p.positionId()), p.fte()) != null) {
+                throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_POSITION_REPEATED);
+            }
+        }
+        return positions;
+    }
+
+    // Several employments at the same time are allowed, but not with the same position.
+    private void requireValidPeriod(
+            int personId, EmploymentRequests.Save input, Set<Position> positions, Integer ownId) {
+        LocalDate start = input.startDate();
+        LocalDate end = input.endDate();
+        if (start != null && start.isBefore(EARLIEST_DATE) || end != null && end.isBefore(EARLIEST_DATE)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_DATE_TOO_EARLY);
+        }
+        if (start != null && end != null && end.isBefore(start)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_END_BEFORE_START);
+        }
+        boolean overlaps = employments.listByPerson(personId).stream()
+                .filter(e -> !e.getId().equals(ownId))
+                .filter(e -> e.getPositions().stream().anyMatch(p -> positions.contains(p.getPosition())))
+                .anyMatch(e -> e.overlaps(start, end));
+        if (overlaps) throw new AppException(HttpStatus.CONFLICT, ErrorCode.EMPLOYMENT_OVERLAPS);
+    }
+
+    // Only ids: who works where is personal data and stays out of the log.
+    private static void logChange(String message, int employmentId, int changedBy) {
+        log.atInfo().addKeyValue("employmentId", employmentId).addKeyValue("changedBy", changedBy).log(message);
+    }
+
+    private Employment require(int id) {
+        return employments.findById(id)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, ErrorCode.EMPLOYMENT_NOT_FOUND));
+    }
+}

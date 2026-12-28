@@ -43,6 +43,13 @@ describe('TopBar', () => {
   it('disables navigation the user has no permission for', async () => {
     await renderTopBar({ permissions: [] });
     expect(screen.getByRole('button', { name: 'Люди' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Відділ кадрів' })).toBeDisabled();
+  });
+
+  it.each(['employment:read', 'position:read'])('opens the HR department with %s alone', async (permission) => {
+    const { navigateByUrl, user } = await renderTopBar({ permissions: [permission] });
+    await user.click(screen.getByRole('button', { name: 'Відділ кадрів' }));
+    expect(navigateByUrl).toHaveBeenCalledWith('/hr');
   });
 
   it('opens settings when the user may see at least one section', async () => {

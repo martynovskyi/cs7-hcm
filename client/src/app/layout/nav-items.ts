@@ -1,10 +1,19 @@
+import { HR_GROUPS } from './sections';
+
 export interface NavItem {
   path: string;
   label: string;
-  // Permission needed for the item to be enabled.
-  permission: string;
+  // The item is enabled with any of these permissions.
+  permissions: string[];
 }
 
 // Everyday pages, shown in the top bar and the mobile drawer. Administration belongs in
-// settings-sections.ts.
-export const NAV_ITEMS: NavItem[] = [{ path: '/people', label: 'Люди', permission: 'person:read' }];
+// SETTINGS_GROUPS in sections.ts.
+export const NAV_ITEMS: NavItem[] = [
+  { path: '/people', label: 'Люди', permissions: ['person:read'] },
+  {
+    path: '/hr',
+    label: 'Відділ кадрів',
+    permissions: HR_GROUPS.flatMap((g) => g.sections).map((s) => s.permission),
+  },
+];

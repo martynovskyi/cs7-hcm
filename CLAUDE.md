@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CS7 HCM — open-source, self-hosted web service for document management. Currently has the IAM (identity and access management) features (accounts, auth, roles, permissions) and people (general data).
+CS7 HCM — open-source, self-hosted web service for document management. Currently has the IAM (identity and access management) features (accounts, auth, roles, permissions), people (general data) and employment (positions, periods of work).
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -52,11 +52,12 @@ In Git Bash, do not pipe `gradlew` output: the Gradle daemon keeps the pipe open
 
 ## Architecture
 
-**Client**: Angular CLI app (`@angular/build:application`, esbuild). Entry at `client/src/main.ts`, providers in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (lazy `loadComponent` per page). Signed-in pages are children of `layout/shell` (top bar + mobile drawer) behind `authGuard`; `/login` sits behind `guestGuard`. Settings (`/settings`, `layout/settings`) holds administration, including accounts and roles, as sections in groups: add one to `layout/settings-sections.ts` plus a child route. Route params bind to component inputs (`withComponentInputBinding`).
+**Client**: Angular CLI app (`@angular/build:application`, esbuild). Entry at `client/src/main.ts`, providers in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (lazy `loadComponent` per page). Signed-in pages are children of `layout/shell` (top bar + mobile drawer) behind `authGuard`; `/login` sits behind `guestGuard`. Areas with a side menu share `layout/section-area`, and their sections are listed in groups in `layout/sections.ts`: «Відділ кадрів» (`/hr`) has employees and positions, and settings (`/settings`) hold administration, including accounts and roles. To add a section, add it there plus a child route. `fullWidth: true` in the route data gives an area the whole screen, with a menu that collapses to icons. Route params bind to component inputs (`withComponentInputBinding`).
 
 - **Auth**: `shared/auth.service.ts` keeps the JWT pair in localStorage and exposes `tokens`/`user`/`permissions` signals (check with `hasPermission`; permissions come from `GET /accounts/me/permissions`, loaded by `authGuard` and after each token refresh, never from the JWT); `shared/auth.interceptor.ts` adds the Bearer token to `/api/` calls and refreshes once on 401 (logs out if that fails). Use `HttpClient` — never raw `fetch`.
 - **HTTP**: each feature has a `<feature>.service.ts` wrapping its endpoints; components load data with `rxResource` and turn errors into messages with `apiErrorMessage(err, fallback)` from `shared/api-error.ts`.
 - **UI**: Angular Material (M3). Theme/brand colours live in `src/styles.scss` (`mat.theme` + `mat.theme-overrides` with `light-dark()` — follows the OS colour scheme). Icons are self-hosted Material Symbols (`<mat-icon>name</mat-icon>`). Form fields default to `outline`. Dialogs are opened with `MatDialog` using `FORM_DIALOG` from `shared/dialog.ts` and return their result through `dialogRef.close(value)`. No Material alert exists — use `shared/alert.ts`.
+- **Screen sizes**: every page must work at 1024×768, 1366×768, 1920×1080 (Full HD) and on phones (from 360px wide): no horizontal page scrolling (a wide table may scroll inside its own panel), and nothing cut off or overlapping. Check all four when changing a layout. Below 900px the layout switches to the mobile one (drawer, stacked menus).
 - **Components**: standalone, `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/signals, built-in control flow (`@if`/`@for`). Reactive forms (`NonNullableFormBuilder`) for multi-field forms.
 - **Build env**: `src/environments/environment.ts` (swapped for `environment.stage.ts` by the `stage` configuration). App version comes from the root `version.json` (`shared/app-version.ts`).
 

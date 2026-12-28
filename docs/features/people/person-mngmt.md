@@ -28,6 +28,7 @@ The full wanted data: an absent optional field is cleared.
 - `400` - validation not passed
 - `401` / `403` - not signed in / no permission
 - `404` - person does not exist
+- `409` - the person to delete still has related records, such as an employment
 
 ### Data model
 - `people.person`, created by `docker/initdb/03_people.sql`. Names use the `uk-x-icu` collation, so that
@@ -40,9 +41,10 @@ The full wanted data: an absent optional field is cleared.
 
 ### UI
 - «Люди» in the top bar (`/people`): a searchable table, sorted by clicking a column header. A row opens the person (`/people/:id`), where they
-  can be edited or, after confirmation, deleted
+  can be edited or, after confirmation, deleted. «Працевлаштування» opens their employments and needs `employment:read`
 - Each button is disabled without its permission
 
 ### Out of scope
-- contacts, employment, enrollment, notes, reminders
+- employment, see [employment-mngmt.md](../employment/employment-mngmt.md)
+- contacts, enrollment, notes, reminders
 - linking a person to an account, and with it the `own` scope

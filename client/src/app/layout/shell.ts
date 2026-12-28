@@ -34,8 +34,10 @@ export class Shell {
     { initialValue: false },
   );
   protected readonly drawerOpen = signal(false);
+  // Set by `data: { fullWidth: true }` of the page's route.
+  protected readonly fullWidth = signal(false);
   protected readonly navItems = computed(() =>
-    NAV_ITEMS.map((item) => ({ ...item, enabled: this.auth.hasPermission(item.permission) })),
+    NAV_ITEMS.map((item) => ({ ...item, enabled: item.permissions.some((p) => this.auth.hasPermission(p)) })),
   );
 
   constructor() {

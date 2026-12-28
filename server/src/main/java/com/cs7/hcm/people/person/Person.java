@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(schema = "people", name = "person")
-class Person {
+public class Person {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,19 +51,19 @@ class Person {
         this.updatedAt = UtcTime.now();
     }
 
-    Integer getId() {
+    public Integer getId() {
         return id;
     }
 
-    String getSurname() {
+    public String getSurname() {
         return surname;
     }
 
-    String getName() {
+    public String getName() {
         return name;
     }
 
-    String getPatronymic() {
+    public String getPatronymic() {
         return patronymic;
     }
 

@@ -52,6 +52,13 @@ describe('PersonDetail', () => {
     expect(within(breadcrumbs).getByText('Петренко Іван')).toBeInTheDocument();
   });
 
+  it('opens the employments page', async () => {
+    const { navigate, user } = await renderDetail(['person:read', 'employment:read']);
+    (await expectRequest('/api/v1/people/5')).flush(person);
+    await user.click(await screen.findByRole('button', { name: 'Працевлаштування' }));
+    expect(navigate).toHaveBeenCalledWith(['/people', 5, 'employments']);
+  });
+
   it('reports a missing person with a link back to the list', async () => {
     await renderDetail();
     (await expectRequest('/api/v1/people/5')).flush(...errorResponse(404));
@@ -71,6 +78,7 @@ describe('PersonDetail', () => {
     (await expectRequest('/api/v1/people/5')).flush(person);
     expect(await screen.findByRole('button', { name: 'Редагувати' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Видалити' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Працевлаштування' })).toBeDisabled();
   });
 
   it('reloads after editing', async () => {

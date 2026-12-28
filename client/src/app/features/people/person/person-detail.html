@@ -23,6 +23,10 @@
   @if (data(); as p) {
     <div class="outlined-panel">
       <div class="actions">
+        <button mat-stroked-button type="button" [disabled]="!canSeeEmployments()" (click)="openEmployments(p)">
+          <mat-icon>work</mat-icon>
+          Працевлаштування
+        </button>
         <button mat-stroked-button type="button" [disabled]="!canUpdate()" (click)="edit(p)">
           <mat-icon>edit</mat-icon>
           Редагувати

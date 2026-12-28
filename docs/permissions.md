@@ -20,8 +20,14 @@ A permission is `<area>:<operation>`, e.g. `person:update`. There are four opera
 | `account` | ✓ | ✓ | ✓ | – |
 | `role` | ✓ | ✓ | ✓ | ✓ |
 | `person` | ✓ | ✓ | ✓ | ✓ |
+| `employment` | ✓ | ✓ | ✓ | ✓ |
+| `position` | ✓ | ✓ | ✓ | ✓ |
 
 Importing people needs `person:read`, `person:create` and `person:update` together.
+Importing positions needs `position:read` and `position:create`.
+
+Dismissing someone is `employment:update`; `employment:delete` is for records made by mistake. The list of
+positions can also be read with `employment:read`, because hiring needs it.
 
 Accounts are blocked, not deleted, because other records refer to them. Blocking, resetting a password
 and giving or removing roles are `account:update`; choosing the roles also needs `role:read`. Nobody can

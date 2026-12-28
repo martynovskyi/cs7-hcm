@@ -3,6 +3,7 @@ package com.cs7.hcm.people.person;
 import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.people.person.PersonImportResponses.Status;
+import com.cs7.hcm.shared.CsvTable;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import java.time.LocalDate;
@@ -46,13 +47,13 @@ public class PersonImportService {
     /** Changes nothing. */
     @Transactional(readOnly = true)
     PersonImportResponses.Preview preview(byte[] file) {
-        List<PeopleCsv.Row> rows = PeopleCsv.read(file);
+        List<CsvTable.Row<PeopleCsv.Column>> rows = PeopleCsv.read(file);
         Map<String, List<PersonResponses.Summary>> existing =
                 people.listAll().stream().collect(Collectors.groupingBy(p -> matchKey(p.surname(), p.name())));
         Map<String, Integer> firstLines = new HashMap<>();
 
         List<PersonImportResponses.Row> result = new ArrayList<>();
-        for (PeopleCsv.Row row : rows) result.add(check(row, existing, firstLines));
+        for (CsvTable.Row<PeopleCsv.Column> row : rows) result.add(check(row, existing, firstLines));
         return new PersonImportResponses.Preview(result);
     }
 
@@ -82,7 +83,7 @@ public class PersonImportService {
     }
 
     private PersonImportResponses.Row check(
-            PeopleCsv.Row row, Map<String, List<PersonResponses.Summary>> existing, Map<String, Integer> firstLines) {
+            CsvTable.Row<PeopleCsv.Column> row, Map<String, List<PersonResponses.Summary>> existing, Map<String, Integer> firstLines) {
         Map<PeopleCsv.Column, String> values = row.values();
         String rawDate = values.get(PeopleCsv.Column.BIRTH_DATE);
         LocalDate birthDate = rawDate == null ? null : parseDate(rawDate);
@@ -130,7 +131,7 @@ public class PersonImportService {
     // People with the same surname and name may be the same person; the user decides. `comparable`
     // leaves no line breaks, so the separator cannot be part of a name.
     private static String matchKey(String surname, String name) {
-        return PeopleCsv.comparable(surname) + '\n' + PeopleCsv.comparable(name);
+        return CsvTable.comparable(surname) + '\n' + CsvTable.comparable(name);
     }
 
     private static boolean addsNothing(PersonRequests.Save person, PersonResponses.Summary existing) {

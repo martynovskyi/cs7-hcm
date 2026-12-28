@@ -39,10 +39,22 @@ birth date belong to `people`.
 | Person | `Person`, `people.person` | «Людина»; «Люди» for the list and menu | General data: name, surname, patronymic, birth date | exists |
 | Import | `PersonImport` | «Імпорт» | Adding and updating people from a CSV file | exists |
 | Contact | `PersonContact`, `people.person_contact` | «Контакт» | One way to reach a person: email, phone, messenger | planned |
-| Employment | `Employment`, `people.employment` | «Працевлаштування» | One period of work: position, start and end dates | planned |
 | Enrollment | `Enrollment`, `people.enrollment` | «Навчання» | One period of study: program or group, start and end dates | planned |
 | Note | `Note`, `people.note` | «Нотатка» | Free text about a person, written by an account | planned |
 | Reminder | `Reminder`, `people.reminder` | «Нагадування» | Something to do about a person by a date | planned |
+
+## Work: `employment` domain
+
+| Term | In code | In the UI | Meaning | Status |
+|---|---|---|---|---|
+| Employment | `Employment`, `employment.employment` | «Працевлаштування»; «Працівники» for the list and menu | One period of work of a person: start and end dates, and one or more positions | exists |
+| Position | `Position`, `employment.position` | «Посада» | What people are hired as; managed on their own page | exists |
+| Employment position | `EmploymentPosition`, `employment.employment_position` | «Посада, ставка» | A position held during an employment, with its FTE | exists |
+| FTE | `fte` | «Ставка» | How much of a full-time job an employment position takes, in percent: 100 is full time | exists |
+| HR department | `HR_GROUPS`, `/hr` | «Відділ кадрів» | The area of the app with employees and positions; only navigation, not a record | exists |
+| Import | `PositionImport` | «Імпорт» | Adding positions from a CSV file | exists |
+
+## States of a person
 
 These words describe a person's current state. They are worked out from the relations and have no
 table or class of their own:
@@ -53,7 +65,7 @@ table or class of their own:
 | Student | «Студент» | A person with a current enrollment |
 | Former employee / student | «Колишній працівник» / «Колишній студент» | A person who has only ended relations of that kind |
 
-A relation is **current** when it has started and its end date is empty or not yet passed (the end
+A relation is **current** when it has started (an unknown start date counts as started) and its end date is empty or not yet passed (the end
 date is the last day). One that has not started yet is **upcoming**.
 
 ## Actions
@@ -75,15 +87,16 @@ Dismissing someone does not block their account by itself. The app may offer to 
 |---|---|---|
 | user (for a record) | account or person | It can mean either |
 | profile (for HR data) | person | "My profile" already means the signed-in user's own account |
+| job title | position, «посада» | One word per concept |
 | staff, worker, «співробітник» | employee, «працівник» | One word per concept |
 | person type | relation | A person can have several relations |
 
 ## Naming rules
 
-- Tables and classes are singular (`people.employment`, `Employment`); API paths are plural
+- Tables and classes are singular (`employment.position`, `Position`); API paths are plural
   (`/api/v1/people`, `/api/v1/people/{id}/employments`).
 - Permissions are `<area>:<operation>`; [permissions.md](permissions.md) defines the operations. In the
-  `people` domain the area is the feature, e.g. `person:read` or `employment:update`, so that access to
+  `people` and `employment` domains the area is the feature, e.g. `person:read` or `employment:update`, so that access to
   employees and students can be given separately.
 - A new kind of relation gets its own noun, table and feature folder, and a row in this file. Do
   not add its fields to `person`.

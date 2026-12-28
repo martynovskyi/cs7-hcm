@@ -1,0 +1,79 @@
+<div class="page">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+    <a routerLink="/people">Люди</a>
+    <span aria-hidden="true">›</span>
+    <a [routerLink]="['/people', id()]">{{ personData() ? fullName(personData()!) : '…' }}</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Працевлаштування</span>
+  </nav>
+
+  @if (person.error(); as error) {
+    <app-alert severity="error" class="error">
+      {{ error.message }}
+      <a mat-button alertAction routerLink="/people">До списку</a>
+    </app-alert>
+  }
+
+  @if (person.isLoading() && !personData()) {
+    <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+  }
+
+  @if (personData(); as p) {
+    <div class="header">
+      <h1 class="page-title">Працевлаштування</h1>
+      <button mat-stroked-button type="button" [disabled]="!canCreate()" (click)="hire(p)">
+        <mat-icon>add</mat-icon>
+        Прийняти на роботу
+      </button>
+    </div>
+
+    @if (list.error()) {
+      <app-alert severity="error" class="error">Не вдалося завантажити працевлаштування</app-alert>
+    }
+
+    <div class="outlined-panel">
+      <table mat-table [dataSource]="rows()">
+        <ng-container matColumnDef="position">
+          <th mat-header-cell *matHeaderCellDef>Посада, ставка</th>
+          <td mat-cell *matCellDef="let e">
+            @for (p of e.positions; track p.position.id) {
+              <div>{{ p.position.name }}, {{ p.fte }}%</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="start_date">
+          <th mat-header-cell *matHeaderCellDef>Дата прийняття</th>
+          <td mat-cell *matCellDef="let e">{{ e.start_date ? formatDate(e.start_date) : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="end_date">
+          <th mat-header-cell *matHeaderCellDef>Дата звільнення</th>
+          <td mat-cell *matCellDef="let e">{{ e.end_date ? formatDate(e.end_date) : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Стан</th>
+          <td mat-cell *matCellDef="let e">{{ statusLabel(e.status) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions" stickyEnd>
+          <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+          <td mat-cell *matCellDef="let e" class="actions">
+            <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати працевлаштування: ' + positionNames(e)" (click)="edit(e)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button type="button" [disabled]="!canDelete()" [attr.aria-label]="'Видалити працевлаштування: ' + positionNames(e)" (click)="delete(e)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+
+      @if (list.isLoading() && rows().length === 0) {
+        <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+      } @else if (list.hasValue() && rows().length === 0) {
+        <div class="placeholder">Працевлаштувань ще немає</div>
+      }
+    </div>
+  }
+</div>

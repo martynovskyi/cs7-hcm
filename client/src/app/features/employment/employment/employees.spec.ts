@@ -1,0 +1,119 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { provideRouter } from '@angular/router';
+import { render, screen, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { UkPaginatorIntl } from '@/shared/uk-paginator-intl';
+import { errorResponse, expectRequest, signIn, withPermissions } from '../../../../test/helpers';
+import { Employees } from './employees';
+import type { EmploymentsPage } from './employment.types';
+
+function url({ page = 1, status = 'current', sort = 'full_name', order = 'asc' } = {}) {
+  return `/api/v1/employments?page=${page}&limit=20&status=${status}&sort=${sort}&order=${order}`;
+}
+
+const page: EmploymentsPage = {
+  data: [
+    {
+      id: 10,
+      person: { id: 5, surname: 'Петренко', name: 'Іван', patronymic: null },
+      positions: [
+        { position: { id: 3, name: 'Бухгалтер' }, fte: 50 },
+        { position: { id: 4, name: 'Юрист' }, fte: 50 },
+      ],
+      start_date: '2026-01-15',
+      end_date: null,
+      status: 'current',
+    },
+  ],
+  total: 21,
+  page: 1,
+  limit: 20,
+};
+const ALL = ['person:read', 'employment:read', 'employment:create', 'employment:update', 'employment:delete'];
+
+async function renderEmployees(permissions = ALL) {
+  signIn({ id: 1, login: 'admin' });
+  await render(Employees, {
+    configureTestBed: withPermissions(permissions),
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      { provide: MatPaginatorIntl, useClass: UkPaginatorIntl },
+    ],
+  });
+  return userEvent.setup();
+}
+
+describe('Employees', () => {
+  it('lists current employees with a link to the person', async () => {
+    await renderEmployees();
+    (await expectRequest(url())).flush(page);
+    const link = await screen.findByRole('link', { name: 'Петренко Іван' });
+    expect(link).toHaveAttribute('href', '/people/5');
+    const row = within(link.closest('tr')!);
+    for (const name of ['Бухгалтер, 50% Юрист, 50%', '15.01.2026', '—', 'Працює']) {
+      expect(row.getByRole('cell', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('disables actions without their permissions', async () => {
+    await renderEmployees(['employment:read', 'employment:create']);
+    (await expectRequest(url())).flush(page);
+    expect(await screen.findByRole('cell', { name: 'Петренко Іван' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    // Hiring also needs person:read, to choose the person.
+    for (const name of ['Прийняти на роботу', 'Редагувати Петренко Іван', 'Видалити Петренко Іван']) {
+      expect(screen.getByRole('button', { name })).toBeDisabled();
+    }
+  });
+
+  it('filters, searches and sorts from the first page', async () => {
+    const user = await renderEmployees();
+    (await expectRequest(url())).flush(page);
+    await user.click(await screen.findByRole('button', { name: 'Наступна сторінка' }));
+    (await expectRequest(url({ page: 2 }))).flush(page);
+
+    await user.click(screen.getByRole('combobox', { name: 'Стан' }));
+    await user.click(await screen.findByRole('option', { name: 'Завершені' }));
+    (await expectRequest(url({ status: 'ended' }))).flush(page);
+
+    await user.click(within(screen.getByRole('columnheader', { name: /Посада/ })).getByRole('button'));
+    const sorted = url({ status: 'ended', sort: 'position' });
+    (await expectRequest(sorted)).flush(page);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Пошук' }), 'iv ');
+    (await expectRequest(`${sorted}&search=iv`)).flush({ ...page, data: [], total: 0 });
+    expect(await screen.findByText('Нікого не знайдено')).toBeInTheDocument();
+  });
+
+  it('goes back when the page it is on becomes empty', async () => {
+    const user = await renderEmployees();
+    (await expectRequest(url())).flush(page);
+    await user.click(await screen.findByRole('button', { name: 'Наступна сторінка' }));
+    (await expectRequest(url({ page: 2 }))).flush({ ...page, data: [], total: 20 });
+    await expectRequest(url());
+  });
+
+  it('shows an error when the list fails to load', async () => {
+    await renderEmployees();
+    (await expectRequest(url())).flush(...errorResponse(500));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити список');
+  });
+
+  it('opens the hire, edit and delete dialogs', async () => {
+    const user = await renderEmployees();
+    (await expectRequest(url())).flush(page);
+    for (const [button, heading] of [
+      ['Прийняти на роботу', 'Прийняти на роботу'],
+      ['Редагувати Петренко Іван', 'Редагувати працевлаштування'],
+      ['Видалити Петренко Іван', 'Видалити працевлаштування'],
+    ]) {
+      await user.click(await screen.findByRole('button', { name: button }));
+      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Скасувати' }));
+    }
+  });
+});

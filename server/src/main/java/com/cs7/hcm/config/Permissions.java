@@ -21,6 +21,14 @@ public final class Permissions {
     public static final String PERSON_CREATE = "person:create";
     public static final String PERSON_UPDATE = "person:update";
     public static final String PERSON_DELETE = "person:delete";
+    public static final String EMPLOYMENT_READ = "employment:read";
+    public static final String EMPLOYMENT_CREATE = "employment:create";
+    public static final String EMPLOYMENT_UPDATE = "employment:update";
+    public static final String EMPLOYMENT_DELETE = "employment:delete";
+    public static final String POSITION_READ = "position:read";
+    public static final String POSITION_CREATE = "position:create";
+    public static final String POSITION_UPDATE = "position:update";
+    public static final String POSITION_DELETE = "position:delete";
 
     /** Permissions that may be limited to the person's own records. The rest are all or nothing. */
     private static final Set<String> SCOPED = Set.of();

@@ -1,0 +1,48 @@
+<div class="page">
+  <div class="header">
+    <h1 class="page-title">Посади</h1>
+    <div class="header-actions">
+      <button mat-stroked-button type="button" [disabled]="!canImport()" routerLink="/hr/positions/import">
+        <mat-icon>upload_file</mat-icon>
+        Імпорт
+      </button>
+      <button mat-flat-button type="button" [disabled]="!canCreate()" (click)="edit()">
+        <mat-icon>add</mat-icon>
+        Створити
+      </button>
+    </div>
+  </div>
+
+  @if (list.error()) {
+    <app-alert severity="error" class="error">Не вдалося завантажити список</app-alert>
+  }
+
+  <div class="outlined-panel">
+    <table mat-table [dataSource]="list.isLoading() ? [] : rows()">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Назва</th>
+        <td mat-cell *matCellDef="let t">{{ t.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+        <td mat-cell *matCellDef="let t" class="actions">
+          <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати ' + t.name" (click)="edit(t)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button type="button" [disabled]="!canDelete()" [attr.aria-label]="'Видалити ' + t.name" (click)="delete(t)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+
+    @if (list.isLoading()) {
+      <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+    } @else if (list.hasValue() && rows().length === 0) {
+      <div class="placeholder">Ще немає жодної посади</div>
+    }
+  </div>
+</div>

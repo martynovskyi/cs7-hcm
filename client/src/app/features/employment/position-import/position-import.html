@@ -1,0 +1,117 @@
+<div class="page">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+    <a routerLink="/hr/positions">Посади</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Імпорт</span>
+  </nav>
+
+  <div class="header">
+    <h1 class="page-title">Імпорт посад</h1>
+    <button mat-stroked-button type="button" [disabled]="!canImport() || loading()" (click)="file.click()">
+      <mat-icon>upload_file</mat-icon>
+      {{ preview() ? 'Вибрати інший файл' : 'Вибрати файл' }}
+    </button>
+    <input #file type="file" accept=".csv,text/csv" aria-label="Файл CSV" hidden (change)="choose(file)" />
+  </div>
+
+  @if (error()) {
+    <app-alert severity="error" class="block">{{ error() }}</app-alert>
+  }
+  @if (result(); as r) {
+    <app-alert severity="success" class="block">
+      Імпорт завершено. Створено: {{ r.created }}
+      <a mat-button alertAction routerLink="/hr/positions">До списку</a>
+    </app-alert>
+  }
+
+  @if (!preview()) {
+    <div class="outlined-panel help">
+      <p>
+        Файл CSV до 2 МБ і 5000 записів. Перший рядок містить назви стовпців, серед яких має бути
+        <strong>Назва</strong> або <strong>Посада</strong>. Інші стовпці ігноруються.
+      </p>
+      <p>Спочатку ви побачите, що знайдено у файлі. Дані збережуться лише після підтвердження.</p>
+    </div>
+  } @else {
+    <p class="block">
+      Файл: <strong>{{ fileName() }}</strong
+      >. Буде створено лише нові посади, наявні не зміняться.
+    </p>
+
+    <mat-button-toggle-group
+      class="block"
+      aria-label="Показати записи"
+      hideSingleSelectionIndicator
+      [value]="filter()"
+      (change)="setFilter($event.value)"
+    >
+      <mat-button-toggle value="all">Усі: {{ rows().length }}</mat-button-toggle>
+      @for (s of counts(); track s.status) {
+        <mat-button-toggle [value]="s.status">{{ s.filterLabel }}: {{ s.count }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <div class="outlined-panel table-panel">
+      <table mat-table [dataSource]="visible()">
+        <ng-container matColumnDef="line">
+          <th mat-header-cell *matHeaderCellDef>Рядок</th>
+          <td mat-cell *matCellDef="let r">{{ r.line }}</td>
+        </ng-container>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Назва</th>
+          <td mat-cell *matCellDef="let r">
+            {{ r.name }}
+            @if (r.existing && r.existing.name !== r.name) {
+              <div class="note">У системі: {{ r.existing.name }}</div>
+            }
+            @if (r.duplicate_of) {
+              <div class="note">Повторює рядок {{ r.duplicate_of }}</div>
+            }
+            @if (r.error) {
+              <div class="note error">{{ r.error }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Стан</th>
+          <td mat-cell *matCellDef="let r">{{ statusLabel(r) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="decision">
+          <th mat-header-cell *matHeaderCellDef>Дія</th>
+          <td mat-cell *matCellDef="let r">
+            @if (r.status === 'new') {
+              <mat-checkbox
+                [aria-label]="'Створити посаду з рядка ' + r.line"
+                [checked]="!excluded().has(r.line)"
+                [disabled]="loading()"
+                (change)="include(r, $event.checked)"
+              >
+                Створити
+              </mat-checkbox>
+            } @else {
+              Буде пропущено
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+      <mat-paginator
+        [length]="filtered().length"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="onPage($event)"
+      />
+    </div>
+
+    <div class="footer">
+      <span>Буде створено: {{ toCreate().length }}, пропущено: {{ rows().length - toCreate().length }}</span>
+      <button mat-button type="button" [disabled]="loading()" (click)="reset()">Скасувати</button>
+      <button mat-flat-button type="button" [disabled]="loading() || toCreate().length === 0" (click)="confirm()">
+        {{ loading() ? 'Імпорт…' : 'Імпортувати' }}
+      </button>
+    </div>
+  }
+</div>

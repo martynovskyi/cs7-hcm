@@ -1,0 +1,36 @@
+package com.cs7.hcm.employment.employment;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
+import java.util.List;
+
+/** JSON bodies accepted by the employments API. */
+final class EmploymentRequests {
+
+    private static final String REQUIRED = "Некоректний запит";
+    private static final String POSITIONS_SIZE = "Вкажіть від 1 до 10 посад";
+    private static final String FTE_RANGE = "Ставка має бути цілим числом від 1 до 200 %";
+
+    private EmploymentRequests() {}
+
+    /**
+     * The full wanted data: an absent date is cleared, and the positions replace the current ones.
+     * EmploymentService checks the dates and that no position is repeated.
+     */
+    record Save(
+            @NotNull(message = POSITIONS_SIZE) @Size(min = 1, max = 10, message = POSITIONS_SIZE)
+                    List<@NotNull(message = REQUIRED) @Valid PositionInput> positions,
+            @JsonProperty("start_date") LocalDate startDate,
+            @JsonProperty("end_date") LocalDate endDate) {}
+
+    /** @param fte percent of a full-time job */
+    record PositionInput(
+            @JsonProperty("position_id") @NotNull(message = "Оберіть посаду") Integer positionId,
+            @NotNull(message = FTE_RANGE) @Min(value = 1, message = FTE_RANGE) @Max(value = 200, message = FTE_RANGE)
+                    Integer fte) {}
+}

@@ -100,6 +100,27 @@ app-root {
   font: var(--mat-sys-title-large);
 }
 
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  color: var(--mat-sys-on-surface-variant);
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  [aria-current] {
+    color: var(--mat-sys-on-surface);
+  }
+}
+
 .outlined-panel {
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 8px;
@@ -124,6 +145,10 @@ app-root {
     font-weight: 400;
     color: var(--mat-sys-on-surface-variant);
     white-space: nowrap;
+
+    @media (max-width: 599.98px) {
+      white-space: normal;
+    }
   }
 
   tr:last-child th,
@@ -133,6 +158,11 @@ app-root {
 
   .mat-mdc-form-field {
     width: 100%;
+  }
+
+  // Long values, such as an email, must not be cut off on a phone.
+  td {
+    overflow-wrap: anywhere;
   }
 }
 

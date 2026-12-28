@@ -1,0 +1,54 @@
+package com.cs7.hcm.employment.employment;
+
+import com.cs7.hcm.shared.UtcTime;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.BatchSize;
+
+/** What people are hired as, managed on its own page. Employments refer to it, so a rename shows in past ones too. */
+@Entity
+@Table(schema = "employment", name = "position")
+@BatchSize(size = 100)
+class Position {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String name;
+    private LocalDateTime createdAt;
+    private Integer createdBy;
+    private LocalDateTime updatedAt;
+    private Integer updatedBy;
+
+    protected Position() {}
+
+    Position(String name, int createdBy) {
+        this.name = name;
+        this.createdBy = createdBy;
+        this.createdAt = UtcTime.now();
+        this.updatedBy = createdBy;
+        this.updatedAt = createdAt;
+    }
+
+    void rename(String name, int updatedBy) {
+        this.name = name;
+        this.updatedBy = updatedBy;
+        this.updatedAt = UtcTime.now();
+    }
+
+    Integer getId() {
+        return id;
+    }
+
+    String getName() {
+        return name;
+    }
+
+    Integer getUpdatedBy() {
+        return updatedBy;
+    }
+}

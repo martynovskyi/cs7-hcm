@@ -85,6 +85,27 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/people/import", "/api/v1/people/import/preview")
                         .hasAllAuthorities(
                                 Permissions.PERSON_READ, Permissions.PERSON_CREATE, Permissions.PERSON_UPDATE)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/employments", "/api/v1/people/*/employments")
+                        .hasAuthority(Permissions.EMPLOYMENT_READ)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/people/*/employments")
+                        .hasAuthority(Permissions.EMPLOYMENT_CREATE)
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/employments/*")
+                        .hasAuthority(Permissions.EMPLOYMENT_UPDATE)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/employments/*")
+                        .hasAuthority(Permissions.EMPLOYMENT_DELETE)
+                        // Employments show their position, and it is chosen from this list when hiring.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/positions")
+                        .hasAnyAuthority(Permissions.POSITION_READ, Permissions.EMPLOYMENT_READ)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/positions")
+                        .hasAuthority(Permissions.POSITION_CREATE)
+                        // An import shows existing positions and only adds new ones.
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/v1/positions/import", "/api/v1/positions/import/preview")
+                        .hasAllAuthorities(Permissions.POSITION_READ, Permissions.POSITION_CREATE)
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/positions/*")
+                        .hasAuthority(Permissions.POSITION_UPDATE)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/positions/*")
+                        .hasAuthority(Permissions.POSITION_DELETE)
                         // A new route is closed to everyone until it gets a rule above.
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

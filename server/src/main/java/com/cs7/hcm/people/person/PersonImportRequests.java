@@ -1,5 +1,6 @@
 package com.cs7.hcm.people.person;
 
+import com.cs7.hcm.shared.CsvTable;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -15,7 +16,7 @@ final class PersonImportRequests {
     private PersonImportRequests() {}
 
     record Confirm(
-            @NotEmpty(message = REQUIRED) @Size(max = PeopleCsv.MAX_ROWS, message = REQUIRED)
+            @NotEmpty(message = REQUIRED) @Size(max = CsvTable.MAX_ROWS, message = REQUIRED)
                     List<@NotNull(message = REQUIRED) @Valid Row> rows) {}
 
     /** @param personId the existing person to update; absent to create a new one */
