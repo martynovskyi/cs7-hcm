@@ -1,12 +1,10 @@
-@use '@angular/material' as mat;
-
 .header {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .header-actions {
@@ -18,23 +16,8 @@
   margin-bottom: 16px;
 }
 
-.outlined-panel {
-  overflow-x: auto;
-}
-
-table {
-  @include mat.table-overrides((row-item-container-height: 44px, header-container-height: 44px));
-}
-
-.actions {
-  width: 1%;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.placeholder {
+.loading {
   display: flex;
   justify-content: center;
-  padding: 32px 0;
-  color: var(--mat-sys-on-surface-variant);
+  padding: 48px 0;
 }

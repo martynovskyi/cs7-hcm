@@ -36,8 +36,11 @@
         <ng-container matColumnDef="position">
           <th mat-header-cell *matHeaderCellDef>Посада, ставка</th>
           <td mat-cell *matCellDef="let e">
-            @for (p of e.positions; track p.position.id) {
+            @for (p of e.positions; track $index) {
               <div>{{ p.position.name }}, {{ p.fte }}%</div>
+              @if (p.department) {
+                <div class="department">{{ p.department.name }}</div>
+              }
             }
           </td>
         </ng-container>

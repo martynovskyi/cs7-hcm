@@ -1,0 +1,137 @@
+:host {
+  display: block;
+
+  // Narrowest column of names; the page may widen it for longer ones.
+  --register-column: 260px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.search {
+  width: 360px;
+  max-width: 100%;
+}
+
+// One letter of the index: it hangs on the left, and the names fill as many columns as fit.
+.group {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  padding-block: 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  @media (max-width: 599.98px) {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+}
+
+.letter {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 44px;
+  color: var(--mat-sys-primary);
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--register-column), 100%), 1fr));
+  column-gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 8px;
+  border-radius: 8px;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-highest);
+  }
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  min-width: 0;
+  padding-block: 4px;
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--mat-sys-body-large);
+  line-height: 22px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.name {
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.inactive .name {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// An abbreviation, like the plate on the door of the department.
+.plate {
+  padding: 0 8px;
+  border: 1px solid light-dark(#e3d27a, #3f6b3a);
+  border-radius: 4px;
+  background: var(--app-header-bg);
+  color: var(--app-header-fg);
+  font: var(--mat-sys-label-large);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.more {
+  flex: none;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.placeholder {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.placeholder-title {
+  color: var(--mat-sys-on-surface);
+}

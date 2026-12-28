@@ -30,7 +30,7 @@ class PositionImportServiceTest {
 
     private static final int ACTOR = 7;
     private static final PositionResponses.Summary HEALTH =
-            new PositionResponses.Summary(4, "Лікар з охорони здоров'я");
+            new PositionResponses.Summary(4, "Лікар з охорони здоров'я", ActiveStatus.ACTIVE);
 
     @Mock PositionService positions;
     private PositionImportService service;

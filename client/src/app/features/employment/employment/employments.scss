@@ -55,3 +55,8 @@ table {
     text-decoration: underline;
   }
 }
+
+.department {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}

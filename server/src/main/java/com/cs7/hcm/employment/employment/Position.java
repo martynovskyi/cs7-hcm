@@ -19,6 +19,7 @@ class Position {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String name;
+    private ActiveStatus status;
     private LocalDateTime createdAt;
     private Integer createdBy;
     private LocalDateTime updatedAt;
@@ -28,6 +29,7 @@ class Position {
 
     Position(String name, int createdBy) {
         this.name = name;
+        this.status = ActiveStatus.ACTIVE;
         this.createdBy = createdBy;
         this.createdAt = UtcTime.now();
         this.updatedBy = createdBy;
@@ -40,12 +42,22 @@ class Position {
         this.updatedAt = UtcTime.now();
     }
 
+    void changeStatus(ActiveStatus status, int updatedBy) {
+        this.status = status;
+        this.updatedBy = updatedBy;
+        this.updatedAt = UtcTime.now();
+    }
+
     Integer getId() {
         return id;
     }
 
     String getName() {
         return name;
+    }
+
+    ActiveStatus getStatus() {
+        return status;
     }
 
     Integer getUpdatedBy() {

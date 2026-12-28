@@ -42,6 +42,18 @@ public class PositionService {
         return PositionResponses.Summary.of(position);
     }
 
+    PositionResponses.Summary updateStatus(int id, ActiveStatus status, int updatedBy) {
+        Position position = require(id);
+        position.changeStatus(status, updatedBy);
+        log.atInfo()
+                .addKeyValue("positionId", id)
+                .addKeyValue("status", status.value())
+                .addKeyValue("changedBy", updatedBy)
+                .log("Position status changed");
+        return PositionResponses.Summary.of(position);
+    }
+
+    /** Only for positions that no employment has; others can be made inactive. */
     void delete(int id, int deletedBy) {
         positions.delete(require(id));
         try {

@@ -20,7 +20,7 @@ final class EmploymentRequests {
 
     /**
      * The full wanted data: an absent date is cleared, and the positions replace the current ones.
-     * EmploymentService checks the dates and that no position is repeated.
+     * EmploymentService checks the dates and that no position is repeated in the same department.
      */
     record Save(
             @NotNull(message = POSITIONS_SIZE) @Size(min = 1, max = 10, message = POSITIONS_SIZE)
@@ -28,9 +28,13 @@ final class EmploymentRequests {
             @JsonProperty("start_date") LocalDate startDate,
             @JsonProperty("end_date") LocalDate endDate) {}
 
-    /** @param fte percent of a full-time job */
+    /**
+     * @param departmentId null when it is not known
+     * @param fte percent of a full-time job
+     */
     record PositionInput(
             @JsonProperty("position_id") @NotNull(message = "Оберіть посаду") Integer positionId,
+            @JsonProperty("department_id") Integer departmentId,
             @NotNull(message = FTE_RANGE) @Min(value = 1, message = FTE_RANGE) @Max(value = 200, message = FTE_RANGE)
                     Integer fte) {}
 }

@@ -10,8 +10,8 @@ import { PersonEmployments } from './person-employments';
 const URL = '/api/v1/people/5/employments';
 const person = { id: 5, surname: 'Петренко', name: 'Іван', patronymic: null };
 const history: Employment[] = [
-  { id: 11, person, positions: [{ position: { id: 4, name: 'Юрист' }, fte: 100 }], start_date: '2025-01-01', end_date: null, status: 'current' },
-  { id: 10, person, positions: [{ position: { id: 3, name: 'Бухгалтер' }, fte: 50 }], start_date: null, end_date: '2020-12-31', status: 'ended' },
+  { id: 11, person, positions: [{ position: { id: 4, name: 'Юрист', status: 'active' }, department: { id: 6, name: 'Канцелярія', short_name: 'КАНЦ', status: 'active' }, fte: 100 }], start_date: '2025-01-01', end_date: null, status: 'current' },
+  { id: 10, person, positions: [{ position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: null, fte: 50 }], start_date: null, end_date: '2020-12-31', status: 'ended' },
 ];
 
 async function renderPage(
@@ -39,8 +39,8 @@ describe('PersonEmployments', () => {
     }
     expect(screen.getByRole('cell', { name: 'Працює' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Прийняти на роботу' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Редагувати працевлаштування: Юрист' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Видалити працевлаштування: Юрист' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Редагувати працевлаштування: Юрист — Канцелярія' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Видалити працевлаштування: Юрист — Канцелярія' })).toBeDisabled();
   });
 
   it('links back to the person and the list', async () => {
@@ -86,9 +86,9 @@ describe('PersonEmployments', () => {
   it('deletes after confirmation and reloads', async () => {
     const user = await renderPage();
     (await expectRequest(URL)).flush(history);
-    await user.click(await screen.findByRole('button', { name: 'Видалити працевлаштування: Юрист' }));
+    await user.click(await screen.findByRole('button', { name: 'Видалити працевлаштування: Юрист — Канцелярія' }));
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveTextContent('Петренко Іван (Юрист)');
+    expect(dialog).toHaveTextContent('Петренко Іван (Юрист — Канцелярія)');
 
     await user.click(within(dialog).getByRole('button', { name: 'Видалити' }));
     (await expectRequest('/api/v1/employments/11')).flush(...errorResponse(500));

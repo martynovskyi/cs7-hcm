@@ -31,7 +31,7 @@ position is only a name.
 | `status` | Meaning | Action |
 |---|---|---|
 | `new` | no such position yet | create, unless the user unticks it |
-| `existing` | there is such a position | always skipped |
+| `existing` | there is such a position | always skipped, its status stays as it is |
 | `duplicate` | repeats an earlier row of the file | always skipped |
 | `invalid` | cannot be saved | always skipped |
 
@@ -43,4 +43,4 @@ position is only a name.
   new position
 
 ### Out of scope
-- Excel workbooks (save them as CSV), renaming existing positions, undoing an import
+- Excel workbooks (save them as CSV), changing existing positions, undoing an import

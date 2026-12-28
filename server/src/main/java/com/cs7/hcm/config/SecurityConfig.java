@@ -102,10 +102,23 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST, "/api/v1/positions/import", "/api/v1/positions/import/preview")
                         .hasAllAuthorities(Permissions.POSITION_READ, Permissions.POSITION_CREATE)
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/positions/*")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/positions/*", "/api/v1/positions/*/status")
                         .hasAuthority(Permissions.POSITION_UPDATE)
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/positions/*")
                         .hasAuthority(Permissions.POSITION_DELETE)
+                        // Employments show their department, and it is chosen from this list when hiring.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/departments")
+                        .hasAnyAuthority(Permissions.DEPARTMENT_READ, Permissions.EMPLOYMENT_READ)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/departments")
+                        .hasAuthority(Permissions.DEPARTMENT_CREATE)
+                        // An import shows existing departments and only adds new ones.
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/v1/departments/import", "/api/v1/departments/import/preview")
+                        .hasAllAuthorities(Permissions.DEPARTMENT_READ, Permissions.DEPARTMENT_CREATE)
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/departments/*", "/api/v1/departments/*/status")
+                        .hasAuthority(Permissions.DEPARTMENT_UPDATE)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/departments/*")
+                        .hasAuthority(Permissions.DEPARTMENT_DELETE)
                         // A new route is closed to everyone until it gets a rule above.
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

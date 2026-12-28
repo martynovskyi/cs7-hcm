@@ -1,0 +1,39 @@
+<div class="page">
+  <div class="header">
+    <h1 class="page-title">Підрозділи</h1>
+    <div class="header-actions">
+      <button mat-stroked-button type="button" [disabled]="!canImport()" routerLink="/hr/departments/import">
+        <mat-icon>upload_file</mat-icon>
+        Імпорт
+      </button>
+      <button mat-flat-button type="button" [disabled]="!canCreate()" (click)="edit()">
+        <mat-icon>add</mat-icon>
+        Створити
+      </button>
+    </div>
+  </div>
+
+  @if (list.error()) {
+    <app-alert severity="error" class="error">Не вдалося завантажити список</app-alert>
+  }
+
+  @if (statusError()) {
+    <app-alert severity="error" class="error" closable (closed)="statusError.set('')">{{ statusError() }}</app-alert>
+  }
+
+  @if (rows(); as entries) {
+    <app-register-list
+      [entries]="entries"
+      [words]="words"
+      [emptyHint]="canCreate() ? 'Створіть перший або імпортуйте список із файлу CSV.' : ''"
+      [canUpdate]="canUpdate()"
+      [canDelete]="canDelete()"
+      [busy]="statusLoading()"
+      (edited)="edit($event)"
+      (statusToggled)="toggleStatus($event)"
+      (deleted)="delete($event)"
+    />
+  } @else if (list.isLoading()) {
+    <div class="loading"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+  }
+</div>

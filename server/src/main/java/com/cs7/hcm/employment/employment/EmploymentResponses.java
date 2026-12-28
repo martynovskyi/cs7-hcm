@@ -16,9 +16,13 @@ final class EmploymentResponses {
         }
     }
 
-    record PositionInfo(PositionResponses.Summary position, int fte) {
+    /** @param department null when it is not known */
+    record PositionInfo(PositionResponses.Summary position, DepartmentResponses.Summary department, int fte) {
         static PositionInfo of(EmploymentPosition p) {
-            return new PositionInfo(PositionResponses.Summary.of(p.getPosition()), p.getFte());
+            return new PositionInfo(
+                    PositionResponses.Summary.of(p.getPosition()),
+                    p.getDepartment() == null ? null : DepartmentResponses.Summary.of(p.getDepartment()),
+                    p.getFte());
         }
     }
 

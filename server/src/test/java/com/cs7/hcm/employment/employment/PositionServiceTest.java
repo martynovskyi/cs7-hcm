@@ -57,9 +57,9 @@ class PositionServiceTest {
     @Test
     void listsAndCreates() {
         given(positions.findAllByOrderByName()).willReturn(List.of(position));
-        assertThat(service.list()).containsExactly(new PositionResponses.Summary(3, "Бухгалтер"));
+        assertThat(service.list()).containsExactly(new PositionResponses.Summary(3, "Бухгалтер", ActiveStatus.ACTIVE));
         assertThat(service.create(new PositionRequests.Save("Юрист"), ACTOR))
-                .isEqualTo(new PositionResponses.Summary(4, "Юрист"));
+                .isEqualTo(new PositionResponses.Summary(4, "Юрист", ActiveStatus.ACTIVE));
     }
 
     @Test
@@ -70,6 +70,19 @@ class PositionServiceTest {
 
         assertThat(service.update(3, input, ACTOR).name()).isEqualTo("бухгалтер");
         assertThat(position.getUpdatedBy()).isEqualTo(ACTOR);
+    }
+
+    @Test
+    void canBeMadeInactiveAndActiveAgain() {
+        assertThat(service.updateStatus(3, ActiveStatus.INACTIVE, ACTOR))
+                .isEqualTo(new PositionResponses.Summary(3, "Бухгалтер", ActiveStatus.INACTIVE));
+        assertThat(position.getUpdatedBy()).isEqualTo(ACTOR);
+        // Renaming does not bring it back.
+        assertThat(service.update(3, new PositionRequests.Save("Бухгалтер"), ACTOR).status())
+                .isEqualTo(ActiveStatus.INACTIVE);
+        assertThat(service.updateStatus(3, ActiveStatus.ACTIVE, ACTOR).status()).isEqualTo(ActiveStatus.ACTIVE);
+        assertFails(() -> service.updateStatus(9, ActiveStatus.ACTIVE, ACTOR),
+                HttpStatus.NOT_FOUND, ErrorCode.POSITION_NOT_FOUND);
     }
 
     @Test

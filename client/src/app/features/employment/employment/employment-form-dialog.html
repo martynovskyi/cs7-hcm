@@ -7,6 +7,9 @@
     @if (positionOptions.error()) {
       <app-alert severity="error" style="margin-bottom: 16px">Не вдалося завантажити посади</app-alert>
     }
+    @if (departmentOptions.error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">Не вдалося завантажити підрозділи</app-alert>
+    }
     <table class="attr-table">
       <tbody>
         <tr>
@@ -36,16 +39,14 @@
           </td>
         </tr>
         <tr>
-          <th scope="row">Посада, ставка</th>
+          <th scope="row">Посада, ставка, підрозділ</th>
           <td formArrayName="positions">
             @for (position of positions.controls; track position; let i = $index) {
               <div class="position" [formGroupName]="i">
                 <mat-form-field class="compact-field position-select">
                   <mat-select formControlName="positionId" [aria-label]="'Посада ' + (i + 1)" placeholder="Посада" required>
-                    @if (positionOptions.hasValue()) {
-                      @for (t of positionOptions.value(); track t.id) {
-                        <mat-option [value]="t.id">{{ t.name }}</mat-option>
-                      }
+                    @for (t of availablePositions(); track t.id) {
+                      <mat-option [value]="t.id">{{ t.name }}{{ t.status === 'inactive' ? ' (неактивна)' : '' }}</mat-option>
                     }
                   </mat-select>
                 </mat-form-field>
@@ -58,6 +59,14 @@
                     <mat-icon>close</mat-icon>
                   </button>
                 }
+                <mat-form-field class="compact-field department-select">
+                  <mat-select formControlName="departmentId" [aria-label]="'Підрозділ ' + (i + 1)" placeholder="Підрозділ (необов'язково)">
+                    <mat-option [value]="null">Без підрозділу</mat-option>
+                    @for (d of availableDepartments(); track d.id) {
+                      <mat-option [value]="d.id">{{ d.name }}{{ d.status === 'inactive' ? ' (неактивний)' : '' }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
               </div>
             }
             <button mat-button type="button" [disabled]="positions.length >= maxPositions" (click)="addPosition()">
@@ -67,7 +76,7 @@
             @if (positions.length > 1) {
               <p class="helper-text">Разом: {{ totalFte() }}%</p>
             }
-            @if (positionOptions.hasValue() && positionOptions.value().length === 0) {
+            @if (positionOptions.hasValue() && availablePositions().length === 0) {
               <p class="helper-text">Спочатку додайте посади на сторінці «Посади».</p>
             }
           </td>

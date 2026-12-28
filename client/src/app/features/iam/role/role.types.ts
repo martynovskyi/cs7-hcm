@@ -29,6 +29,7 @@ const AREA_LABELS: Record<string, string> = {
   person: 'Люди',
   employment: 'Працевлаштування',
   position: 'Посади',
+  department: 'Підрозділи',
 };
 
 // In the order of the grid's columns.

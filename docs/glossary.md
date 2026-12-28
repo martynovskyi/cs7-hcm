@@ -48,11 +48,12 @@ birth date belong to `people`.
 | Term | In code | In the UI | Meaning | Status |
 |---|---|---|---|---|
 | Employment | `Employment`, `employment.employment` | «Працевлаштування»; «Працівники» for the list and menu | One period of work of a person: start and end dates, and one or more positions | exists |
-| Position | `Position`, `employment.position` | «Посада» | What people are hired as; managed on their own page | exists |
-| Employment position | `EmploymentPosition`, `employment.employment_position` | «Посада, ставка» | A position held during an employment, with its FTE | exists |
+| Position | `Position`, `employment.position` | «Посада» | What people are hired as; managed on their own page. Is **active** or **inactive** («Активна» / «Неактивна») | exists |
+| Department | `Department`, `employment.department` | «Підрозділ» | A part of the organization where people work: a department, chair, office. A flat list, managed on its own page. May have an abbreviation: `short_name`, «Скорочення». Is **active** or **inactive** («Активний» / «Неактивний») | exists |
+| Employment position | `EmploymentPosition`, `employment.employment_position` | «Посада, ставка» | A position held during an employment, with its FTE and, if known, department | exists |
 | FTE | `fte` | «Ставка» | How much of a full-time job an employment position takes, in percent: 100 is full time | exists |
-| HR department | `HR_GROUPS`, `/hr` | «Відділ кадрів» | The area of the app with employees and positions; only navigation, not a record | exists |
-| Import | `PositionImport` | «Імпорт» | Adding positions from a CSV file | exists |
+| HR department | `HR_GROUPS`, `/hr` | «Відділ кадрів» | The area of the app with employees, positions and departments; only navigation, not a record | exists |
+| Import | `PositionImport`, `DepartmentImport` | «Імпорт» | Adding positions or departments from a CSV file | exists |
 
 ## States of a person
 
@@ -77,6 +78,7 @@ date is the last day). One that has not started yet is **upcoming**.
 | Enroll | «Зарахувати» | Adds an enrollment to a new or existing person |
 | End enrollment | «Завершити навчання» | Sets the end date of an enrollment |
 | Block / activate | «Заблокувати» / «Активувати» | Changes an account's status; never used for people |
+| Deactivate / activate | «Зробити неактивною / неактивним», «Зробити активною / активним» | Changes the status of a position or a department: an inactive one stays in the employments that have it, but cannot be chosen for others |
 | Link account | «Прив'язати обліковий запис» | Connects a person to an account; always done by hand, never by matching emails |
 
 Dismissing someone does not block their account by itself. The app may offer to do both.
@@ -88,6 +90,7 @@ Dismissing someone does not block their account by itself. The app may offer to 
 | user (for a record) | account or person | It can mean either |
 | profile (for HR data) | person | "My profile" already means the signed-in user's own account |
 | job title | position, «посада» | One word per concept |
+| «відділ» (for any department) | «підрозділ» | A chair or an office is not a «відділ» |
 | staff, worker, «співробітник» | employee, «працівник» | One word per concept |
 | person type | relation | A person can have several relations |
 

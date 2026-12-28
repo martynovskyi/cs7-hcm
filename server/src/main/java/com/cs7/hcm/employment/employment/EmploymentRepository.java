@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 interface EmploymentRepository extends JpaRepository<Employment, Integer> {
 
     /**
-     * Matches the full name, starting with either the surname or the name, or any of the positions.
+     * Matches the full name, starting with either the surname or the name, or any of the positions or departments.
      *
      * @param status a value of EmploymentStatus, whose rules are repeated here, or {@code all}
      */
@@ -19,7 +19,9 @@ interface EmploymentRepository extends JpaRepository<Employment, Integer> {
             join fetch e.person p
             where (concat(p.surname, ' ', p.name, ' ', coalesce(p.patronymic, '')) ilike :pattern
                 or concat(p.name, ' ', p.surname) ilike :pattern
-                or exists (select 1 from EmploymentPosition s where s.employment = e and s.position.name ilike :pattern))
+                or exists (select 1 from EmploymentPosition s left join s.department d
+                    where s.employment = e and (s.position.name ilike :pattern or d.name ilike :pattern
+                        or d.shortName ilike :pattern)))
               and (:status = 'all'
                 or :status = 'upcoming' and e.startDate > :today
                 or :status = 'current' and (e.startDate is null or e.startDate <= :today)

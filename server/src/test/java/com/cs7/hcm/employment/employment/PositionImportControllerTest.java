@@ -44,7 +44,7 @@ class PositionImportControllerTest extends ApiTest {
     void previewsTheUploadedFile() {
         given(service.preview(FILE)).willReturn(new PositionImportResponses.Preview(List.of(
                 new PositionImportResponses.Row(
-                        2, Status.EXISTING, "юрист", null, new PositionResponses.Summary(4, "Юрист"), null),
+                        2, Status.EXISTING, "юрист", null, new PositionResponses.Summary(4, "Юрист", ActiveStatus.ACTIVE), null),
                 new PositionImportResponses.Row(4, Status.DUPLICATE, "Водій", null, null, 3))));
 
         assertThat(mvc.post().uri(BASE + "/preview").multipart()
@@ -53,7 +53,7 @@ class PositionImportControllerTest extends ApiTest {
                         .exchange())
                 .hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {"rows":[{"line":2,"status":"existing","name":"юрист","error":null,
-                          "existing":{"id":4,"name":"Юрист"},"duplicate_of":null},
+                          "existing":{"id":4,"name":"Юрист","status":"active"},"duplicate_of":null},
                          {"line":4,"status":"duplicate","name":"Водій","error":null,"existing":null,"duplicate_of":3}]}""");
     }
 

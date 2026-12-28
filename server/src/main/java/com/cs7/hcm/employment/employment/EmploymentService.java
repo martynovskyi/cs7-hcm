@@ -6,10 +6,8 @@ import com.cs7.hcm.people.person.Person;
 import com.cs7.hcm.people.person.PersonService;
 import com.cs7.hcm.shared.PageQuery;
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -28,11 +26,17 @@ public class EmploymentService {
 
     private final EmploymentRepository employments;
     private final PositionService positionService;
+    private final DepartmentService departmentService;
     private final PersonService people;
 
-    EmploymentService(EmploymentRepository employments, PositionService positionService, PersonService people) {
+    EmploymentService(
+            EmploymentRepository employments,
+            PositionService positionService,
+            DepartmentService departmentService,
+            PersonService people) {
         this.employments = employments;
         this.positionService = positionService;
+        this.departmentService = departmentService;
         this.people = people;
     }
 
@@ -59,11 +63,12 @@ public class EmploymentService {
 
     EmploymentResponses.Summary create(int personId, EmploymentRequests.Save input, int createdBy) {
         Person person = people.get(personId);
-        Map<Position, Integer> positions = toPositions(input);
-        requireValidPeriod(personId, input, positions.keySet(), null);
+        List<Assignment> assignments = toAssignments(input);
+        requireActive(assignments, List.of());
+        requireValidPeriod(personId, input, assignments, null);
 
         Employment employment = new Employment(person, input.startDate(), input.endDate(), createdBy);
-        employment.setPositions(positions, createdBy);
+        employment.setPositions(assignments, createdBy);
         employments.save(employment);
         logChange("Employment created", employment.getId(), createdBy);
         return EmploymentResponses.Summary.of(employment);
@@ -71,11 +76,12 @@ public class EmploymentService {
 
     EmploymentResponses.Summary update(int id, EmploymentRequests.Save input, int updatedBy) {
         Employment employment = require(id);
-        Map<Position, Integer> positions = toPositions(input);
-        requireValidPeriod(employment.getPerson().getId(), input, positions.keySet(), id);
+        List<Assignment> assignments = toAssignments(input);
+        requireActive(assignments, employment.getPositions());
+        requireValidPeriod(employment.getPerson().getId(), input, assignments, id);
 
         employment.change(input.startDate(), input.endDate(), updatedBy);
-        employment.setPositions(positions, updatedBy);
+        employment.setPositions(assignments, updatedBy);
         logChange("Employment updated", id, updatedBy);
         return EmploymentResponses.Summary.of(employment);
     }
@@ -86,19 +92,38 @@ public class EmploymentService {
     }
 
     // Keeps the order of the request.
-    private Map<Position, Integer> toPositions(EmploymentRequests.Save input) {
-        Map<Position, Integer> positions = new LinkedHashMap<>();
+    private List<Assignment> toAssignments(EmploymentRequests.Save input) {
+        List<Assignment> assignments = new ArrayList<>();
         for (EmploymentRequests.PositionInput p : input.positions()) {
-            if (positions.put(positionService.require(p.positionId()), p.fte()) != null) {
+            Assignment assignment = new Assignment(
+                    positionService.require(p.positionId()),
+                    p.departmentId() == null ? null : departmentService.require(p.departmentId()),
+                    p.fte());
+            if (assignments.stream().anyMatch(assignment::isSameJob)) {
                 throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_POSITION_REPEATED);
             }
+            assignments.add(assignment);
         }
-        return positions;
+        return assignments;
     }
 
-    // Several employments at the same time are allowed, but not with the same position.
+    // An employment may keep what has become inactive since, e.g. when the person is dismissed.
+    private static void requireActive(List<Assignment> assignments, List<EmploymentPosition> current) {
+        for (Assignment a : assignments) {
+            if (a.position().getStatus() != ActiveStatus.ACTIVE && current.stream().noneMatch(a::isSamePosition)) {
+                throw new AppException(HttpStatus.CONFLICT, ErrorCode.POSITION_INACTIVE);
+            }
+            if (a.department() != null
+                    && a.department().getStatus() != ActiveStatus.ACTIVE
+                    && current.stream().noneMatch(a::isSameDepartment)) {
+                throw new AppException(HttpStatus.CONFLICT, ErrorCode.DEPARTMENT_INACTIVE);
+            }
+        }
+    }
+
+    // Several employments at the same time are allowed, but not with the same position in the same department.
     private void requireValidPeriod(
-            int personId, EmploymentRequests.Save input, Set<Position> positions, Integer ownId) {
+            int personId, EmploymentRequests.Save input, List<Assignment> assignments, Integer ownId) {
         LocalDate start = input.startDate();
         LocalDate end = input.endDate();
         if (start != null && start.isBefore(EARLIEST_DATE) || end != null && end.isBefore(EARLIEST_DATE)) {
@@ -109,7 +134,7 @@ public class EmploymentService {
         }
         boolean overlaps = employments.listByPerson(personId).stream()
                 .filter(e -> !e.getId().equals(ownId))
-                .filter(e -> e.getPositions().stream().anyMatch(p -> positions.contains(p.getPosition())))
+                .filter(e -> e.getPositions().stream().anyMatch(p -> assignments.stream().anyMatch(a -> a.isSameJob(p))))
                 .anyMatch(e -> e.overlaps(start, end));
         if (overlaps) throw new AppException(HttpStatus.CONFLICT, ErrorCode.EMPLOYMENT_OVERLAPS);
     }

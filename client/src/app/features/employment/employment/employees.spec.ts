@@ -19,8 +19,8 @@ const page: EmploymentsPage = {
       id: 10,
       person: { id: 5, surname: 'Петренко', name: 'Іван', patronymic: null },
       positions: [
-        { position: { id: 3, name: 'Бухгалтер' }, fte: 50 },
-        { position: { id: 4, name: 'Юрист' }, fte: 50 },
+        { position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: { id: 6, name: 'Бухгалтерія', short_name: null, status: 'active' }, fte: 50 },
+        { position: { id: 4, name: 'Юрист', status: 'active' }, department: null, fte: 50 },
       ],
       start_date: '2026-01-15',
       end_date: null,
@@ -54,9 +54,18 @@ describe('Employees', () => {
     const link = await screen.findByRole('link', { name: 'Петренко Іван' });
     expect(link).toHaveAttribute('href', '/people/5');
     const row = within(link.closest('tr')!);
-    for (const name of ['Бухгалтер, 50% Юрист, 50%', '15.01.2026', '—', 'Працює']) {
+    for (const name of ['Бухгалтер, 50% Бухгалтерія Юрист, 50%', '15.01.2026', '—', 'Працює']) {
       expect(row.getByRole('cell', { name })).toBeInTheDocument();
     }
+  });
+
+  it('shortens the department if it has a short name', async () => {
+    await renderEmployees();
+    const [first] = page.data;
+    const department = { id: 6, name: 'Бухгалтерія', short_name: 'БУХ', status: 'active' };
+    (await expectRequest(url())).flush({ ...page, data: [{ ...first, positions: [{ ...first.positions[0], department }] }] });
+    expect(await screen.findByText('БУХ')).toHaveAttribute('title', 'Бухгалтерія');
+    expect(screen.queryByText('Бухгалтерія')).not.toBeInTheDocument();
   });
 
   it('disables actions without their permissions', async () => {

@@ -123,6 +123,13 @@ describe('app routes', () => {
     expect(await screen.findByRole('heading', { name: 'Імпорт посад' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Посади', current: 'page' })).toBeInTheDocument();
 
+    TestBed.inject(AuthService).permissions.set(['department:read']);
+    await harness.navigateByUrl('/hr');
+    expect(router.url).toBe('/hr/departments');
+    await expectRequest('/api/v1/departments');
+    await harness.navigateByUrl('/hr/departments/import');
+    expect(await screen.findByRole('heading', { name: 'Імпорт підрозділів' })).toBeInTheDocument();
+
     TestBed.inject(AuthService).permissions.set(['position:read']);
     await harness.navigateByUrl('/hr');
     expect(router.url).toBe('/hr/positions');

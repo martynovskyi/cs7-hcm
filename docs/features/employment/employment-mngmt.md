@@ -3,7 +3,7 @@
 ### Summary
 Hire people, dismiss them and see who works or worked where. An employment is one period of work, so
 a person who is hired again gets another one and the history stays. It has one or more positions with
-their FTE, e.g. 50% accountant and 50% lawyer.
+their FTE, e.g. 50% accountant and 50% lawyer, and each may name the department it is in.
 
 ### Actors / permissions
 - `employment:read` — view the list and the employments of one person
@@ -20,32 +20,34 @@ their FTE, e.g. 50% accountant and 50% lawyer.
 - PATCH `/api/v1/employments/:id` — `200`, returns the employment
 - DELETE `/api/v1/employments/:id` — `204`
 
-An employment is `{ id, person: { id, surname, name, patronymic }, positions: [{ position: { id, name }, fte }], start_date, end_date, status }`.
+An employment is `{ id, person: { id, surname, name, patronymic }, positions: [{ position: { id, name, status }, department: { id, name, short_name, status } | null, fte }], start_date, end_date, status }`.
 
 #### Body (`POST`, `PATCH`)
 The full wanted data: an absent date is cleared, and the positions replace the current ones.
-- `positions` — 1-10 items, each position once
+- `positions` — 1-10 items, each position once per department
   - `position_id` — mandatory
+  - `department_id` — optional; empty means it is not known
   - `fte` — mandatory, a whole number from 1 to 200: percent of a full-time job (100 is full time)
 - `start_date` — optional, `yyyy-MM-dd`, from 1900-01-01; may be in the future. Empty means it is not known
 - `end_date` — optional, the last day of work, from 1900-01-01 and not before `start_date`
 
 #### Error responses
-- `400` - validation not passed, or a position is repeated
+- `400` - validation not passed, or a position is repeated in the same department
 - `401` / `403` - not signed in / no permission
-- `404` - person, position or employment does not exist
-- `409` - the person already has this position in an overlapping period
+- `404` - person, position, department or employment does not exist
+- `409` - the person already has this position in this department in an overlapping period, or a position or department is inactive and the employment does not have it yet
 
 ### Data model
 - `employment.employment`, created by `docker/initdb/04_employment.sql`; refers to `people.person`
-- `employment.employment_position` — a position and its FTE within an employment; refers to `employment.position`
+- `employment.employment_position` — a position, its department and FTE within an employment; refers to `employment.position` and `employment.department`
 
 ### Business rules
-- `search` matches the full name or the position, ignoring case
+- `search` matches the full name, the position or the department (full or short name), ignoring case
 - the position added first is the main one: it is shown first and used for sorting
-- a person may have several employments at the same time, but not with the same position
+- a person may have several employments at the same time, but not with the same position in the same department.
+  An empty department counts as a department of its own
 - `status` is worked out from the dates and never stored; "today" is taken in the server's time zone
-- an employment with an unknown start date counts as already started, and overlaps any earlier period with the same position
+- an employment with an unknown start date counts as already started, and overlaps any earlier period with the same position and department
 - the FTE limit applies to each position; the total is shown in the form but not limited
 - the positions of an employment have no dates of their own. To keep a former position in the history, end the employment and add a new one
 - dismissing is setting the end date. It does not block the person's account
@@ -61,5 +63,5 @@ The full wanted data: an absent date is cleared, and the positions replace the c
 
 ### Out of scope
 - creating a person while hiring: add them in «Люди» first
-- departments, salary, contract type, documents, history of changes within one employment
+- salary, contract type, documents, history of changes within one employment
 - the `own` scope

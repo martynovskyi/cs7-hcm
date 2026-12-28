@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -15,6 +15,7 @@ import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
 import { FORM_DIALOG } from '@/shared/dialog';
 import { formatDate } from '@/shared/format-date';
+import { DepartmentService } from '../department/department.service';
 import { PositionService } from '../position/position.service';
 import { EmploymentService } from './employment.service';
 import { MAX_POSITIONS, type Employment, type EmploymentPerson } from './employment.types';
@@ -23,7 +24,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const MAX_SUGGESTIONS = 10;
 
 // Wide enough for a position next to its FTE.
-export const EMPLOYMENT_DIALOG = { ...FORM_DIALOG, width: '600px' };
+export const EMPLOYMENT_DIALOG = { ...FORM_DIALOG, width: '720px' };
 
 export interface EmploymentFormDialogData {
   // Edit this employment; omit to hire someone.
@@ -54,9 +55,17 @@ export interface EmploymentFormDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employment-form-dialog.html',
   styles: `
-    .position { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .position-select { flex: 1; }
+    .position { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+    /* Long names are shortened instead of widening the table. */
+    .attr-table { table-layout: fixed; }
+    .position-select { flex: 1 1 160px; min-width: 0; }
+    .department-select { flex: 1 0 100%; min-width: 0; }
     .fte { flex: 0 0 88px; }
+    @media (max-width: 599.98px) {
+      .attr-table th, .attr-table td { display: block; width: auto; }
+      .attr-table th { padding-bottom: 0; border-bottom: 0; }
+      .position-select { flex-basis: 100%; }
+    }
   `,
 })
 export class EmploymentFormDialog {
@@ -64,6 +73,7 @@ export class EmploymentFormDialog {
   protected readonly dialogRef = inject<MatDialogRef<EmploymentFormDialog, boolean>>(MatDialogRef);
   private readonly employments = inject(EmploymentService);
   private readonly positionService = inject(PositionService);
+  private readonly departmentService = inject(DepartmentService);
   private readonly people = inject(PersonService);
 
   private readonly employment = this.data.employment;
@@ -74,13 +84,27 @@ export class EmploymentFormDialog {
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly form = this.fb.group({
     positions: this.fb.array(
-      this.employment?.positions.map((p) => this.positionGroup(p.position.id, p.fte)) ?? [this.positionGroup(null, 100)],
+      this.employment?.positions.map((p) => this.positionGroup(p.position.id, p.department?.id ?? null, p.fte)) ?? [
+        this.positionGroup(null, null, 100),
+      ],
     ),
     startDate: [this.employment?.start_date ?? ''],
     endDate: [this.employment?.end_date ?? ''],
   });
 
   protected readonly positionOptions = rxResource({ stream: () => this.positionService.list() });
+  protected readonly departmentOptions = rxResource({ stream: () => this.departmentService.list() });
+  // Inactive ones cannot be chosen, except those the employment has already.
+  protected readonly availablePositions = computed(() => {
+    const current = this.employment?.positions.map((p) => p.position.id);
+    const all = this.positionOptions.hasValue() ? this.positionOptions.value() : [];
+    return all.filter((t) => t.status === 'active' || current?.includes(t.id));
+  });
+  protected readonly availableDepartments = computed(() => {
+    const current = this.employment?.positions.map((p) => p.department?.id);
+    const all = this.departmentOptions.hasValue() ? this.departmentOptions.value() : [];
+    return all.filter((d) => d.status === 'active' || current?.includes(d.id));
+  });
 
   // Holds the typed text until a suggestion is chosen.
   protected readonly personControl = new FormControl<Person | string>('', { nonNullable: true });
@@ -123,11 +147,11 @@ export class EmploymentFormDialog {
   // Suggests what is left of a full-time job.
   protected addPosition(): void {
     const left = 100 - this.totalFte();
-    this.positions.push(this.positionGroup(null, left > 0 ? left : null));
+    this.positions.push(this.positionGroup(null, null, left > 0 ? left : null));
   }
 
-  private positionGroup(positionId: number | null, fte: number | null) {
-    return this.fb.group({ positionId: [positionId], fte: [fte] });
+  private positionGroup(positionId: number | null, departmentId: number | null, fte: number | null) {
+    return this.fb.group({ positionId: [positionId], departmentId: [departmentId], fte: [fte] });
   }
 
   // The browser reports a half-typed date as an empty value, which would silently drop it.
@@ -150,7 +174,11 @@ export class EmploymentFormDialog {
       return;
     }
     const body = {
-      positions: positions.map(({ positionId, fte }) => ({ position_id: positionId, fte })),
+      positions: positions.map(({ positionId, departmentId, fte }) => ({
+        position_id: positionId,
+        department_id: departmentId,
+        fte,
+      })),
       start_date: startDate || null,
       end_date: endDate || null,
     };

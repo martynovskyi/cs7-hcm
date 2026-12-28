@@ -29,16 +29,18 @@ class EmploymentControllerTest extends ApiTest {
     private static final String OF_PERSON = "/api/v1/people/5/employments";
     private static final LocalDate START = LocalDate.of(2020, 1, 1);
     private static final String BODY = """
-            {"positions":[{"position_id":3,"fte":50},{"position_id":4,"fte":50}],"start_date":"2020-01-01"}""";
+            {"positions":[{"position_id":3,"fte":50},{"position_id":4,"department_id":6,"fte":50}],"start_date":"2020-01-01"}""";
     private static final EmploymentRequests.Save INPUT = new EmploymentRequests.Save(
-            List.of(new EmploymentRequests.PositionInput(3, 50), new EmploymentRequests.PositionInput(4, 50)),
+            List.of(new EmploymentRequests.PositionInput(3, null, 50), new EmploymentRequests.PositionInput(4, 6, 50)),
             START, null);
     private static final EmploymentResponses.Summary ROW = new EmploymentResponses.Summary(
             10, new EmploymentResponses.PersonName(5, "Петренко", "Іван", null),
-            List.of(new EmploymentResponses.PositionInfo(new PositionResponses.Summary(3, "Бухгалтер"), 50)), START, null, EmploymentStatus.CURRENT);
+            List.of(new EmploymentResponses.PositionInfo(
+                    new PositionResponses.Summary(3, "Бухгалтер", ActiveStatus.ACTIVE), new DepartmentResponses.Summary(6, "Бухгалтерія", null, ActiveStatus.ACTIVE), 50)),
+            START, null, EmploymentStatus.CURRENT);
     private static final String JSON = """
             {"id":10,"person":{"id":5,"surname":"Петренко","name":"Іван","patronymic":null},
-             "positions":[{"position":{"id":3,"name":"Бухгалтер"},"fte":50}],"start_date":"2020-01-01","end_date":null,"status":"current"}""";
+             "positions":[{"position":{"id":3,"name":"Бухгалтер","status":"active"},"department":{"id":6,"name":"Бухгалтерія","short_name":null,"status":"active"},"fte":50}],"start_date":"2020-01-01","end_date":null,"status":"current"}""";
 
     @MockitoBean
     EmploymentService service;
@@ -98,7 +100,7 @@ class EmploymentControllerTest extends ApiTest {
             String body = "{\"positions\":[{\"position_id\":3,\"fte\":" + fte + "}]}";
             assertThat(send(POST, OF_PERSON, token(Permissions.EMPLOYMENT_CREATE), body)).hasStatus(201);
             verify(service).create(5, new EmploymentRequests.Save(
-                    List.of(new EmploymentRequests.PositionInput(3, fte)), null, null), USER_ID);
+                    List.of(new EmploymentRequests.PositionInput(3, null, fte)), null, null), USER_ID);
         }
     }
 
@@ -113,6 +115,7 @@ class EmploymentControllerTest extends ApiTest {
         "{\"positions\":[{\"position_id\":3,\"fte\":50},{\"position_id\":4,\"fte\":0}]} | Ставка має бути цілим числом від 1 до 200 %",
         "{\"positions\":[{\"position_id\":3,\"fte\":201}]} | Ставка має бути цілим числом від 1 до 200 %",
         "{\"positions\":[{\"position_id\":3,\"fte\":50.5}]} | Некоректний запит",
+        "{\"positions\":[{\"position_id\":3,\"department_id\":\"6\",\"fte\":50}]} | Некоректний запит",
         "{\"positions\":[{\"position_id\":\"3\",\"fte\":50}]} | Некоректний запит",
         "{\"positions\":[{\"position_id\":3,\"fte\":50}],\"start_date\":\"2020-02-30\"} | Некоректний запит",
     })

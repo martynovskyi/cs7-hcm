@@ -14,7 +14,7 @@ const preview: ImportPreview = {
   rows: [
     base,
     { ...base, line: 3, name: 'Водій' },
-    { ...base, line: 4, status: 'existing', name: 'БУХГАЛТЕР', existing: { id: 3, name: 'Бухгалтер' } },
+    { ...base, line: 4, status: 'existing', name: 'БУХГАЛТЕР', existing: { id: 3, name: 'Бухгалтер', status: 'inactive' } },
     { ...base, line: 5, status: 'duplicate', name: 'юрист', duplicate_of: 2 },
     { ...base, line: 6, status: 'invalid', name: 'Задовга', error: 'Помилка у назві' },
   ],
@@ -44,7 +44,7 @@ describe('PositionImport', () => {
     for (const name of ['Усі: 5', 'Нові: 2', 'Вже існують: 1', 'Повтори у файлі: 1', 'Помилки: 1']) {
       expect(await screen.findByRole('radio', { name })).toBeInTheDocument();
     }
-    for (const text of ['У системі: Бухгалтер', 'Повторює рядок 2', 'Помилка у назві']) {
+    for (const text of ['У системі: Бухгалтер (неактивна)', 'Повторює рядок 2', 'Помилка у назві']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);

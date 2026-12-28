@@ -10,7 +10,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
-/** A position held during an employment and how much of a full-time job it takes. */
+/** A position held during an employment, the department it is in and how much of a full-time job it takes. */
 @Entity
 @Table(schema = "employment", name = "employment_position")
 class EmploymentPosition {
@@ -22,6 +22,8 @@ class EmploymentPosition {
     private Employment employment;
     @ManyToOne(fetch = FetchType.LAZY)
     private Position position;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Department department;
     private Integer fte;
     private LocalDateTime createdAt;
     private Integer createdBy;
@@ -30,25 +32,33 @@ class EmploymentPosition {
 
     protected EmploymentPosition() {}
 
-    EmploymentPosition(Employment employment, Position position, int fte, int createdBy) {
+    EmploymentPosition(Employment employment, Assignment assignment, int createdBy) {
         this.employment = employment;
-        this.position = position;
-        this.fte = fte;
+        this.position = assignment.position();
+        this.department = assignment.department();
+        this.fte = assignment.fte();
         this.createdBy = createdBy;
         this.createdAt = UtcTime.now();
         this.updatedBy = createdBy;
         this.updatedAt = createdAt;
     }
 
-    void changeFte(int fte, int updatedBy) {
-        if (this.fte == fte) return;
-        this.fte = fte;
+    /** The position itself stays the same. */
+    void change(Assignment assignment, int updatedBy) {
+        if (assignment.isSameJob(this) && fte == assignment.fte()) return;
+        this.department = assignment.department();
+        this.fte = assignment.fte();
         this.updatedBy = updatedBy;
         this.updatedAt = UtcTime.now();
     }
 
     Position getPosition() {
         return position;
+    }
+
+    /** Null when it is not known. */
+    Department getDepartment() {
+        return department;
     }
 
     /** Percent of a full-time job. */

@@ -5,9 +5,9 @@ final class PositionResponses {
 
     private PositionResponses() {}
 
-    record Summary(int id, String name) {
+    record Summary(int id, String name, ActiveStatus status) {
         static Summary of(Position t) {
-            return new Summary(t.getId(), t.getName());
+            return new Summary(t.getId(), t.getName(), t.getStatus());
         }
     }
 }

@@ -61,8 +61,8 @@
           <th mat-header-cell *matHeaderCellDef>Назва</th>
           <td mat-cell *matCellDef="let r">
             {{ r.name }}
-            @if (r.existing && r.existing.name !== r.name) {
-              <div class="note">У системі: {{ r.existing.name }}</div>
+            @if (r.existing && (r.existing.name !== r.name || r.existing.status === 'inactive')) {
+              <div class="note">У системі: {{ r.existing.name }}{{ r.existing.status === 'inactive' ? ' (неактивна)' : '' }}</div>
             }
             @if (r.duplicate_of) {
               <div class="note">Повторює рядок {{ r.duplicate_of }}</div>

@@ -49,6 +49,15 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/employment/position-import/position-import').then((m) => m.PositionImport),
           },
+          {
+            path: 'departments',
+            loadComponent: () => import('./features/employment/department/departments').then((m) => m.Departments),
+          },
+          {
+            path: 'departments/import',
+            loadComponent: () =>
+              import('./features/employment/department-import/department-import').then((m) => m.DepartmentImport),
+          },
         ],
       },
       {

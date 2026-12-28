@@ -16,7 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.function.Predicate;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Formula;
 
@@ -67,17 +67,30 @@ class Employment {
     }
 
     /**
-     * Sets the positions with their FTE, in the given order for new ones. Those that stay are
-     * changed in place, so that they keep their author.
+     * Sets the positions, in the given order for new ones. Those that stay are changed in place, also when
+     * only their department changes, so that they keep their author and the first one stays the main one.
      */
-    void setPositions(Map<Position, Integer> wanted, int changedBy) {
-        positions.removeIf(p -> !wanted.containsKey(p.getPosition()));
-        wanted.forEach((position, fte) -> positions.stream()
-                .filter(p -> p.getPosition().equals(position))
-                .findFirst()
-                .ifPresentOrElse(
-                        p -> p.changeFte(fte, changedBy),
-                        () -> positions.add(new EmploymentPosition(this, position, fte, changedBy))));
+    void setPositions(List<Assignment> wanted, int changedBy) {
+        List<EmploymentPosition> unused = new ArrayList<>(positions);
+        List<Assignment> unmatched = new ArrayList<>();
+        for (Assignment a : wanted) {
+            if (!reuse(a, unused, a::isSameJob, changedBy)) unmatched.add(a);
+        }
+        for (Assignment a : unmatched) {
+            if (!reuse(a, unused, a::isSamePosition, changedBy)) {
+                positions.add(new EmploymentPosition(this, a, changedBy));
+            }
+        }
+        positions.removeAll(unused);
+    }
+
+    private static boolean reuse(
+            Assignment wanted, List<EmploymentPosition> unused, Predicate<EmploymentPosition> matches, int changedBy) {
+        EmploymentPosition found = unused.stream().filter(matches).findFirst().orElse(null);
+        if (found == null) return false;
+        unused.remove(found);
+        found.change(wanted, changedBy);
+        return true;
     }
 
     /** Whether it shares at least one day with the given period; a null date leaves that side open. */

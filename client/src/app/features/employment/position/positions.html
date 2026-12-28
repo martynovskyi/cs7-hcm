@@ -17,32 +17,23 @@
     <app-alert severity="error" class="error">Не вдалося завантажити список</app-alert>
   }
 
-  <div class="outlined-panel">
-    <table mat-table [dataSource]="list.isLoading() ? [] : rows()">
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Назва</th>
-        <td mat-cell *matCellDef="let t">{{ t.name }}</td>
-      </ng-container>
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
-        <td mat-cell *matCellDef="let t" class="actions">
-          <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати ' + t.name" (click)="edit(t)">
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button mat-icon-button type="button" [disabled]="!canDelete()" [attr.aria-label]="'Видалити ' + t.name" (click)="delete(t)">
-            <mat-icon>delete</mat-icon>
-          </button>
-        </td>
-      </ng-container>
+  @if (statusError()) {
+    <app-alert severity="error" class="error" closable (closed)="statusError.set('')">{{ statusError() }}</app-alert>
+  }
 
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
-      <tr mat-row *matRowDef="let row; columns: columns"></tr>
-    </table>
-
-    @if (list.isLoading()) {
-      <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
-    } @else if (list.hasValue() && rows().length === 0) {
-      <div class="placeholder">Ще немає жодної посади</div>
-    }
-  </div>
+  @if (rows(); as entries) {
+    <app-register-list
+      [entries]="entries"
+      [words]="words"
+      [emptyHint]="canCreate() ? 'Створіть першу або імпортуйте список із файлу CSV.' : ''"
+      [canUpdate]="canUpdate()"
+      [canDelete]="canDelete()"
+      [busy]="statusLoading()"
+      (edited)="edit($event)"
+      (statusToggled)="toggleStatus($event)"
+      (deleted)="delete($event)"
+    />
+  } @else if (list.isLoading()) {
+    <div class="loading"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+  }
 </div>

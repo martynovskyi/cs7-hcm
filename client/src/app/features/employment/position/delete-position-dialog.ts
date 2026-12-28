@@ -22,6 +22,7 @@ export interface DeletePositionDialogData {
         <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
       }
       <p>Посаду <strong>{{ position.name }}</strong> буде видалено назавжди.</p>
+      <p class="helper-text">Якщо посада більше не потрібна, зробіть її неактивною: вона залишиться в наявних працевлаштуваннях.</p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" [disabled]="loading()" (click)="dialogRef.close()">Скасувати</button>

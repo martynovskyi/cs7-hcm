@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CS7 HCM — open-source, self-hosted web service for document management. Currently has the IAM (identity and access management) features (accounts, auth, roles, permissions), people (general data) and employment (positions, periods of work).
+CS7 HCM — open-source, self-hosted web service for document management. Currently has the IAM (identity and access management) features (accounts, auth, roles, permissions), people (general data) and employment (positions, departments, periods of work).
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -52,7 +52,7 @@ In Git Bash, do not pipe `gradlew` output: the Gradle daemon keeps the pipe open
 
 ## Architecture
 
-**Client**: Angular CLI app (`@angular/build:application`, esbuild). Entry at `client/src/main.ts`, providers in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (lazy `loadComponent` per page). Signed-in pages are children of `layout/shell` (top bar + mobile drawer) behind `authGuard`; `/login` sits behind `guestGuard`. Areas with a side menu share `layout/section-area`, and their sections are listed in groups in `layout/sections.ts`: «Відділ кадрів» (`/hr`) has employees and positions, and settings (`/settings`) hold administration, including accounts and roles. To add a section, add it there plus a child route. `fullWidth: true` in the route data gives an area the whole screen, with a menu that collapses to icons. Route params bind to component inputs (`withComponentInputBinding`).
+**Client**: Angular CLI app (`@angular/build:application`, esbuild). Entry at `client/src/main.ts`, providers in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (lazy `loadComponent` per page). Signed-in pages are children of `layout/shell` (top bar + mobile drawer) behind `authGuard`; `/login` sits behind `guestGuard`. Areas with a side menu share `layout/section-area`, and their sections are listed in groups in `layout/sections.ts`: «Відділ кадрів» (`/hr`) has employees, positions and departments, and settings (`/settings`) hold administration, including accounts and roles. To add a section, add it there plus a child route. `fullWidth: true` in the route data gives an area the whole screen, with a menu that collapses to icons. Route params bind to component inputs (`withComponentInputBinding`).
 
 - **Auth**: `shared/auth.service.ts` keeps the JWT pair in localStorage and exposes `tokens`/`user`/`permissions` signals (check with `hasPermission`; permissions come from `GET /accounts/me/permissions`, loaded by `authGuard` and after each token refresh, never from the JWT); `shared/auth.interceptor.ts` adds the Bearer token to `/api/` calls and refreshes once on 401 (logs out if that fails). Use `HttpClient` — never raw `fetch`.
 - **HTTP**: each feature has a `<feature>.service.ts` wrapping its endpoints; components load data with `rxResource` and turn errors into messages with `apiErrorMessage(err, fallback)` from `shared/api-error.ts`.

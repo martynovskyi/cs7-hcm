@@ -1,0 +1,89 @@
+@if (entries().length === 0) {
+  <div class="placeholder">
+    <p class="placeholder-title">{{ words().empty }}</p>
+    @if (emptyHint()) {
+      <p>{{ emptyHint() }}</p>
+    }
+  </div>
+} @else {
+  <div class="tools">
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="search"
+        aria-label="Пошук"
+        [placeholder]="words().searchPlaceholder"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </mat-form-field>
+    <mat-button-toggle-group aria-label="Стан" hideSingleSelectionIndicator [value]="filter()" (change)="filter.set($event.value)">
+      @for (f of filters(); track f.value) {
+        <mat-button-toggle [value]="f.value">{{ f.label }}: {{ f.count }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  </div>
+
+  @for (group of groups(); track group.letter) {
+    <section class="group">
+      <h2 class="letter">{{ group.letter }}</h2>
+      <ul class="entries">
+        @for (e of group.entries; track e.id) {
+          <li class="entry" [class.inactive]="e.status === 'inactive'">
+            <div class="text">
+              @if (canUpdate()) {
+                <button type="button" class="name" [attr.aria-label]="'Редагувати ' + e.name" (click)="edited.emit(e)">{{ e.name }}</button>
+              } @else {
+                <span class="name">{{ e.name }}</span>
+              }
+              @if (e.short_name) {
+                <span class="plate">{{ e.short_name }}</span>
+              }
+              @if (e.status === 'inactive') {
+                <span class="note">{{ words().inactive }}</span>
+              }
+            </div>
+            <button
+              mat-icon-button
+              type="button"
+              class="more"
+              [disabled]="!canUpdate() && !canDelete()"
+              [attr.aria-label]="'Дії: ' + e.name"
+              [matMenuTriggerFor]="menu"
+              [matMenuTriggerData]="{ entry: e }"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <div class="placeholder">
+      @if (search().trim()) {
+        <p class="placeholder-title">Нічого не знайдено за запитом «{{ search().trim() }}»</p>
+        <button mat-button type="button" (click)="search.set('')">Очистити пошук</button>
+      } @else {
+        <p class="placeholder-title">{{ words().noneWithStatus }}</p>
+      }
+    </div>
+  }
+
+  <mat-menu #menu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-entry="entry">
+      <button mat-menu-item [disabled]="!canUpdate()" (click)="edited.emit(entry)">
+        <mat-icon>edit</mat-icon>
+        <span>Редагувати</span>
+      </button>
+      <button mat-menu-item [disabled]="!canUpdate() || busy()" (click)="statusToggled.emit(entry)">
+        <mat-icon>{{ entry.status === 'active' ? 'block' : 'check_circle' }}</mat-icon>
+        <span>{{ entry.status === 'active' ? words().deactivate : words().activate }}</span>
+      </button>
+      <button mat-menu-item [disabled]="!canDelete()" (click)="deleted.emit(entry)">
+        <mat-icon>delete</mat-icon>
+        <span>Видалити</span>
+      </button>
+    </ng-template>
+  </mat-menu>
+}

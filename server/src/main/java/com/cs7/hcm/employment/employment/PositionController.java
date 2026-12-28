@@ -42,6 +42,14 @@ class PositionController {
         return positionService.update(id, body, userId);
     }
 
+    @PatchMapping("/{id}/status")
+    PositionResponses.Summary updateStatus(
+            @PathVariable int id,
+            @Valid @RequestBody PositionRequests.UpdateStatus body,
+            @CurrentUserId int userId) {
+        return positionService.updateStatus(id, ActiveStatus.of(body.status()), userId);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable int id, @CurrentUserId int userId) {

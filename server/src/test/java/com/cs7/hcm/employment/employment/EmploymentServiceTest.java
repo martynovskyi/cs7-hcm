@@ -16,7 +16,6 @@ import com.cs7.hcm.people.person.PersonService;
 import com.cs7.hcm.shared.PageQuery;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,12 +43,15 @@ class EmploymentServiceTest {
 
     @Mock EmploymentRepository employments;
     @Mock PositionService positionService;
+    @Mock DepartmentService departmentService;
     @Mock PersonService people;
     @InjectMocks EmploymentService service;
 
     private final Person person = mock(Person.class);
     private final Position accountant = position(3, "Бухгалтер");
     private final Position lawyer = position(4, "Юрист");
+    private final Department office = department(6, "Канцелярія");
+    private final Department finance = department(8, "Фінансовий відділ");
     private Employment existing;
 
     private static Position position(int id, String name) {
@@ -58,8 +60,18 @@ class EmploymentServiceTest {
         return position;
     }
 
+    private static Department department(int id, String name) {
+        Department department = new Department(name, null, 1);
+        ReflectionTestUtils.setField(department, "id", id);
+        return department;
+    }
+
+    private static EmploymentRequests.PositionInput job(int positionId, Integer departmentId, int fte) {
+        return new EmploymentRequests.PositionInput(positionId, departmentId, fte);
+    }
+
     private static EmploymentRequests.Save input(int positionId, LocalDate start, LocalDate end) {
-        return input(start, end, new EmploymentRequests.PositionInput(positionId, 50));
+        return input(start, end, job(positionId, null, 50));
     }
 
     private static EmploymentRequests.Save input(
@@ -68,7 +80,7 @@ class EmploymentServiceTest {
     }
 
     private static EmploymentResponses.PositionInfo info(int positionId, String name, int fte) {
-        return new EmploymentResponses.PositionInfo(new PositionResponses.Summary(positionId, name), fte);
+        return new EmploymentResponses.PositionInfo(new PositionResponses.Summary(positionId, name, ActiveStatus.ACTIVE), null, fte);
     }
 
     @BeforeEach
@@ -77,13 +89,15 @@ class EmploymentServiceTest {
         given(person.getSurname()).willReturn("Петренко");
         given(person.getName()).willReturn("Іван");
         existing = new Employment(person, START, END, 1);
-        existing.setPositions(Map.of(accountant, 100), 1);
+        existing.setPositions(List.of(new Assignment(accountant, null, 100)), 1);
         ReflectionTestUtils.setField(existing, "id", 10);
 
         given(people.get(5)).willReturn(person);
         given(people.get(9)).willThrow(new AppException(HttpStatus.NOT_FOUND, ErrorCode.PERSON_NOT_FOUND));
         given(positionService.require(3)).willReturn(accountant);
         given(positionService.require(4)).willReturn(lawyer);
+        given(departmentService.require(6)).willReturn(office);
+        given(departmentService.require(8)).willReturn(finance);
         given(employments.findById(10)).willReturn(Optional.of(existing));
         given(employments.listByPerson(5)).willReturn(List.of(existing));
         given(employments.save(any())).willAnswer(call -> {
@@ -142,8 +156,8 @@ class EmploymentServiceTest {
 
     @Test
     void oneEmploymentMaySplitTheTimeBetweenJobs() {
-        var accountantHalf = new EmploymentRequests.PositionInput(3, 50);
-        var lawyerHalf = new EmploymentRequests.PositionInput(4, 50);
+        var accountantHalf = job(3, null, 50);
+        var lawyerHalf = job(4, null, 50);
         var updated = service.update(10, input(START, null, lawyerHalf, accountantHalf), ACTOR);
 
         // The position that stays keeps its place and author.
@@ -154,6 +168,73 @@ class EmploymentServiceTest {
         assertFails(() -> service.create(5, input(START, null, lawyerHalf), ACTOR),
                 HttpStatus.CONFLICT, ErrorCode.EMPLOYMENT_OVERLAPS);
         assertFails(() -> service.update(10, input(START, null, lawyerHalf, lawyerHalf), ACTOR),
+                HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_POSITION_REPEATED);
+    }
+
+    @Test
+    void changingTheDepartmentKeepsTheRecordInItsPlace() {
+        service.update(10, input(START, END, job(3, null, 50), job(4, null, 50)), 1);
+        var updated = service.update(10, input(START, END, job(4, null, 50), job(3, 6, 50)), ACTOR);
+
+        assertThat(updated.positions()).containsExactly(
+                new EmploymentResponses.PositionInfo(
+                        new PositionResponses.Summary(3, "Бухгалтер", ActiveStatus.ACTIVE),
+                        new DepartmentResponses.Summary(6, "Канцелярія", null, ActiveStatus.ACTIVE), 50),
+                info(4, "Юрист", 50));
+        assertThat(existing.getPositions()).extracting(EmploymentPosition::getCreatedBy).containsOnly(1);
+        assertThat(existing.getPositions()).extracting(EmploymentPosition::getUpdatedBy).containsExactly(ACTOR, 1);
+    }
+
+    @Test
+    void removingOneOfTwoDepartmentsLeavesTheOther() {
+        service.update(10, input(START, END, job(3, 6, 50), job(3, 8, 50)), ACTOR);
+        assertThat(existing.getPositions()).extracting(EmploymentPosition::getDepartment)
+                .containsExactly(office, finance);
+        service.update(10, input(START, END, job(3, 8, 100)), ACTOR);
+        assertThat(existing.getPositions()).extracting(EmploymentPosition::getDepartment).containsExactly(finance);
+    }
+
+    @Test
+    void anInactivePositionCanBeKeptButNotChosen() {
+        accountant.changeStatus(ActiveStatus.INACTIVE, 1);
+
+        // Kept, also in another department.
+        service.update(10, input(START, END.minusDays(1), job(3, 6, 50)), ACTOR);
+        assertThat(existing.getPositions()).extracting(EmploymentPosition::getPosition).containsExactly(accountant);
+
+        assertFails(() -> service.create(5, input(3, END.plusDays(1), null), ACTOR),
+                HttpStatus.CONFLICT, ErrorCode.POSITION_INACTIVE);
+        service.update(10, input(4, START, END), ACTOR);
+        assertFails(() -> service.update(10, input(3, START, END), ACTOR),
+                HttpStatus.CONFLICT, ErrorCode.POSITION_INACTIVE);
+    }
+
+    @Test
+    void anInactiveDepartmentCanBeKeptButNotChosen() {
+        service.update(10, input(START, END, job(3, 6, 50)), ACTOR);
+        office.changeStatus(ActiveStatus.INACTIVE, 1);
+
+        // Kept, also with another position.
+        service.update(10, input(START, END.minusDays(1), job(3, 6, 50)), ACTOR);
+        service.update(10, input(START, END, job(4, 6, 50)), ACTOR);
+        assertThat(existing.getPositions()).extracting(EmploymentPosition::getDepartment).containsExactly(office);
+
+        assertFails(() -> service.create(5, input(END.plusDays(1), null, job(3, 6, 50)), ACTOR),
+                HttpStatus.CONFLICT, ErrorCode.DEPARTMENT_INACTIVE);
+        service.update(10, input(START, END, job(3, 8, 50)), ACTOR);
+        assertFails(() -> service.update(10, input(START, END, job(3, 6, 50)), ACTOR),
+                HttpStatus.CONFLICT, ErrorCode.DEPARTMENT_INACTIVE);
+    }
+
+    @Test
+    void theSamePositionInAnotherDepartmentIsAnotherJob() {
+        service.update(10, input(START, END, job(3, 6, 50)), ACTOR);
+
+        assertThat(service.create(5, input(START, END, job(3, 8, 50)), ACTOR).id()).isEqualTo(11);
+        assertThat(service.create(5, input(START, END, job(3, null, 50)), ACTOR).id()).isEqualTo(11);
+        assertFails(() -> service.create(5, input(START, END, job(3, 6, 50)), ACTOR),
+                HttpStatus.CONFLICT, ErrorCode.EMPLOYMENT_OVERLAPS);
+        assertFails(() -> service.create(5, input(START, END, job(4, 6, 50), job(4, 6, 20)), ACTOR),
                 HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_POSITION_REPEATED);
     }
 

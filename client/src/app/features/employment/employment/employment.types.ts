@@ -1,3 +1,4 @@
+import type { Department } from '../department/department.types';
 import type { Position } from '../position/position.types';
 
 export interface EmploymentPerson {
@@ -12,6 +13,7 @@ export type EmploymentStatus = 'upcoming' | 'current' | 'ended';
 
 export interface EmploymentPosition {
   position: Position;
+  department: Department | null; // null when it is not known
   fte: number; // percent of a full-time job, 1-200
 }
 
@@ -38,7 +40,7 @@ export type EmploymentFilter = EmploymentStatus | 'all';
 // Sent whole on both create and update: null clears a date and the positions replace
 // the current ones.
 export interface SaveEmploymentBody {
-  positions: { position_id: number | null; fte: number | null }[];
+  positions: { position_id: number | null; department_id: number | null; fte: number | null }[];
   start_date: string | null;
   end_date: string | null;
 }
@@ -55,7 +57,7 @@ export function employmentStatusLabel(status: EmploymentStatus): string {
   return STATUS_LABELS[status];
 }
 
-// Names of the positions, e.g. to tell employments apart.
+// Names of the positions with their departments, e.g. to tell employments apart.
 export function positionNames({ positions }: Employment): string {
-  return positions.map((p) => p.position.name).join(', ');
+  return positions.map((p) => [p.position.name, p.department?.name].filter(Boolean).join(' — ')).join(', ');
 }

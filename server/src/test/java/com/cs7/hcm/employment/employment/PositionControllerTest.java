@@ -1,7 +1,10 @@
 package com.cs7.hcm.employment.employment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.http.HttpMethod.DELETE;
@@ -24,15 +27,15 @@ class PositionControllerTest extends ApiTest {
 
     private static final String BASE = "/api/v1/positions";
     private static final String BODY = "{\"name\":\" Юрист \"}";
-    private static final String JSON = "{\"id\":4,\"name\":\"Юрист\"}";
+    private static final String JSON = "{\"id\":4,\"name\":\"Юрист\",\"status\":\"active\"}";
     private static final PositionRequests.Save INPUT = new PositionRequests.Save("Юрист");
-    private static final PositionResponses.Summary POSITION = new PositionResponses.Summary(4, "Юрист");
+    private static final PositionResponses.Summary POSITION = new PositionResponses.Summary(4, "Юрист", ActiveStatus.ACTIVE);
 
     @MockitoBean
     PositionService service;
 
     @ParameterizedTest
-    @CsvSource({"GET,'',read", "POST,'',create", "PATCH,/4,update", "DELETE,/4,delete"})
+    @CsvSource({"GET,'',read", "POST,'',create", "PATCH,/4,update", "PATCH,/4/status,update", "DELETE,/4,delete"})
     void everyRouteNeedsASignedInUserWithItsPermission(String method, String path, String operation) {
         HttpMethod verb = HttpMethod.valueOf(method);
         String[] others = List.of("read", "create", "update", "delete").stream()
@@ -61,6 +64,21 @@ class PositionControllerTest extends ApiTest {
                 .hasStatusOk().bodyJson().isStrictlyEqualTo(JSON);
         assertThat(send(DELETE, BASE + "/4", token(Permissions.POSITION_DELETE), null)).hasStatus(204);
         verify(service).delete(4, USER_ID);
+    }
+
+    @Test
+    void changesTheStatus() {
+        given(service.updateStatus(4, ActiveStatus.INACTIVE, USER_ID))
+                .willReturn(new PositionResponses.Summary(4, "Юрист", ActiveStatus.INACTIVE));
+        String token = token(Permissions.POSITION_UPDATE);
+        assertThat(send(PATCH, BASE + "/4/status", token, "{\"status\":\"inactive\"}")).hasStatusOk()
+                .bodyJson().extractingPath("$.status").isEqualTo("inactive");
+
+        for (String body : List.of("{}", "{\"status\":\"deleted\"}")) {
+            assertThat(send(PATCH, BASE + "/4/status", token, body)).hasStatus(400)
+                    .bodyJson().extractingPath("$.error").isEqualTo("Некоректний запит");
+        }
+        verify(service, times(1)).updateStatus(anyInt(), any(), anyInt());
     }
 
     @Test

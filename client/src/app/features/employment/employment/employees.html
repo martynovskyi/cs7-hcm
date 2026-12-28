@@ -18,7 +18,7 @@
         matInput
         type="search"
         aria-label="Пошук"
-        placeholder="Пошук за ім'ям або посадою"
+        placeholder="Ім'я, посада або підрозділ"
         [value]="searchInput()"
         (input)="onSearchInput($any($event.target).value)"
       />
@@ -55,8 +55,11 @@
       <ng-container matColumnDef="position">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Посада, ставка</th>
         <td mat-cell *matCellDef="let e">
-          @for (p of e.positions; track p.position.id) {
+          @for (p of e.positions; track $index) {
             <div>{{ p.position.name }}, {{ p.fte }}%</div>
+            @if (p.department) {
+              <div class="department" [title]="p.department.name">{{ p.department.short_name || p.department.name }}</div>
+            }
           }
         </td>
       </ng-container>

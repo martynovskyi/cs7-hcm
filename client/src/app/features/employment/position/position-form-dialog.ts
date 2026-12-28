@@ -1,3 +1,4 @@
+import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -17,7 +18,7 @@ export interface PositionFormDialogData {
 // Create-or-rename position dialog. Closes with `true` once saved.
 @Component({
   selector: 'app-position-form-dialog',
-  imports: [ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatFormField, MatInput, Alert],
+  imports: [ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatFormField, MatInput, CdkTextareaAutosize, Alert],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ position ? 'Редагувати посаду' : 'Нова посада' }}</h2>
@@ -27,7 +28,20 @@ export interface PositionFormDialogData {
           <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
         }
         <mat-form-field class="full-width compact-field">
-          <input matInput formControlName="name" aria-label="Назва" placeholder="Назва" autocomplete="off" required maxlength="255" />
+          <!-- Wraps long names, but the name itself is one line: Enter saves. -->
+          <textarea
+            matInput
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="1"
+            cdkAutosizeMaxRows="6"
+            formControlName="name"
+            aria-label="Назва"
+            placeholder="Назва"
+            autocomplete="off"
+            required
+            maxlength="255"
+            (keydown.enter)="$event.preventDefault(); submit()"
+          ></textarea>
         </mat-form-field>
         @if (position) {
           <p class="helper-text">Нову назву буде видно і в уже наявних працевлаштуваннях.</p>
@@ -51,7 +65,8 @@ export class PositionFormDialog {
 
   protected submit(): void {
     if (this.loading()) return;
-    const body = this.form.getRawValue();
+    // Pasted text may have line breaks.
+    const body = { name: this.form.getRawValue().name.replace(/\s*[\r\n]+\s*/g, ' ').trim() };
     this.error.set('');
     this.setLoading(true);
     (this.position ? this.positions.update(this.position.id, body) : this.positions.create(body)).subscribe({
