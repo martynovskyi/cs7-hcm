@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { formatDate } from '@/shared/format-date';
 import { errorResponse, expectRequest, signIn, withPermissions } from '../../../../test/helpers';
 import { EmployeeAbsences } from './employee-absences';
 import type { AbsenceOverview } from './absence.types';
@@ -30,7 +31,7 @@ async function renderPage(permissions = ALL) {
 }
 
 function setDate(label: string, value: string) {
-  fireEvent.input(screen.getByLabelText(label), { target: { value } });
+  fireEvent.input(screen.getByLabelText(label), { target: { value: formatDate(value) } });
 }
 
 describe('EmployeeAbsences', () => {

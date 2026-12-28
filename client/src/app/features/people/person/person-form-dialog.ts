@@ -6,6 +6,7 @@ import { MatFormField } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
+import { DateField } from '@/shared/date-field';
 import { PersonService } from './person.service';
 import type { Person } from './person.types';
 
@@ -17,7 +18,7 @@ export interface PersonFormDialogData {
 // Create-or-edit person dialog. Closes with `true` once saved.
 @Component({
   selector: 'app-person-form-dialog',
-  imports: [ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatFormField, MatInput, Alert],
+  imports: [ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatFormField, MatInput, Alert, DateField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './person-form-dialog.html',
 })
@@ -36,10 +37,9 @@ export class PersonFormDialog {
     birthDate: [this.person?.birth_date ?? ''],
   });
 
-  // The browser reports a half-typed date as an empty value, which would silently drop it.
-  protected submit(birthDateIncomplete: boolean): void {
+  protected submit(): void {
     if (this.loading()) return;
-    if (birthDateIncomplete) {
+    if (this.form.controls.birthDate.hasError('date')) {
       this.error.set('Некоректна дата народження');
       return;
     }

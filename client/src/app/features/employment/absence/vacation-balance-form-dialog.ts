@@ -6,6 +6,7 @@ import { MatFormField } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
+import { DateField } from '@/shared/date-field';
 import { AbsenceService } from './absence.service';
 import type { VacationBalance } from './absence.types';
 
@@ -27,11 +28,12 @@ export interface VacationBalanceFormDialogData {
     MatFormField,
     MatInput,
     Alert,
+    DateField,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ balance ? 'Редагувати залишок' : 'Новий залишок відпустки' }}</h2>
-    <form [formGroup]="form" (ngSubmit)="submit(startDate.validity.badInput || endDate.validity.badInput)" novalidate>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <mat-dialog-content>
         @if (error()) {
           <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
@@ -41,17 +43,13 @@ export interface VacationBalanceFormDialogData {
             <tr>
               <th scope="row">Початок періоду</th>
               <td>
-                <mat-form-field class="compact-field">
-                  <input matInput #startDate formControlName="startDate" type="date" aria-label="Початок періоду" min="1900-01-01" required />
-                </mat-form-field>
+                <app-date-field formControlName="startDate" label="Початок періоду" required />
               </td>
             </tr>
             <tr>
               <th scope="row">Кінець періоду</th>
               <td>
-                <mat-form-field class="compact-field">
-                  <input matInput #endDate formControlName="endDate" type="date" aria-label="Кінець періоду" min="1900-01-01" required />
-                </mat-form-field>
+                <app-date-field formControlName="endDate" label="Кінець періоду" required />
               </td>
             </tr>
             <tr>
@@ -92,11 +90,11 @@ export class VacationBalanceFormDialog {
     days: [this.balance?.days ?? null],
   });
 
-  // The browser reports a half-typed date as an empty value.
-  protected submit(dateIncomplete: boolean): void {
+  protected submit(): void {
     if (this.loading()) return;
     const { startDate, endDate, days } = this.form.getRawValue();
-    if (dateIncomplete) {
+    const { startDate: start, endDate: end } = this.form.controls;
+    if (start.hasError('date') || end.hasError('date')) {
       this.error.set('Некоректна дата');
       return;
     }

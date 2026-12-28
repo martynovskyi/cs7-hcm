@@ -1,9 +1,26 @@
 package com.cs7.hcm.employment.employment;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 interface VacationBalanceRepository extends JpaRepository<VacationBalance, Integer> {
 
     List<VacationBalance> findAllByEmploymentIdOrderByStartDateDesc(int employmentId);
+
+    /**
+     * Balances with days left, of employments that are current on the given day (the rules of EmploymentStatus
+     * are repeated here), by the name of the person.
+     */
+    @Query("""
+            select b from VacationBalance b
+            join fetch b.employment e
+            join fetch e.person p
+            where b.days > 0
+              and (e.startDate is null or e.startDate <= :today)
+              and (e.endDate is null or e.endDate >= :today)
+            order by p.surname, p.name, p.patronymic, e.id, b.id
+            """)
+    List<VacationBalance> listUnusedOfCurrent(LocalDate today);
 }

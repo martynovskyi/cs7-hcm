@@ -88,7 +88,7 @@ describe('PersonEmployments', () => {
     await user.click(screen.getByRole('button', { name: 'Скасувати' }));
 
     await choose(user, 'Бухгалтер', 'Редагувати');
-    expect(await screen.findByLabelText('Дата звільнення')).toHaveValue('2020-12-31');
+    expect(await screen.findByLabelText('Дата звільнення')).toHaveValue('31.12.2020');
   });
 
   it('deletes after confirmation and reloads', async () => {

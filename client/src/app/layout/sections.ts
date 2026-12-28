@@ -29,6 +29,7 @@ export const HR_GROUPS: SectionGroup[] = [
       { path: '/hr/employees', label: 'Працівники', icon: 'badge', permission: 'employment:read' },
       { path: '/hr/positions', label: 'Посади', icon: 'work', permission: 'position:read' },
       { path: '/hr/departments', label: 'Підрозділи', icon: 'domain', permission: 'department:read' },
+      { path: '/hr/reports', label: 'Звіти', icon: 'summarize', permission: 'employment:read' },
     ],
   },
 ];

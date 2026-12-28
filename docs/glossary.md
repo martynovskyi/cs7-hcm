@@ -55,7 +55,8 @@ birth date belong to `people`.
 | Absence | `Absence`, `employment.absence` | «Відсутність» | Days off that an employee takes: a vacation, sick leave, unpaid leave or other; its period and number of days | exists |
 | Vacation balance | `VacationBalance`, `employment.vacation_balance` | «Залишок відпустки» | Vacation days left unused for a period, e.g. the previous year. Entered by hand for now | exists |
 | Employee profile | `EmployeeProfile`, `/hr/employees/:id` | «Профіль працівника» | The page about one employment: the job, days off and links to the person and their other employments. Not a record of its own | exists |
-| HR department | `HR_GROUPS`, `/hr` | «Відділ кадрів» | The area of the app with employees, positions and departments; only navigation, not a record | exists |
+| Report | `Reports`, `/hr/reports` | «Звіт» | A PDF file made from the current data on request; not stored. For now only the vacation balances of employees | exists |
+| HR department | `HR_GROUPS`, `/hr` | «Відділ кадрів» | The area of the app with employees, positions, departments and reports; only navigation, not a record | exists |
 | Import | `PositionImport`, `DepartmentImport` | «Імпорт» | Adding positions or departments from a CSV file | exists |
 
 ## States of a person

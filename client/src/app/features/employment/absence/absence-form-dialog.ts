@@ -8,6 +8,7 @@ import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
+import { DateField } from '@/shared/date-field';
 import { AbsenceService } from './absence.service';
 import { ABSENCE_TYPES, calendarDays, type Absence, type AbsenceType } from './absence.types';
 
@@ -31,11 +32,12 @@ export interface AbsenceFormDialogData {
     MatSelect,
     MatOption,
     Alert,
+    DateField,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ absence ? 'Редагувати відсутність' : 'Нова відсутність' }}</h2>
-    <form [formGroup]="form" (ngSubmit)="submit(startDate.validity.badInput || endDate.validity.badInput)" novalidate>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <mat-dialog-content>
         @if (error()) {
           <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
@@ -57,17 +59,13 @@ export interface AbsenceFormDialogData {
             <tr>
               <th scope="row">Перший день</th>
               <td>
-                <mat-form-field class="compact-field">
-                  <input matInput #startDate formControlName="startDate" type="date" aria-label="Перший день" min="1900-01-01" required />
-                </mat-form-field>
+                <app-date-field formControlName="startDate" label="Перший день" required />
               </td>
             </tr>
             <tr>
               <th scope="row">Останній день</th>
               <td>
-                <mat-form-field class="compact-field">
-                  <input matInput #endDate formControlName="endDate" type="date" aria-label="Останній день" min="1900-01-01" required />
-                </mat-form-field>
+                <app-date-field formControlName="endDate" label="Останній день" required />
               </td>
             </tr>
             <tr>
@@ -125,11 +123,11 @@ export class AbsenceFormDialog {
     this.calendarDays = suggested;
   }
 
-  // The browser reports a half-typed date as an empty value.
-  protected submit(dateIncomplete: boolean): void {
+  protected submit(): void {
     if (this.loading()) return;
     const { type, startDate, endDate, days } = this.form.getRawValue();
-    if (dateIncomplete) {
+    const { startDate: start, endDate: end } = this.form.controls;
+    if (start.hasError('date') || end.hasError('date')) {
       this.error.set('Некоректна дата');
       return;
     }

@@ -131,6 +131,9 @@ public class SecurityConfig {
                         .hasAuthority(Permissions.ABSENCE_UPDATE)
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/absences/*", "/api/v1/vacation-balances/*")
                         .hasAuthority(Permissions.ABSENCE_DELETE)
+                        // The report names employees next to their vacation balances.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reports/vacation-balances")
+                        .hasAllAuthorities(Permissions.EMPLOYMENT_READ, Permissions.ABSENCE_READ)
                         // A new route is closed to everyone until it gets a rule above.
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

@@ -33,6 +33,7 @@ Dismissing someone is `employment:update`; `employment:delete` is for records ma
 positions and departments can also be read with `employment:read`, because hiring needs them.
 
 `absence` covers both days off and vacation balances. They are shown on the employee profile, which needs `employment:read`.
+The vacation balance report needs both `employment:read` and `absence:read`.
 
 Accounts are blocked, not deleted, because other records refer to them. Blocking, resetting a password
 and giving or removing roles are `account:update`; choosing the roles also needs `role:read`. Nobody can

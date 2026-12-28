@@ -1,0 +1,18 @@
+<div class="page">
+  <h1 class="page-title">Звіти</h1>
+
+  @if (error()) {
+    <app-alert severity="error" class="error" closable (closed)="error.set('')">{{ error() }}</app-alert>
+  }
+
+  <section class="outlined-panel report" aria-labelledby="vacation-balances-title">
+    <div class="about">
+      <h2 class="section-title" id="vacation-balances-title">Залишки відпусток</h2>
+      <p class="helper-text">Працівники, які зараз працюють і мають невикористані дні відпустки: ПІБ, посада та кількість днів.</p>
+    </div>
+    <button mat-flat-button type="button" [disabled]="!canDownload() || loading()" (click)="downloadVacationBalances()">
+      <mat-icon>download</mat-icon>
+      {{ loading() ? 'Формування…' : 'Завантажити PDF' }}
+    </button>
+  </section>
+</div>

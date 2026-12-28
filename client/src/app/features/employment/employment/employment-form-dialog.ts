@@ -13,6 +13,7 @@ import { PersonService } from '@/features/people/person/person.service';
 import { fullName, type Person } from '@/features/people/person/person.types';
 import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
+import { DateField } from '@/shared/date-field';
 import { FORM_DIALOG } from '@/shared/dialog';
 import { formatDate } from '@/shared/format-date';
 import { DepartmentService } from '../department/department.service';
@@ -51,6 +52,7 @@ export interface EmploymentFormDialogData {
     MatAutocomplete,
     MatAutocompleteTrigger,
     Alert,
+    DateField,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employment-form-dialog.html',
@@ -154,8 +156,7 @@ export class EmploymentFormDialog {
     return this.fb.group({ positionId: [positionId], departmentId: [departmentId], fte: [fte] });
   }
 
-  // The browser reports a half-typed date as an empty value, which would silently drop it.
-  protected submit(dateIncomplete: boolean): void {
+  protected submit(): void {
     if (this.loading()) return;
     const chosen = this.personControl.value;
     const person = this.person ?? (typeof chosen === 'string' ? undefined : chosen);
@@ -163,7 +164,8 @@ export class EmploymentFormDialog {
       this.error.set('Оберіть людину зі списку');
       return;
     }
-    if (dateIncomplete) {
+    const { startDate: start, endDate: end } = this.form.controls;
+    if (start.hasError('date') || end.hasError('date')) {
       this.error.set('Некоректна дата');
       return;
     }

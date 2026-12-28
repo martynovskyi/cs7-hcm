@@ -63,6 +63,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/employment/department-import/department-import').then((m) => m.DepartmentImport),
           },
+          {
+            path: 'reports',
+            loadComponent: () => import('./features/employment/report/reports').then((m) => m.Reports),
+          },
         ],
       },
       {

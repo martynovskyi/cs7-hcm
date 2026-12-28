@@ -31,10 +31,10 @@ describe('PersonFormDialog', () => {
   it('edits a person', async () => {
     const { dialogRef, user } = await renderDialog({ person });
     expect(screen.getByRole('heading', { name: 'Редагувати дані людини' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Дата народження')).toHaveValue('1990-05-01');
+    expect(screen.getByLabelText('Дата народження')).toHaveValue('01.05.1990');
 
     await user.clear(screen.getByRole('textbox', { name: 'По батькові' }));
-    fireEvent.input(screen.getByLabelText('Дата народження'), { target: { value: '1991-06-02' } });
+    fireEvent.input(screen.getByLabelText('Дата народження'), { target: { value: '02.06.1991' } });
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 
     const req = await expectRequest({ method: 'PATCH', url: '/api/v1/people/5' });
@@ -45,7 +45,7 @@ describe('PersonFormDialog', () => {
 
   it('does not drop a half-typed birth date silently', async () => {
     const { dialogRef, user } = await renderDialog({ person });
-    Object.defineProperty(screen.getByLabelText('Дата народження'), 'validity', { value: { badInput: true } });
+    fireEvent.input(screen.getByLabelText('Дата народження'), { target: { value: '02.06' } });
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Некоректна дата народження');

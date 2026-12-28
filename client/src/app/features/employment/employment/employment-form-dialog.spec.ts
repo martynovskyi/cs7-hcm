@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { formatDate } from '@/shared/format-date';
 import { dialogProviders } from '@/features/iam/account/dialog-test-utils';
 import { errorResponse, expectRequest } from '../../../../test/helpers';
 import type { Department } from '../department/department.types';
@@ -35,7 +36,7 @@ async function renderDialog(data: EmploymentFormDialogData, options = positions)
 }
 
 function setDate(label: string, value: string) {
-  fireEvent.input(screen.getByLabelText(label), { target: { value } });
+  fireEvent.input(screen.getByLabelText(label), { target: { value: formatDate(value) } });
 }
 
 describe('EmploymentFormDialog', () => {
@@ -78,7 +79,7 @@ describe('EmploymentFormDialog', () => {
     const { dialogRef, user } = await renderDialog({ employment });
     expect(screen.getByRole('heading', { name: 'Редагувати працевлаштування' })).toBeInTheDocument();
     expect(await screen.findByText('Бухгалтер')).toBeInTheDocument();
-    expect(screen.getByLabelText('Дата прийняття')).toHaveValue('2026-01-01');
+    expect(screen.getByLabelText('Дата прийняття')).toHaveValue('01.01.2026');
 
     setDate('Дата звільнення', '2026-03-31');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
@@ -181,7 +182,7 @@ describe('EmploymentFormDialog', () => {
 
   it('does not drop a half-typed date silently', async () => {
     const { dialogRef, user } = await renderDialog({ employment });
-    Object.defineProperty(screen.getByLabelText('Дата звільнення'), 'validity', { value: { badInput: true } });
+    fireEvent.input(screen.getByLabelText('Дата звільнення'), { target: { value: '31.03' } });
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Некоректна дата');
     expect(dialogRef.disableClose).toBe(false);
