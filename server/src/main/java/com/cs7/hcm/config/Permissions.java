@@ -33,6 +33,10 @@ public final class Permissions {
     public static final String DEPARTMENT_CREATE = "department:create";
     public static final String DEPARTMENT_UPDATE = "department:update";
     public static final String DEPARTMENT_DELETE = "department:delete";
+    public static final String ABSENCE_READ = "absence:read";
+    public static final String ABSENCE_CREATE = "absence:create";
+    public static final String ABSENCE_UPDATE = "absence:update";
+    public static final String ABSENCE_DELETE = "absence:delete";
 
     /** Permissions that may be limited to the person's own records. The rest are all or nothing. */
     private static final Set<String> SCOPED = Set.of();

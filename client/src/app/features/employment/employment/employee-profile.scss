@@ -1,0 +1,70 @@
+@use '@angular/material' as mat;
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// Two columns when there is room. The absences component adds its sections to this grid.
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 40px;
+  align-items: start;
+  margin-top: 32px;
+
+  @media (min-width: 1280px) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  // As high as a button, so that tables side by side start at the same level.
+  min-height: 40px;
+  margin-bottom: 16px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.attr-table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table[mat-table] {
+  @include mat.table-overrides((row-item-container-height: 44px, header-container-height: 44px));
+}
+
+.department {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.link {
+  color: inherit;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}

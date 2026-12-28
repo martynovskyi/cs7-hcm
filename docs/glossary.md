@@ -52,6 +52,9 @@ birth date belong to `people`.
 | Department | `Department`, `employment.department` | «Підрозділ» | A part of the organization where people work: a department, chair, office. A flat list, managed on its own page. May have an abbreviation: `short_name`, «Скорочення». Is **active** or **inactive** («Активний» / «Неактивний») | exists |
 | Employment position | `EmploymentPosition`, `employment.employment_position` | «Посада, ставка» | A position held during an employment, with its FTE and, if known, department | exists |
 | FTE | `fte` | «Ставка» | How much of a full-time job an employment position takes, in percent: 100 is full time | exists |
+| Absence | `Absence`, `employment.absence` | «Відсутність» | Days off that an employee takes: a vacation, sick leave, unpaid leave or other; its period and number of days | exists |
+| Vacation balance | `VacationBalance`, `employment.vacation_balance` | «Залишок відпустки» | Vacation days left unused for a period, e.g. the previous year. Entered by hand for now | exists |
+| Employee profile | `EmployeeProfile`, `/hr/employees/:id` | «Профіль працівника» | The page about one employment: the job, days off and links to the person and their other employments. Not a record of its own | exists |
 | HR department | `HR_GROUPS`, `/hr` | «Відділ кадрів» | The area of the app with employees, positions and departments; only navigation, not a record | exists |
 | Import | `PositionImport`, `DepartmentImport` | «Імпорт» | Adding positions or departments from a CSV file | exists |
 

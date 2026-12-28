@@ -36,6 +36,10 @@ export class EmploymentService {
     return this.http.get<EmploymentsPage>('/api/v1/employments', { params });
   }
 
+  get(id: number): Observable<Employment> {
+    return this.http.get<Employment>(`/api/v1/employments/${id}`);
+  }
+
   listByPerson(personId: number): Observable<Employment[]> {
     return this.http.get<Employment[]>(`/api/v1/people/${personId}/employments`);
   }

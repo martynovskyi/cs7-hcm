@@ -38,6 +38,11 @@ class EmploymentController {
         return employmentService.list(EmploymentListQuery.of(PageQuery.of(page, limit, search), status, sort, order));
     }
 
+    @GetMapping("/employments/{id}")
+    EmploymentResponses.Summary get(@PathVariable int id) {
+        return employmentService.get(id);
+    }
+
     @GetMapping("/people/{personId}/employments")
     List<EmploymentResponses.Summary> listByPerson(@PathVariable int personId) {
         return employmentService.listByPerson(personId);

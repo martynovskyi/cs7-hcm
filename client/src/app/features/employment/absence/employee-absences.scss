@@ -1,0 +1,58 @@
+@use '@angular/material' as mat;
+
+// The sections take their places in the grid of the profile.
+:host {
+  display: contents;
+}
+
+app-alert,
+.placeholder {
+  grid-column: 1 / -1;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.outlined-panel {
+  overflow-x: auto;
+}
+
+table {
+  @include mat.table-overrides((row-item-container-height: 44px, header-container-height: 44px));
+}
+
+.period {
+  font-variant-numeric: tabular-nums;
+
+  @media (min-width: 600px) {
+    white-space: nowrap;
+  }
+}
+
+.days {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.total {
+  margin: 16px 0 0;
+}
+
+.placeholder {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+  color: var(--mat-sys-on-surface-variant);
+}

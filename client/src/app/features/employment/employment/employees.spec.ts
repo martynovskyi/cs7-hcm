@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatPaginatorIntl } from '@angular/material/paginator';
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { UkPaginatorIntl } from '@/shared/uk-paginator-intl';
@@ -47,12 +48,17 @@ async function renderEmployees(permissions = ALL) {
   return userEvent.setup();
 }
 
+async function choose(user: ReturnType<typeof userEvent.setup>, name: string, action: string) {
+  await user.click(await screen.findByRole('button', { name: `Дії: ${name}` }));
+  await user.click(await screen.findByRole('menuitem', { name: action }));
+}
+
 describe('Employees', () => {
   it('lists current employees with a link to the person', async () => {
     await renderEmployees();
     (await expectRequest(url())).flush(page);
     const link = await screen.findByRole('link', { name: 'Петренко Іван' });
-    expect(link).toHaveAttribute('href', '/people/5');
+    expect(link).toHaveAttribute('href', '/hr/employees/10');
     const row = within(link.closest('tr')!);
     for (const name of ['Бухгалтер, 50% Бухгалтерія Юрист, 50%', '15.01.2026', '—', 'Працює']) {
       expect(row.getByRole('cell', { name })).toBeInTheDocument();
@@ -69,14 +75,23 @@ describe('Employees', () => {
   });
 
   it('disables actions without their permissions', async () => {
-    await renderEmployees(['employment:read', 'employment:create']);
+    const user = await renderEmployees(['employment:read', 'employment:create']);
     (await expectRequest(url())).flush(page);
     expect(await screen.findByRole('cell', { name: 'Петренко Іван' })).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     // Hiring also needs person:read, to choose the person.
-    for (const name of ['Прийняти на роботу', 'Редагувати Петренко Іван', 'Видалити Петренко Іван']) {
-      expect(screen.getByRole('button', { name })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Прийняти на роботу' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Дії: Петренко Іван' }));
+    for (const name of ['Редагувати', 'Видалити']) {
+      expect(await screen.findByRole('menuitem', { name })).toBeDisabled();
     }
+  });
+
+  it('opens the profile', async () => {
+    const user = await renderEmployees(['employment:read']);
+    (await expectRequest(url())).flush(page);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await choose(user, 'Петренко Іван', 'Профіль працівника');
+    expect(String(navigate.mock.calls[0]?.[0])).toBe('/hr/employees/10');
   });
 
   it('filters, searches and sorts from the first page', async () => {
@@ -115,12 +130,14 @@ describe('Employees', () => {
   it('opens the hire, edit and delete dialogs', async () => {
     const user = await renderEmployees();
     (await expectRequest(url())).flush(page);
-    for (const [button, heading] of [
-      ['Прийняти на роботу', 'Прийняти на роботу'],
-      ['Редагувати Петренко Іван', 'Редагувати працевлаштування'],
-      ['Видалити Петренко Іван', 'Видалити працевлаштування'],
+    await user.click(screen.getByRole('button', { name: 'Прийняти на роботу' }));
+    expect(await screen.findByRole('heading', { name: 'Прийняти на роботу' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Скасувати' }));
+    for (const [action, heading] of [
+      ['Редагувати', 'Редагувати працевлаштування'],
+      ['Видалити', 'Видалити працевлаштування'],
     ]) {
-      await user.click(await screen.findByRole('button', { name: button }));
+      await choose(user, 'Петренко Іван', action);
       expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Скасувати' }));
     }

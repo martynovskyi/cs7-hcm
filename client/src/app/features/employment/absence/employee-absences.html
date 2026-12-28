@@ -1,0 +1,95 @@
+@if (overview.error()) {
+  <app-alert severity="error">Не вдалося завантажити відпустки та відсутності</app-alert>
+}
+
+@if (data(); as d) {
+  <section aria-labelledby="balances-title">
+    <div class="section-header">
+      <h2 class="section-title" id="balances-title">Залишки відпусток</h2>
+      <button mat-stroked-button type="button" [disabled]="!canCreate()" (click)="editBalance()">
+        <mat-icon>add</mat-icon>
+        Додати залишок
+      </button>
+    </div>
+    <div class="outlined-panel">
+      <table mat-table [dataSource]="d.balances">
+        <ng-container matColumnDef="period">
+          <th mat-header-cell *matHeaderCellDef>Період</th>
+          <td mat-cell *matCellDef="let b" class="period">{{ period(b) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="days">
+          <th mat-header-cell *matHeaderCellDef class="days">Днів</th>
+          <td mat-cell *matCellDef="let b" class="days">{{ b.days }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions" stickyEnd>
+          <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+          <td mat-cell *matCellDef="let b" class="actions">
+            <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати залишок ' + period(b)" (click)="editBalance(b)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button type="button" [disabled]="!canDelete()" [attr.aria-label]="'Видалити залишок ' + period(b)" (click)="deleteBalance(b)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="balanceColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: balanceColumns"></tr>
+      </table>
+      @if (d.balances.length === 0) {
+        <div class="placeholder">Залишків ще не записано</div>
+      }
+    </div>
+    @if (d.balances.length > 0) {
+      <p class="total">
+        Усього не використано: <strong>{{ daysLabel(unusedDays()) }}</strong>
+      </p>
+    }
+    <p class="helper-text">Залишки вносять вручну: записані відпустки їх не зменшують.</p>
+  </section>
+
+  <section aria-labelledby="absences-title">
+    <div class="section-header">
+      <h2 class="section-title" id="absences-title">Відсутності</h2>
+      <button mat-stroked-button type="button" [disabled]="!canCreate()" (click)="editAbsence()">
+        <mat-icon>add</mat-icon>
+        Додати відсутність
+      </button>
+    </div>
+    <div class="outlined-panel">
+      <table mat-table [dataSource]="d.absences">
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Вид</th>
+          <td mat-cell *matCellDef="let r">{{ typeLabel(r.type) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="period">
+          <th mat-header-cell *matHeaderCellDef>Період</th>
+          <td mat-cell *matCellDef="let r" class="period">{{ period(r) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="days">
+          <th mat-header-cell *matHeaderCellDef class="days">Днів</th>
+          <td mat-cell *matCellDef="let r" class="days">{{ r.days }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions" stickyEnd>
+          <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+          <td mat-cell *matCellDef="let r" class="actions">
+            <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати ' + typeLabel(r.type) + ' ' + period(r)" (click)="editAbsence(r)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button type="button" [disabled]="!canDelete()" [attr.aria-label]="'Видалити ' + typeLabel(r.type) + ' ' + period(r)" (click)="deleteAbsence(r)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="absenceColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: absenceColumns"></tr>
+      </table>
+      @if (d.absences.length === 0) {
+        <div class="placeholder">Відсутностей ще не записано</div>
+      }
+    </div>
+  </section>
+} @else if (overview.isLoading()) {
+  <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+}

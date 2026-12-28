@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -28,6 +29,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -128,6 +130,7 @@ class EmploymentServiceTest {
         assertThat(service.list(all)).isEqualTo(new EmploymentResponses.PageOf(List.of(row), 11, 2, 10));
         assertThat(service.list(found).data()).isEmpty();
         assertThat(service.listByPerson(5)).containsExactly(row);
+        assertThat(service.get(10)).isEqualTo(row);
     }
 
     @Test
@@ -284,10 +287,14 @@ class EmploymentServiceTest {
     void deletes() {
         service.delete(10, ACTOR);
         verify(employments).delete(existing);
+
+        willThrow(new DataIntegrityViolationException("fk")).given(employments).flush();
+        assertFails(() -> service.delete(10, ACTOR), HttpStatus.CONFLICT, ErrorCode.EMPLOYMENT_IN_USE);
     }
 
     @Test
     void unknownPeopleAndEmploymentsAre404() {
+        assertFails(() -> service.get(99), HttpStatus.NOT_FOUND, ErrorCode.EMPLOYMENT_NOT_FOUND);
         assertFails(() -> service.listByPerson(9), HttpStatus.NOT_FOUND, ErrorCode.PERSON_NOT_FOUND);
         assertFails(() -> service.create(9, input(3, START, null), ACTOR),
                 HttpStatus.NOT_FOUND, ErrorCode.PERSON_NOT_FOUND);

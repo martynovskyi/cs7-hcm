@@ -4,6 +4,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
@@ -22,7 +23,19 @@ import { employmentStatusLabel, positionNames, type Employment } from './employm
 // Employment history of one person (/people/:id/employments).
 @Component({
   selector: 'app-person-employments',
-  imports: [RouterLink, MatTableModule, MatIcon, MatButton, MatIconButton, MatProgressSpinner, Alert],
+  imports: [
+    RouterLink,
+    MatTableModule,
+    MatIcon,
+    MatButton,
+    MatIconButton,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatProgressSpinner,
+    Alert,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './person-employments.html',
   styleUrl: './employments.scss',

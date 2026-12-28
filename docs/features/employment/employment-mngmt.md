@@ -15,6 +15,7 @@ their FTE, e.g. 50% accountant and 50% lawyer, and each may name the department 
   - `status` — `current`, `upcoming`, `ended` or `all` (default)
   - `sort` — `full_name` (default), `position` (the main one), `start_date` or `end_date` (those without the date come last)
   - `order` — `asc` (default) or `desc`
+- GET `/api/v1/employments/:id` — one employment
 - GET `/api/v1/people/:id/employments` — all employments of a person, latest first
 - POST `/api/v1/people/:id/employments` — `201`, returns the employment
 - PATCH `/api/v1/employments/:id` — `200`, returns the employment
@@ -35,7 +36,8 @@ The full wanted data: an absent date is cleared, and the positions replace the c
 - `400` - validation not passed, or a position is repeated in the same department
 - `401` / `403` - not signed in / no permission
 - `404` - person, position, department or employment does not exist
-- `409` - the person already has this position in this department in an overlapping period, or a position or department is inactive and the employment does not have it yet
+- `409` - the person already has this position in this department in an overlapping period, or a position or department is inactive and the employment does not have it yet;
+  or the employment to delete has days off or vacation balances, see [absence.md](absence.md)
 
 ### Data model
 - `employment.employment`, created by `docker/initdb/04_employment.sql`; refers to `people.person`
@@ -59,7 +61,12 @@ The full wanted data: an absent date is cleared, and the positions replace the c
   with current employees. «Прийняти на роботу» also needs `person:read`, to choose the person
 - «Працевлаштування» (`/people/:id/employments`), opened with a button on the person's page: the history, hiring,
   editing and deleting. Also needs `person:read`
-- Each button is disabled without its permission
+- The employee profile (`/hr/employees/:id`, the id of the employment), opened with a click on the name or from the «⋮» menu of a row:
+  - the name of the person, with a link to their page, where it is changed; the link needs `person:read`
+  - «Робота» — positions, dates and status, with editing and deleting
+  - [vacation balances and absences](absence.md), with `absence:read`
+  - «Інші працевлаштування» — links to the profiles of the person's other employments, if there are any
+- Editing and deleting are also in the «⋮» menu of each row. Each action is disabled without its permission
 
 ### Out of scope
 - creating a person while hiring: add them in «Люди» first

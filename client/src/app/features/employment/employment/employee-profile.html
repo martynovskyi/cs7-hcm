@@ -1,0 +1,101 @@
+<div class="page">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+    <a routerLink="/hr/employees">Працівники</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ data() ? fullName(data()!.person) : '…' }}</span>
+  </nav>
+
+  @if (employment.error(); as error) {
+    <app-alert severity="error">
+      {{ error.message }}
+      <a mat-button alertAction routerLink="/hr/employees">До списку</a>
+    </app-alert>
+  }
+
+  @if (data(); as e) {
+    <div class="header">
+      <h1 class="page-title">{{ fullName(e.person) }}</h1>
+      @if (canSeePerson()) {
+        <a mat-button [routerLink]="['/people', e.person.id]">Відкрити в «Люди»</a>
+      }
+    </div>
+
+    <div class="sections">
+      <section class="wide" aria-labelledby="job-title">
+        <div class="section-header">
+          <h2 class="section-title" id="job-title">Робота</h2>
+          <div class="buttons">
+            <button mat-stroked-button type="button" [disabled]="!canUpdate()" (click)="edit(e)">
+              <mat-icon>edit</mat-icon>
+              Редагувати
+            </button>
+            <button mat-stroked-button type="button" class="danger" [disabled]="!canDelete()" (click)="delete(e)">
+              <mat-icon>delete</mat-icon>
+              Видалити
+            </button>
+          </div>
+        </div>
+        <div class="outlined-panel">
+          <table class="attr-table">
+            <tbody>
+              <tr>
+                <th scope="row">Посада, ставка</th>
+                <td>
+                  @for (p of e.positions; track $index) {
+                    <div>{{ p.position.name }}, {{ p.fte }}%</div>
+                    @if (p.department) {
+                      <div class="department">{{ p.department.name }}</div>
+                    }
+                  }
+                </td>
+              </tr>
+              <tr><th scope="row">Дата прийняття</th><td>{{ e.start_date ? formatDate(e.start_date) : '—' }}</td></tr>
+              <tr><th scope="row">Дата звільнення</th><td>{{ e.end_date ? formatDate(e.end_date) : '—' }}</td></tr>
+              <tr><th scope="row">Стан</th><td>{{ statusLabel(e.status) }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      @if (canSeeAbsences()) {
+        <app-employee-absences [employmentId]="e.id" />
+      }
+
+      @if (history.error()) {
+        <app-alert severity="error" class="wide">Не вдалося завантажити інші працевлаштування</app-alert>
+      }
+      @if (others().length > 0) {
+        <section class="wide" aria-labelledby="others-title">
+          <div class="section-header">
+            <h2 class="section-title" id="others-title">Інші працевлаштування</h2>
+          </div>
+          <div class="outlined-panel scroll">
+            <table mat-table [dataSource]="others()">
+              <ng-container matColumnDef="position">
+                <th mat-header-cell *matHeaderCellDef>Посада</th>
+                <td mat-cell *matCellDef="let o"><a class="link" [routerLink]="['/hr/employees', o.id]">{{ positionNames(o) }}</a></td>
+              </ng-container>
+              <ng-container matColumnDef="start_date">
+                <th mat-header-cell *matHeaderCellDef>Дата прийняття</th>
+                <td mat-cell *matCellDef="let o">{{ o.start_date ? formatDate(o.start_date) : '—' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="end_date">
+                <th mat-header-cell *matHeaderCellDef>Дата звільнення</th>
+                <td mat-cell *matCellDef="let o">{{ o.end_date ? formatDate(o.end_date) : '—' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Стан</th>
+                <td mat-cell *matCellDef="let o">{{ statusLabel(o.status) }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="otherColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: otherColumns"></tr>
+            </table>
+          </div>
+        </section>
+      }
+    </div>
+  } @else if (employment.isLoading()) {
+    <div class="loading"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження" /></div>
+  }
+</div>

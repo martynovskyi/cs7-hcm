@@ -45,11 +45,7 @@
       <ng-container matColumnDef="full_name">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Прізвище, ім'я, по батькові</th>
         <td mat-cell *matCellDef="let e">
-          @if (canSeePeople()) {
-            <a class="name" [routerLink]="['/people', e.person.id]">{{ fullName(e.person) }}</a>
-          } @else {
-            {{ fullName(e.person) }}
-          }
+          <a class="name" [routerLink]="['/hr/employees', e.id]">{{ fullName(e.person) }}</a>
         </td>
       </ng-container>
       <ng-container matColumnDef="position">
@@ -78,11 +74,8 @@
       <ng-container matColumnDef="actions" stickyEnd>
         <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
         <td mat-cell *matCellDef="let e" class="actions">
-          <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати ' + fullName(e.person)" (click)="edit(e)">
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button mat-icon-button type="button" [disabled]="!canDelete()" [attr.aria-label]="'Видалити ' + fullName(e.person)" (click)="delete(e)">
-            <mat-icon>delete</mat-icon>
+          <button mat-icon-button type="button" [attr.aria-label]="'Дії: ' + fullName(e.person)" [matMenuTriggerFor]="menu" [matMenuTriggerData]="{ employment: e }">
+            <mat-icon>more_vert</mat-icon>
           </button>
         </td>
       </ng-container>
@@ -105,4 +98,21 @@
       (page)="onPage($event)"
     />
   </div>
+
+  <mat-menu #menu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-employment="employment">
+      <button mat-menu-item [routerLink]="['/hr/employees', employment.id]">
+        <mat-icon>badge</mat-icon>
+        <span>Профіль працівника</span>
+      </button>
+      <button mat-menu-item [disabled]="!canUpdate()" (click)="edit(employment)">
+        <mat-icon>edit</mat-icon>
+        <span>Редагувати</span>
+      </button>
+      <button mat-menu-item [disabled]="!canDelete()" (click)="delete(employment)">
+        <mat-icon>delete</mat-icon>
+        <span>Видалити</span>
+      </button>
+    </ng-template>
+  </mat-menu>
 </div>

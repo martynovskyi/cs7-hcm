@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -56,6 +57,11 @@ public class EmploymentService {
     }
 
     @Transactional(readOnly = true)
+    EmploymentResponses.Summary get(int id) {
+        return EmploymentResponses.Summary.of(require(id));
+    }
+
+    @Transactional(readOnly = true)
     List<EmploymentResponses.Summary> listByPerson(int personId) {
         people.get(personId);
         return employments.listByPerson(personId).stream().map(EmploymentResponses.Summary::of).toList();
@@ -88,6 +94,11 @@ public class EmploymentService {
 
     void delete(int id, int deletedBy) {
         employments.delete(require(id));
+        try {
+            employments.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new AppException(HttpStatus.CONFLICT, ErrorCode.EMPLOYMENT_IN_USE);
+        }
         logChange("Employment deleted", id, deletedBy);
     }
 
@@ -144,7 +155,7 @@ public class EmploymentService {
         log.atInfo().addKeyValue("employmentId", employmentId).addKeyValue("changedBy", changedBy).log(message);
     }
 
-    private Employment require(int id) {
+    Employment require(int id) {
         return employments.findById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, ErrorCode.EMPLOYMENT_NOT_FOUND));
     }

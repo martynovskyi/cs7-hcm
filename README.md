@@ -14,6 +14,8 @@ docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" 
 
 docker compose cp docker/initdb/04_employment.sql postgres:/tmp/04_employment.sql
 docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/04_employment.sql'
+docker compose cp docker/initdb/05_absence.sql postgres:/tmp/05_absence.sql
+docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/05_absence.sql'
 ```
 
 Later schema changes are Flyway scripts in `server/src/main/resources/db/migration`; the server applies pending ones when it starts. Create one with `.\migrate.ps1 create <name>`.

@@ -85,7 +85,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/people/import", "/api/v1/people/import/preview")
                         .hasAllAuthorities(
                                 Permissions.PERSON_READ, Permissions.PERSON_CREATE, Permissions.PERSON_UPDATE)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/employments", "/api/v1/people/*/employments")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/employments", "/api/v1/employments/*", "/api/v1/people/*/employments")
                         .hasAuthority(Permissions.EMPLOYMENT_READ)
                         .requestMatchers(HttpMethod.POST, "/api/v1/people/*/employments")
                         .hasAuthority(Permissions.EMPLOYMENT_CREATE)
@@ -119,6 +121,16 @@ public class SecurityConfig {
                         .hasAuthority(Permissions.DEPARTMENT_UPDATE)
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/departments/*")
                         .hasAuthority(Permissions.DEPARTMENT_DELETE)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/employments/*/absences")
+                        .hasAuthority(Permissions.ABSENCE_READ)
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/employments/*/absences", "/api/v1/employments/*/vacation-balances")
+                        .hasAuthority(Permissions.ABSENCE_CREATE)
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/absences/*", "/api/v1/vacation-balances/*")
+                        .hasAuthority(Permissions.ABSENCE_UPDATE)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/absences/*", "/api/v1/vacation-balances/*")
+                        .hasAuthority(Permissions.ABSENCE_DELETE)
                         // A new route is closed to everyone until it gets a rule above.
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

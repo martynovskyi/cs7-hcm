@@ -48,6 +48,7 @@ class EmploymentControllerTest extends ApiTest {
     @ParameterizedTest
     @CsvSource({
         "GET,    /api/v1/employments,          read",
+        "GET,    /api/v1/employments/10,       read",
         "GET,    /api/v1/people/5/employments, read",
         "POST,   /api/v1/people/5/employments, create",
         "PATCH,  /api/v1/employments/10,       update",
@@ -72,6 +73,7 @@ class EmploymentControllerTest extends ApiTest {
     void lists() {
         given(service.list(any())).willReturn(new EmploymentResponses.PageOf(List.of(ROW), 1, 1, 20));
         given(service.listByPerson(5)).willReturn(List.of(ROW));
+        given(service.get(10)).willReturn(ROW);
         String token = token(Permissions.EMPLOYMENT_READ);
 
         assertThat(send(GET, LIST + "?page=3&limit=50&search=%20ann%20&status=ended&sort=start_date&order=desc", token, null))
@@ -79,6 +81,7 @@ class EmploymentControllerTest extends ApiTest {
                 .isStrictlyEqualTo("{\"data\":[" + JSON + "],\"total\":1,\"page\":1,\"limit\":20}");
         verify(service).list(EmploymentListQuery.of(new PageQuery(3, 50, "ann"), "ended", "start_date", "desc"));
         assertThat(send(GET, OF_PERSON, token, null)).hasStatusOk().bodyJson().isStrictlyEqualTo("[" + JSON + "]");
+        assertThat(send(GET, LIST + "/10", token, null)).hasStatusOk().bodyJson().isStrictlyEqualTo(JSON);
     }
 
     @Test

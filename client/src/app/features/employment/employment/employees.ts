@@ -6,6 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormField, MatPrefix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatPaginator, type PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatOption, MatSelect } from '@angular/material/select';
@@ -45,6 +46,10 @@ const SEARCH_DEBOUNCE_MS = 300;
     MatIcon,
     MatButton,
     MatIconButton,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
     MatProgressSpinner,
     Alert,
   ],
@@ -65,9 +70,10 @@ export class Employees {
     { value: 'ended', label: 'Завершені' },
     { value: 'all', label: 'Усі' },
   ];
-  protected readonly canSeePeople = computed(() => this.auth.hasPermission('person:read'));
   // The person to hire is chosen from the list of people.
-  protected readonly canCreate = computed(() => this.auth.hasPermission('employment:create') && this.canSeePeople());
+  protected readonly canCreate = computed(
+    () => this.auth.hasPermission('employment:create') && this.auth.hasPermission('person:read'),
+  );
   protected readonly canUpdate = computed(() => this.auth.hasPermission('employment:update'));
   protected readonly canDelete = computed(() => this.auth.hasPermission('employment:delete'));
   protected readonly pageIndex = signal(0);

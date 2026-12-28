@@ -23,6 +23,7 @@ A permission is `<area>:<operation>`, e.g. `person:update`. There are four opera
 | `employment` | ✓ | ✓ | ✓ | ✓ |
 | `position` | ✓ | ✓ | ✓ | ✓ |
 | `department` | ✓ | ✓ | ✓ | ✓ |
+| `absence` | ✓ | ✓ | ✓ | ✓ |
 
 Importing people needs `person:read`, `person:create` and `person:update` together.
 Importing positions needs `position:read` and `position:create`, and importing departments `department:read` and
@@ -30,6 +31,8 @@ Importing positions needs `position:read` and `position:create`, and importing d
 
 Dismissing someone is `employment:update`; `employment:delete` is for records made by mistake. The lists of
 positions and departments can also be read with `employment:read`, because hiring needs them.
+
+`absence` covers both days off and vacation balances. They are shown on the employee profile, which needs `employment:read`.
 
 Accounts are blocked, not deleted, because other records refer to them. Blocking, resetting a password
 and giving or removing roles are `account:update`; choosing the roles also needs `role:read`. Nobody can
