@@ -37,7 +37,7 @@ describe('app routes', () => {
     await navigate('/');
     expect(screen.getByRole('heading', { name: 'Головна' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /test-user/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Налаштування' })).toBeEnabled();
+    expect(screen.getByRole('link', { name: 'Налаштування' })).toBeInTheDocument();
   });
 
   it('forces a one-time password to be changed, then logs out', async () => {
@@ -88,7 +88,7 @@ describe('app routes', () => {
     signIn({ login: 'test-user' });
     const { harness, router } = await navigate('/');
     TestBed.inject(AuthService).permissions.set(['person:read']);
-    await userEvent.click(await screen.findByRole('button', { name: 'Люди' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Люди' }));
     (await expectRequest('/api/v1/people?page=1&limit=20&sort=full_name&order=asc')).flush(accounts);
     expect(router.url).toBe('/people');
     expect(screen.getByRole('heading', { name: 'Люди' })).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe('app routes', () => {
     signIn({ login: 'test-user' });
     const { harness, router } = await navigate('/');
     TestBed.inject(AuthService).permissions.set(['employment:read', 'position:read']);
-    await userEvent.click(await screen.findByRole('button', { name: 'Відділ кадрів' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Відділ кадрів' }));
     await expectRequest((req) => req.url === '/api/v1/employments');
     expect(router.url).toBe('/hr/employees');
     expect(screen.getByRole('main')).toHaveClass('full-width');
@@ -117,6 +117,8 @@ describe('app routes', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Посади' }));
     await expectRequest('/api/v1/positions');
     expect(router.url).toBe('/hr/positions');
+    expect(screen.getByRole('link', { name: 'Відділ кадрів', current: 'page' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Головна' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('heading', { name: 'Посади' })).toBeInTheDocument();
 
     await harness.navigateByUrl('/hr/positions/import');

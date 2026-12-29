@@ -105,8 +105,8 @@ button.name {
   padding: 0 8px;
   border: 1px solid light-dark(#e3d27a, #3f6b3a);
   border-radius: 4px;
-  background: var(--app-header-bg);
-  color: var(--app-header-fg);
+  background: light-dark(#fff8cc, #182d21);
+  color: var(--mat-sys-on-surface);
   font: var(--mat-sys-label-large);
   font-weight: 600;
   overflow-wrap: anywhere;

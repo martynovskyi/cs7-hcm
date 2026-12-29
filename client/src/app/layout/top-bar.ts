@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDivider } from '@angular/material/divider';
@@ -15,7 +15,18 @@ import { SETTINGS_GROUPS, firstAllowedSection } from './sections';
 
 @Component({
   selector: 'app-top-bar',
-  imports: [RouterLink, MatToolbar, MatButton, MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatDivider],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    MatToolbar,
+    MatButton,
+    MatIconButton,
+    MatIcon,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatDivider,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss',
@@ -26,7 +37,6 @@ export class TopBar {
 
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
-  protected readonly router = inject(Router);
   protected readonly version = APP_VERSION;
   protected readonly username = computed(() => this.auth.user()?.login ?? '');
   protected readonly canOpenSettings = computed(

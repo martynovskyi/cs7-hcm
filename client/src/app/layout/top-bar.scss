@@ -13,10 +13,38 @@
   );
 
   gap: 4px;
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
-.nav-button,
+.nav {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+}
+
+// The current area is a folder tab: it has the colour of the page and opens into it, so the bar
+// must not have a bottom border.
+.tab {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  height: auto;
+  margin-top: 8px;
+  padding-block: 0 8px; // evens out the margin, to keep the label on the middle line of the bar
+  border-radius: 8px 8px 0 0;
+
+  &.active {
+    background: var(--mat-sys-surface);
+    box-shadow: inset 0 3px var(--mat-sys-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -4px;
+  }
+}
+
+a.tab,
 .user-button {
   @include mat.button-overrides((text-label-text-color: var(--app-header-fg)));
 }

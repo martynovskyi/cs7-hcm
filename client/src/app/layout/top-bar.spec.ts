@@ -17,10 +17,10 @@ async function renderTopBar({ permissions = ['account:read', 'account:create'], 
     inputs: { isMobile },
     configureTestBed: withPermissions(permissions),
   });
-  const router = TestBed.inject(Router);
-  const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+  // Logging out opens /login, which has no route here.
+  vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
   const logout = vi.spyOn(TestBed.inject(AuthService), 'logout');
-  return { fixture, navigateByUrl, logout, user: userEvent.setup() };
+  return { fixture, logout, user: userEvent.setup() };
 }
 
 describe('TopBar', () => {
@@ -31,13 +31,11 @@ describe('TopBar', () => {
   });
 
   it('shows the user, the version and navigation on desktop', async () => {
-    const { navigateByUrl, user } = await renderTopBar({ permissions: ['person:read'] });
+    await renderTopBar({ permissions: ['person:read'] });
     expect(screen.getByRole('button', { name: /test-user/ })).toBeInTheDocument();
     expect(screen.getByText(`v${APP_VERSION}`)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Головна' })).toHaveAttribute('href', '/');
-
-    await user.click(screen.getByRole('button', { name: 'Люди' }));
-    expect(navigateByUrl).toHaveBeenCalledWith('/people');
+    expect(screen.getByRole('link', { name: 'Люди' })).toHaveAttribute('href', '/people');
   });
 
   it('disables navigation the user has no permission for', async () => {
@@ -47,15 +45,13 @@ describe('TopBar', () => {
   });
 
   it.each(['employment:read', 'position:read'])('opens the HR department with %s alone', async (permission) => {
-    const { navigateByUrl, user } = await renderTopBar({ permissions: [permission] });
-    await user.click(screen.getByRole('button', { name: 'Відділ кадрів' }));
-    expect(navigateByUrl).toHaveBeenCalledWith('/hr');
+    await renderTopBar({ permissions: [permission] });
+    expect(screen.getByRole('link', { name: 'Відділ кадрів' })).toHaveAttribute('href', '/hr');
   });
 
   it('opens settings when the user may see at least one section', async () => {
-    const { navigateByUrl, user } = await renderTopBar({ permissions: ['role:read'] });
-    await user.click(screen.getByRole('button', { name: 'Налаштування' }));
-    expect(navigateByUrl).toHaveBeenCalledWith('/settings');
+    await renderTopBar({ permissions: ['role:read'] });
+    expect(screen.getByRole('link', { name: 'Налаштування' })).toHaveAttribute('href', '/settings');
   });
 
   it('disables settings when the user may see no section', async () => {
@@ -74,7 +70,7 @@ describe('TopBar', () => {
     const menuClick = vi.fn();
     fixture.componentInstance.menuClick.subscribe(menuClick);
 
-    expect(screen.queryByRole('button', { name: 'Люди' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Люди' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Меню' }));
     expect(menuClick).toHaveBeenCalled();
   });

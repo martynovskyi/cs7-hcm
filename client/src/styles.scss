@@ -2,7 +2,8 @@
 @use '@fontsource-variable/montserrat';
 
 // Brand palette:
-// fern green brand primary, french-blue accent, platinum borders, gold-tinted header.
+// fern green brand primary, french-blue accent, platinum borders, header in a pale
+// (dark theme: deep) step of the accent.
 // The dark variant uses the lighter/darker steps of the same scales.
 // `color-scheme` + light-dark() follow the OS preference.
 html {
@@ -49,7 +50,7 @@ html {
   );
 
   // App-level tokens not covered by Material's system variables.
-  --app-header-bg: light-dark(#fff8cc, #182d21);
+  --app-header-bg: light-dark(#e3e5f4, #20224a);
   --app-header-fg: light-dark(#0d1f05, #eef7ee);
   --app-success: light-dark(#2e7d32, #66bb6a);
   --app-success-bg: light-dark(#edf7ed, #10291a);

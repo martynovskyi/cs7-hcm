@@ -5,14 +5,28 @@
     </button>
   }
 
-  <a mat-icon-button routerLink="/" aria-label="Головна"><mat-icon>home</mat-icon></a>
+  <a
+    mat-icon-button
+    class="tab"
+    routerLink="/"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page"
+    aria-label="Головна"
+  >
+    <mat-icon>home</mat-icon>
+  </a>
 
   @if (!isMobile()) {
-    @for (item of navItems(); track item.path) {
-      <button mat-button type="button" class="nav-button" [disabled]="!item.enabled" (click)="router.navigateByUrl(item.path)">
-        {{ item.label }}
-      </button>
-    }
+    <nav class="nav" aria-label="Навігація">
+      @for (item of navItems(); track item.path) {
+        @if (item.enabled) {
+          <a mat-button class="tab" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
+        } @else {
+          <button mat-button type="button" class="tab" disabled>{{ item.label }}</button>
+        }
+      }
+    </nav>
   }
 
   <span class="spacer"></span>
@@ -21,15 +35,22 @@
     <span class="version">v{{ version }}</span>
   }
 
-  <button
-    mat-icon-button
-    type="button"
-    aria-label="Налаштування"
-    [disabled]="!canOpenSettings()"
-    (click)="router.navigateByUrl('/settings')"
-  >
-    <mat-icon>settings</mat-icon>
-  </button>
+  @if (canOpenSettings()) {
+    <a
+      mat-icon-button
+      class="tab"
+      routerLink="/settings"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      aria-label="Налаштування"
+    >
+      <mat-icon>settings</mat-icon>
+    </a>
+  } @else {
+    <button mat-icon-button type="button" class="tab" aria-label="Налаштування" disabled>
+      <mat-icon>settings</mat-icon>
+    </button>
+  }
 
   @if (isMobile()) {
     <button mat-icon-button type="button" [attr.aria-label]="username()" [matMenuTriggerFor]="userMenu">
