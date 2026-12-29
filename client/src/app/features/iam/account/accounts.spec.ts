@@ -62,7 +62,7 @@ describe('Accounts', () => {
     await user.click(await screen.findByRole('button', { name: 'Наступна сторінка' }));
     (await expectRequest('/api/v1/accounts?page=2&limit=20')).flush({ ...page, page: 2 });
 
-    await user.type(screen.getByPlaceholderText("Пошук за логіном, ім'ям або прізвищем"), 'iv');
+    await user.type(screen.getByPlaceholderText("Логін, ім'я або прізвище"), 'iv');
 
     (await expectRequest('/api/v1/accounts?page=1&limit=20&search=iv')).flush(page);
     TestBed.inject(HttpTestingController).expectNone((req) => req.urlWithParams.endsWith('search=i'));

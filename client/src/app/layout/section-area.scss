@@ -1,32 +1,66 @@
-:host {
+// The menu stands at the edge of the screen, outside the content, and can shrink to its icons.
+:host,
+.layout {
   display: flex;
   flex: 1;
   flex-direction: column;
 }
 
 .layout {
-  display: flex;
-  gap: 24px;
-  margin-top: 24px;
-
-  @media (max-width: 899.98px) {
-    flex-direction: column;
-    gap: 16px;
+  @media (min-width: 900px) {
+    flex-direction: row;
   }
 }
 
 .sections {
-  flex: 0 0 204px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  @media (min-width: 900px) {
+    flex: 0 0 208px;
+    overflow: hidden;
+    border-right: 1px solid var(--mat-sys-outline-variant);
+    border-bottom: 0;
+    transition: flex-basis 150ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.menu-header {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 56px;
+  padding-inline: 4px 16px;
+  white-space: nowrap;
 
   @media (max-width: 899.98px) {
-    flex-basis: auto;
+    padding-inline-start: 16px;
   }
+}
+
+// On a small screen the menu is above the content and always shows its text.
+.menu-toggle {
+  flex: none;
+
+  @media (max-width: 899.98px) {
+    display: none;
+  }
+}
+
+.menu-title {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
 }
 
 .group-label {
   margin: 0 0 8px 16px;
   font: var(--mat-sys-title-small);
   color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
 }
 
 .section {
@@ -34,74 +68,16 @@
   min-width: 0;
 }
 
-// The menu stands at the edge of the screen, outside the content, and can shrink to its icons.
-.full-width {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-
-  .layout {
-    flex: 1;
-    gap: 0;
-    margin-top: 0;
-  }
-
-  .sections {
-    box-sizing: border-box;
-    border-bottom: 1px solid var(--mat-sys-outline-variant);
-
-    @media (min-width: 900px) {
-      flex-basis: 208px;
-      overflow: hidden;
-      border-right: 1px solid var(--mat-sys-outline-variant);
-      border-bottom: 0;
-      transition: flex-basis 150ms;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
-
-  .menu-header {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    height: 56px;
-    padding-inline: 4px 16px;
-    white-space: nowrap;
-  }
-
-  .menu-toggle {
-    flex: none;
-  }
-
-  .menu-title {
-    margin: 0;
-    font: var(--mat-sys-title-medium);
-  }
-
-  // On a small screen the menu is above the content and always shows its text.
-  @media (max-width: 899.98px) {
-    .menu-toggle {
-      display: none;
-    }
-
-    .menu-header {
-      padding-inline-start: 16px;
-    }
-  }
-}
-
-.collapsed .sections {
+.collapsed {
   @media (min-width: 900px) {
-    flex-basis: 57px; // an icon with its padding, and the border
-  }
-}
+    .sections {
+      flex-basis: 57px; // an icon with its padding, and the border
+    }
 
-// Stays in the page for screen readers.
-.collapsed .menu-title {
-  @media (min-width: 900px) {
-    opacity: 0;
+    // Stay in the page for screen readers.
+    .menu-title,
+    .group-label {
+      opacity: 0;
+    }
   }
 }

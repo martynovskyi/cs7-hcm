@@ -1,5 +1,10 @@
 @use '@angular/material' as mat;
 
+// The table has only names: on a wide screen the actions must stay close to them.
+.page {
+  max-width: 800px;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

@@ -25,6 +25,9 @@ A permission is `<area>:<operation>`, e.g. `person:update`. There are four opera
 | `department` | ✓ | ✓ | ✓ | ✓ |
 | `absence` | ✓ | ✓ | ✓ | ✓ |
 
+The role editor groups areas by feature, as in the app's menu. Add a new area to `GROUPS` and `AREA_LABELS` in
+`client/src/app/features/iam/role/role.types.ts`; until then it is shown under «Інше».
+
 `person` also covers the contacts of a person and of their relatives: adding, changing and deleting a contact are all
 `person:update`.
 

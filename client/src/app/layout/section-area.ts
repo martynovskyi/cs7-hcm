@@ -9,8 +9,9 @@ import type { SectionGroup } from './sections';
 
 const COLLAPSED_KEY = 'sideMenuCollapsed';
 
-// An area with a side menu, such as settings: its sections in groups and the chosen one. The inputs come
-// from the route data.
+// An area with a side menu, such as settings: its sections in groups and the chosen one. The menu stands at
+// the edge of the screen and can be collapsed to icons. The inputs come from the route data, which also needs
+// `fullWidth: true` for the shell to give the area the whole width.
 @Component({
   selector: 'app-section-area',
   imports: [
@@ -32,14 +33,10 @@ const COLLAPSED_KEY = 'sideMenuCollapsed';
 export class SectionArea {
   readonly heading = input.required<string>();
   readonly groups = input.required<SectionGroup[]>();
-  // Puts the menu at the edge of the screen, where it can be collapsed to icons. The shell reads the same
-  // route data to give the area the whole width.
-  readonly fullWidth = input(false);
 
   private readonly auth = inject(AuthService);
   // Remembered in this browser.
-  private readonly menuCollapsed = signal(localStorage.getItem(COLLAPSED_KEY) === 'true');
-  protected readonly collapsed = computed(() => this.fullWidth() && this.menuCollapsed());
+  protected readonly collapsed = signal(localStorage.getItem(COLLAPSED_KEY) === 'true');
   protected readonly visibleGroups = computed(() =>
     this.groups()
       .map((group) => ({ ...group, sections: group.sections.filter((s) => this.auth.hasPermission(s.permission)) }))
@@ -47,7 +44,7 @@ export class SectionArea {
   );
 
   protected toggleMenu(): void {
-    this.menuCollapsed.update((collapsed) => !collapsed);
-    localStorage.setItem(COLLAPSED_KEY, String(this.menuCollapsed()));
+    this.collapsed.update((collapsed) => !collapsed);
+    localStorage.setItem(COLLAPSED_KEY, String(this.collapsed()));
   }
 }

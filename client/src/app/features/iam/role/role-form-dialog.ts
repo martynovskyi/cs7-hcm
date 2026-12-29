@@ -11,7 +11,7 @@ import { forkJoin, of } from 'rxjs';
 import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
 import { RoleService } from './role.service';
-import { SCOPE_LABELS, permissionGrid, type PermissionInfo, type Scope } from './role.types';
+import { SCOPE_LABELS, permissionGrid, type PermissionGroup, type PermissionInfo, type Scope } from './role.types';
 
 export interface RoleFormDialogData {
   // Edit this role; omit to create a new one.
@@ -45,6 +45,10 @@ export interface RoleFormDialogData {
     th { font-weight: 400; }
     th, td { padding: 4px 8px; text-align: center; border-bottom: 1px solid var(--mat-sys-outline-variant); }
     tr > :first-child { padding-left: 0; text-align: left; }
+    tbody > tr:first-child > th { font-weight: 600; color: var(--mat-sys-on-surface); }
+    .group th { padding-top: 16px; }
+    .group mat-checkbox { margin-left: -11px; --mat-checkbox-label-text-weight: 600; }
+    .group + tr > th, .group ~ tr > th { padding-left: 32px; }
     .spinner { display: flex; justify-content: center; padding: 16px 0; }
   `,
 })
@@ -95,6 +99,17 @@ export class RoleFormDialog {
       }
       return next;
     });
+  }
+
+  protected chosenIn(group: PermissionGroup): 'all' | 'some' | 'none' {
+    const chosen = group.permissions.filter((p) => this.selected().has(p.name)).length;
+    if (chosen === 0) return 'none';
+    return chosen === group.permissions.length ? 'all' : 'some';
+  }
+
+  // Permissions that were already chosen keep their scope.
+  protected toggleGroup(group: PermissionGroup, checked: boolean): void {
+    for (const permission of group.permissions) this.toggle(permission, checked);
   }
 
   protected setScope(name: string, scope: Scope): void {

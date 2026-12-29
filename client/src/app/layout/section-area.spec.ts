@@ -8,7 +8,7 @@ import { signIn, withPermissions } from '../../test/helpers';
 import { SectionArea } from './section-area';
 import { HR_GROUPS, SETTINGS_GROUPS, type SectionGroup } from './sections';
 
-async function renderArea(permissions: string[], inputs: { heading: string; groups: SectionGroup[]; fullWidth?: boolean } = {
+async function renderArea(permissions: string[], inputs: { heading: string; groups: SectionGroup[] } = {
   heading: 'Налаштування',
   groups: SETTINGS_GROUPS,
 }) {
@@ -37,8 +37,8 @@ describe('SectionArea', () => {
     expect(screen.getAllByRole('heading')).toHaveLength(1);
   });
 
-  it('collapses a full-width menu to icons and remembers it', async () => {
-    const inputs = { heading: 'Відділ кадрів', groups: HR_GROUPS, fullWidth: true };
+  it('collapses the menu to icons and remembers it', async () => {
+    const inputs = { heading: 'Відділ кадрів', groups: HR_GROUPS };
     const { fixture } = await renderArea(['employment:read'], inputs);
     await userEvent.click(screen.getByRole('button', { name: 'Згорнути меню', expanded: true }));
     expect(screen.getByRole('button', { name: 'Розгорнути меню', expanded: false })).toBeInTheDocument();
@@ -49,12 +49,6 @@ describe('SectionArea', () => {
     await renderArea(['employment:read'], inputs);
     await userEvent.click(screen.getByRole('button', { name: 'Розгорнути меню' }));
     expect(screen.getByRole('button', { name: 'Згорнути меню' })).toBeInTheDocument();
-  });
-
-  it('cannot collapse the menu of an ordinary page', async () => {
-    localStorage.setItem('sideMenuCollapsed', 'true');
-    await renderArea(['role:read']);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('hides sections the user may not open, and groups left empty', async () => {

@@ -64,6 +64,7 @@ describe('app routes', () => {
     const { harness, router } = await navigate('/');
     await harness.navigateByUrl('/settings');
     expect(router.url).toBe('/settings/iam/accounts');
+    expect(screen.getByRole('main')).toHaveClass('full-width');
     (await expectRequest('/api/v1/accounts?page=1&limit=20')).flush(accounts);
     expect(screen.getByRole('heading', { name: 'Користувачі' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Користувачі', current: 'page' })).toBeInTheDocument();

@@ -33,6 +33,15 @@ const AREA_LABELS: Record<string, string> = {
   absence: 'Відпустки та відсутності',
 };
 
+// Features the areas belong to, named and ordered as in the app's menu. An area missing here goes to
+// OTHER_GROUP.
+const GROUPS: { label: string; areas: string[] }[] = [
+  { label: 'Люди', areas: ['person'] },
+  { label: 'Відділ кадрів', areas: ['employment', 'absence', 'position', 'department'] },
+  { label: 'Керування доступом', areas: ['account', 'role'] },
+];
+const OTHER_GROUP = 'Інше';
+
 // In the order of the grid's columns.
 const OPERATION_LABELS: Record<string, string> = {
   read: 'Перегляд',
@@ -41,14 +50,27 @@ const OPERATION_LABELS: Record<string, string> = {
   delete: 'Видалення',
 };
 
-export interface PermissionGrid {
-  operations: { name: string; label: string }[];
-  // `cells` follow `operations`; null where the area has no such operation.
-  areas: { name: string; label: string; cells: (PermissionInfo | null)[] }[];
+export interface PermissionArea {
+  name: string;
+  label: string;
+  // Follow the grid's `operations`; null where the area has no such operation.
+  cells: (PermissionInfo | null)[];
 }
 
-// Arranges `<area>:<operation>` permissions as areas (rows) by operations (columns). Names without a
-// label are shown as they are, so that a permission added on the server never goes missing.
+export interface PermissionGroup {
+  label: string;
+  areas: PermissionArea[];
+  // Everything in the group.
+  permissions: PermissionInfo[];
+}
+
+export interface PermissionGrid {
+  operations: { name: string; label: string }[];
+  groups: PermissionGroup[];
+}
+
+// Arranges `<area>:<operation>` permissions as areas (rows, grouped by feature) by operations (columns).
+// Names without a label are shown as they are, so that a permission added on the server never goes missing.
 export function permissionGrid(permissions: PermissionInfo[]): PermissionGrid {
   const byName = new Map(permissions.map((p) => [p.name, p]));
   const split = permissions.map((p) => p.name.split(':'));
@@ -56,12 +78,21 @@ export function permissionGrid(permissions: PermissionInfo[]): PermissionGrid {
   const known = Object.keys(OPERATION_LABELS);
   const operations = [...known, ...[...present].filter((o) => !known.includes(o))];
   const areas = [...new Set(split.map(([area = '']) => area))];
+  const grouped = GROUPS.flatMap((g) => g.areas);
+  const groups = [...GROUPS, { label: OTHER_GROUP, areas: areas.filter((a) => !grouped.includes(a)) }];
   return {
     operations: operations.map((name) => ({ name, label: OPERATION_LABELS[name] ?? name })),
-    areas: areas.map((name) => ({
-      name,
-      label: AREA_LABELS[name] ?? name,
-      cells: operations.map((operation) => byName.get(`${name}:${operation}`) ?? null),
-    })),
+    groups: groups
+      .map((group) => {
+        const rows = group.areas
+          .filter((name) => areas.includes(name))
+          .map((name) => ({
+            name,
+            label: AREA_LABELS[name] ?? name,
+            cells: operations.map((operation) => byName.get(`${name}:${operation}`) ?? null),
+          }));
+        return { label: group.label, areas: rows, permissions: rows.flatMap((r) => r.cells).filter((c) => c !== null) };
+      })
+      .filter((group) => group.areas.length > 0),
   };
 }

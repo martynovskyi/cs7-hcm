@@ -80,6 +80,52 @@ describe('RoleFormDialog', () => {
     expect(screen.getByRole('checkbox', { name: 'request: approve' })).toBeInTheDocument();
   });
 
+  it('groups areas by feature, in the order of the menu', async () => {
+    await renderDialog();
+    (await expectRequest('/api/v1/permissions')).flush(
+      ['absence:read', 'account:read', 'position:read', 'person:read', 'request:read'].map((name) => ({ name, scopes: ['all'] })),
+    );
+
+    const table = await screen.findByRole('table', { name: 'Дозволи' });
+    const headings = [...table.querySelectorAll('tbody th')].map((th) => th.textContent?.trim());
+    expect(headings).toEqual([
+      'Люди',
+      'Відділ кадрів',
+      'Відпустки та відсутності',
+      'Посади',
+      'Керування доступом',
+      'Користувачі',
+      'Інше',
+      'request',
+    ]);
+  });
+
+  it('chooses and clears a whole group, keeping the scopes already set', async () => {
+    const { user } = await renderDialog({ roleId: 5 });
+    (await expectRequest('/api/v1/permissions')).flush([
+      { name: 'absence:read', scopes: ['own', 'all'] },
+      { name: 'position:read', scopes: ['all'] },
+      { name: 'role:read', scopes: ['all'] },
+    ]);
+    (await expectRequest('/api/v1/roles/5')).flush({
+      id: 5,
+      name: 'Editor',
+      permissions: [{ name: 'absence:read', scope: 'all' }],
+    });
+
+    const group = await screen.findByRole('checkbox', { name: 'Відділ кадрів' });
+    expect(group).toBePartiallyChecked();
+    await user.click(group);
+    expect(group).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Посади: Перегляд' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Ролі: Перегляд' })).not.toBeChecked();
+    expect(screen.getByRole('combobox', { name: /Відпустки/ })).toHaveTextContent('Усі дані');
+
+    await user.click(group);
+    expect(group).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Посади: Перегляд' })).not.toBeChecked();
+  });
+
   it('adds read when another operation is chosen', async () => {
     const { user } = await renderDialog();
     (await expectRequest('/api/v1/permissions')).flush([

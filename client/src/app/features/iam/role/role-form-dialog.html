@@ -20,39 +20,54 @@
               }
             </tr>
           </thead>
-          <tbody>
-            @for (area of grid().areas; track area.name) {
-              <tr>
-                <th scope="row">{{ area.label }}</th>
-                @for (operation of grid().operations; track operation.name) {
-                  <td>
-                    @if (area.cells[$index]; as permission) {
-                      <mat-checkbox
-                        [aria-label]="area.label + ': ' + operation.label"
-                        [checked]="selected().has(permission.name)"
-                        (change)="toggle(permission, $event.checked)"
-                      />
-                      @if (permission.scopes.length > 1 && selected().has(permission.name)) {
-                        <mat-form-field class="compact-field">
-                          <mat-select
-                            [aria-label]="'Область дії: ' + area.label + ': ' + operation.label"
-                            [value]="selected().get(permission.name)"
-                            (valueChange)="setScope(permission.name, $event)"
-                          >
-                            @for (scope of permission.scopes; track scope) {
-                              <mat-option [value]="scope">{{ scopeLabels[scope] }}</mat-option>
-                            }
-                          </mat-select>
-                        </mat-form-field>
+          @for (group of grid().groups; track group.label) {
+            <tbody>
+              <!-- A heading that only repeats its single row would say nothing. -->
+              @if (group.areas.length > 1 || group.areas[0]?.label !== group.label) {
+                <tr class="group">
+                  <th scope="rowgroup" [attr.colspan]="grid().operations.length + 1">
+                    <mat-checkbox
+                      [checked]="chosenIn(group) === 'all'"
+                      [indeterminate]="chosenIn(group) === 'some'"
+                      (change)="toggleGroup(group, $event.checked)"
+                      >{{ group.label }}</mat-checkbox
+                    >
+                  </th>
+                </tr>
+              }
+              @for (area of group.areas; track area.name) {
+                <tr>
+                  <th scope="row">{{ area.label }}</th>
+                  @for (operation of grid().operations; track operation.name) {
+                    <td>
+                      @if (area.cells[$index]; as permission) {
+                        <mat-checkbox
+                          [aria-label]="area.label + ': ' + operation.label"
+                          [checked]="selected().has(permission.name)"
+                          (change)="toggle(permission, $event.checked)"
+                        />
+                        @if (permission.scopes.length > 1 && selected().has(permission.name)) {
+                          <mat-form-field class="compact-field">
+                            <mat-select
+                              [aria-label]="'Область дії: ' + area.label + ': ' + operation.label"
+                              [value]="selected().get(permission.name)"
+                              (valueChange)="setScope(permission.name, $event)"
+                            >
+                              @for (scope of permission.scopes; track scope) {
+                                <mat-option [value]="scope">{{ scopeLabels[scope] }}</mat-option>
+                              }
+                            </mat-select>
+                          </mat-form-field>
+                        }
+                      } @else {
+                        –
                       }
-                    } @else {
-                      –
-                    }
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          }
         </table>
       </div>
     } @else if (!error()) {

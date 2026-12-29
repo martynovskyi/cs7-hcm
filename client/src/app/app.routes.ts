@@ -71,7 +71,7 @@ export const routes: Routes = [
       },
       {
         path: 'settings',
-        data: { heading: 'Налаштування', groups: SETTINGS_GROUPS },
+        data: { heading: 'Налаштування', groups: SETTINGS_GROUPS, fullWidth: true },
         loadComponent: () => import('./layout/section-area').then((m) => m.SectionArea),
         children: [
           { path: '', pathMatch: 'full', canActivate: [firstSectionGuard(SETTINGS_GROUPS)], children: [] },
