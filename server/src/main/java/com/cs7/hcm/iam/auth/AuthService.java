@@ -5,7 +5,7 @@ import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.iam.account.Account;
 import com.cs7.hcm.iam.account.AccountService;
 import com.cs7.hcm.iam.account.AccountStatus;
-import com.cs7.hcm.shared.RefreshTokenService;
+import com.cs7.hcm.iam.token.RefreshTokenService;
 import com.cs7.hcm.shared.SignService;
 import java.util.Optional;
 import org.slf4j.Logger;

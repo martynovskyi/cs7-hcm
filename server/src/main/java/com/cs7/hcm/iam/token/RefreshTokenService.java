@@ -1,5 +1,6 @@
-package com.cs7.hcm.shared;
+package com.cs7.hcm.iam.token;
 
+import com.cs7.hcm.shared.SignService;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

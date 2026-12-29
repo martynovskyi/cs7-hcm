@@ -187,6 +187,14 @@ class AbsenceServiceTest {
     }
 
     @Test
+    void listsUnusedBalancesOfCurrentEmployments() {
+        LocalDate today = date("2026-12-29");
+        given(balances.listUnusedOfCurrent(today)).willReturn(List.of(year));
+
+        assertThat(service.listUnusedOfCurrent(today)).containsExactly(year);
+    }
+
+    @Test
     void anAbsenceDoesNotChangeTheBalance() {
         service.createAbsence(10, off("2025-07-01", "2025-07-05", 5), ACTOR);
         assertThat(year.getDays()).isEqualTo(9);

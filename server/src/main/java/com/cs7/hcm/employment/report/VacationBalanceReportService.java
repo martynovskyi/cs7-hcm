@@ -1,7 +1,7 @@
 package com.cs7.hcm.employment.report;
 
+import com.cs7.hcm.employment.absence.AbsenceService;
 import com.cs7.hcm.employment.absence.VacationBalance;
-import com.cs7.hcm.employment.absence.VacationBalanceRepository;
 import com.cs7.hcm.employment.employment.Employment;
 import com.cs7.hcm.employment.employment.EmploymentStatus;
 import com.cs7.hcm.people.person.Person;
@@ -19,10 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class VacationBalanceReportService {
 
-    private final VacationBalanceRepository balances;
+    private final AbsenceService absences;
 
-    VacationBalanceReportService(VacationBalanceRepository balances) {
-        this.balances = balances;
+    VacationBalanceReportService(AbsenceService absences) {
+        this.absences = absences;
     }
 
     byte[] create() {
@@ -33,7 +33,7 @@ public class VacationBalanceReportService {
     /** One row per employment: a person with two jobs has separate balances for each. */
     List<VacationBalanceReportPdf.Row> rows(LocalDate today) {
         Map<Employment, Integer> totals = new LinkedHashMap<>();
-        for (VacationBalance b : balances.listUnusedOfCurrent(today)) {
+        for (VacationBalance b : absences.listUnusedOfCurrent(today)) {
             totals.merge(b.getEmployment(), b.getDays(), Integer::sum);
         }
         return totals.entrySet().stream()

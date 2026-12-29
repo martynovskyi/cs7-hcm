@@ -5,7 +5,7 @@ import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.iam.permission.GrantGuard;
 import com.cs7.hcm.iam.role.Role;
 import com.cs7.hcm.iam.role.RoleRepository;
-import com.cs7.hcm.shared.RefreshTokenService;
+import com.cs7.hcm.iam.token.RefreshTokenService;
 import com.cs7.hcm.shared.SignService;
 import java.util.HashSet;
 import java.util.List;

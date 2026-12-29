@@ -1,4 +1,4 @@
-package com.cs7.hcm.shared;
+package com.cs7.hcm.iam.token;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

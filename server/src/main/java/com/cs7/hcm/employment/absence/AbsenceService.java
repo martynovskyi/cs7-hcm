@@ -7,6 +7,7 @@ import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.errors.ErrorCode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -43,6 +44,12 @@ public class AbsenceService {
                         .map(AbsenceResponses.Balance::of).toList(),
                 absences.findAllByEmploymentIdOrderByStartDateDesc(employmentId).stream()
                         .map(AbsenceResponses.Summary::of).toList());
+    }
+
+    /** Balances with days left, of employments that are current on the given day, by the name of the person. */
+    @Transactional(readOnly = true)
+    public List<VacationBalance> listUnusedOfCurrent(LocalDate today) {
+        return balances.listUnusedOfCurrent(today);
     }
 
     AbsenceResponses.Summary createAbsence(int employmentId, AbsenceRequests.SaveAbsence input, int createdBy) {

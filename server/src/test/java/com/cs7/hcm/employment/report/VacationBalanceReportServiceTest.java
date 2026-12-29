@@ -5,8 +5,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+import com.cs7.hcm.employment.absence.AbsenceService;
 import com.cs7.hcm.employment.absence.VacationBalance;
-import com.cs7.hcm.employment.absence.VacationBalanceRepository;
 import com.cs7.hcm.employment.employment.Employment;
 import com.cs7.hcm.employment.employment.EmploymentFixture;
 import com.cs7.hcm.employment.position.Position;
@@ -25,7 +25,7 @@ class VacationBalanceReportServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 28);
 
-    @Mock VacationBalanceRepository balances;
+    @Mock AbsenceService absences;
     @InjectMocks VacationBalanceReportService service;
 
     private static Employment employment(String surname, String name, String patronymic, String... positions) {
@@ -56,7 +56,7 @@ class VacationBalanceReportServiceTest {
         // A former position is left out.
         EmploymentFixture.addPosition(second, mock(Position.class), null, TODAY.minusDays(1));
         List<VacationBalance> unused = List.of(balance(first, 5), balance(first, 9), balance(second, 3));
-        given(balances.listUnusedOfCurrent(TODAY)).willReturn(unused);
+        given(absences.listUnusedOfCurrent(TODAY)).willReturn(unused);
 
         assertThat(service.rows(TODAY)).containsExactly(
                 new VacationBalanceReportPdf.Row("Іваненко Олена Петрівна", "Бухгалтер, Юрист", 14),
@@ -65,7 +65,7 @@ class VacationBalanceReportServiceTest {
 
     @Test
     void createsAPdfAlsoWhenNobodyHasDaysLeft() {
-        given(balances.listUnusedOfCurrent(any())).willReturn(List.of());
+        given(absences.listUnusedOfCurrent(any())).willReturn(List.of());
 
         assertThat(new String(service.create(), StandardCharsets.ISO_8859_1)).startsWith("%PDF-");
     }

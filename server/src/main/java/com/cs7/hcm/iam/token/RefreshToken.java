@@ -1,4 +1,4 @@
-package com.cs7.hcm.shared;
+package com.cs7.hcm.iam.token;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
