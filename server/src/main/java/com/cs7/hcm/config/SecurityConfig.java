@@ -1,5 +1,11 @@
 package com.cs7.hcm.config;
 
+import static com.cs7.hcm.config.Permissions.*;
+import static org.springframework.http.HttpMethod.DELETE;
+import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.PATCH;
+import static org.springframework.http.HttpMethod.POST;
+
 import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.errors.ErrorResponse;
 import com.cs7.hcm.shared.AccountAccess;
@@ -11,11 +17,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -58,89 +64,91 @@ public class SecurityConfig {
     @Order(2)
     SecurityFilterChain apiChain(HttpSecurity http, AccountAccess access) throws Exception {
         return stateless(http.securityMatcher("/api/**"))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/v1/accounts/me", "/api/v1/accounts/me/password", "/api/v1/accounts/me/permissions")
-                        .authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/accounts", "/api/v1/accounts/*")
-                        .hasAuthority(Permissions.ACCOUNT_READ)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/accounts")
-                        .hasAuthority(Permissions.ACCOUNT_CREATE)
-                        .requestMatchers(
-                                HttpMethod.PATCH,
-                                "/api/v1/accounts/*", "/api/v1/accounts/*/password",
-                                "/api/v1/accounts/*/roles", "/api/v1/accounts/*/status")
-                        .hasAuthority(Permissions.ACCOUNT_UPDATE)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/roles", "/api/v1/roles/*", "/api/v1/permissions")
-                        .hasAuthority(Permissions.ROLE_READ)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/roles").hasAuthority(Permissions.ROLE_CREATE)
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/roles/*").hasAuthority(Permissions.ROLE_UPDATE)
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/roles/*").hasAuthority(Permissions.ROLE_DELETE)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/people", "/api/v1/people/*")
-                        .hasAuthority(Permissions.PERSON_READ)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/people").hasAuthority(Permissions.PERSON_CREATE)
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/people/*").hasAuthority(Permissions.PERSON_UPDATE)
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/people/*").hasAuthority(Permissions.PERSON_DELETE)
-                        // An import shows existing people and may both add and change them.
-                        .requestMatchers(HttpMethod.POST, "/api/v1/people/import", "/api/v1/people/import/preview")
-                        .hasAllAuthorities(
-                                Permissions.PERSON_READ, Permissions.PERSON_CREATE, Permissions.PERSON_UPDATE)
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/employments", "/api/v1/employments/*", "/api/v1/people/*/employments")
-                        .hasAuthority(Permissions.EMPLOYMENT_READ)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/people/*/employments")
-                        .hasAuthority(Permissions.EMPLOYMENT_CREATE)
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/employments/*")
-                        .hasAuthority(Permissions.EMPLOYMENT_UPDATE)
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/employments/*")
-                        .hasAuthority(Permissions.EMPLOYMENT_DELETE)
-                        // Employments show their position, and it is chosen from this list when hiring.
-                        .requestMatchers(HttpMethod.GET, "/api/v1/positions")
-                        .hasAnyAuthority(Permissions.POSITION_READ, Permissions.EMPLOYMENT_READ)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/positions")
-                        .hasAuthority(Permissions.POSITION_CREATE)
-                        // An import shows existing positions and only adds new ones.
-                        .requestMatchers(
-                                HttpMethod.POST, "/api/v1/positions/import", "/api/v1/positions/import/preview")
-                        .hasAllAuthorities(Permissions.POSITION_READ, Permissions.POSITION_CREATE)
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/positions/*", "/api/v1/positions/*/status")
-                        .hasAuthority(Permissions.POSITION_UPDATE)
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/positions/*")
-                        .hasAuthority(Permissions.POSITION_DELETE)
-                        // Employments show their department, and it is chosen from this list when hiring.
-                        .requestMatchers(HttpMethod.GET, "/api/v1/departments")
-                        .hasAnyAuthority(Permissions.DEPARTMENT_READ, Permissions.EMPLOYMENT_READ)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/departments")
-                        .hasAuthority(Permissions.DEPARTMENT_CREATE)
-                        // An import shows existing departments and only adds new ones.
-                        .requestMatchers(
-                                HttpMethod.POST, "/api/v1/departments/import", "/api/v1/departments/import/preview")
-                        .hasAllAuthorities(Permissions.DEPARTMENT_READ, Permissions.DEPARTMENT_CREATE)
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/departments/*", "/api/v1/departments/*/status")
-                        .hasAuthority(Permissions.DEPARTMENT_UPDATE)
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/departments/*")
-                        .hasAuthority(Permissions.DEPARTMENT_DELETE)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/employments/*/absences")
-                        .hasAuthority(Permissions.ABSENCE_READ)
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/v1/employments/*/absences", "/api/v1/employments/*/vacation-balances")
-                        .hasAuthority(Permissions.ABSENCE_CREATE)
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/absences/*", "/api/v1/vacation-balances/*")
-                        .hasAuthority(Permissions.ABSENCE_UPDATE)
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/absences/*", "/api/v1/vacation-balances/*")
-                        .hasAuthority(Permissions.ABSENCE_DELETE)
-                        // The report names employees next to their vacation balances.
-                        .requestMatchers(HttpMethod.GET, "/api/v1/reports/vacation-balances")
-                        .hasAllAuthorities(Permissions.EMPLOYMENT_READ, Permissions.ABSENCE_READ)
-                        // A new route is closed to everyone until it gets a rule above.
-                        .anyRequest().denyAll())
+                .authorizeHttpRequests(SecurityConfig::apiRules)
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(accountConverter(access)))
                         .authenticationEntryPoint((req, res, ex) -> write(res, HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED))
                         .accessDeniedHandler((req, res, ex) -> write(res, HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN)))
                 .build();
+    }
+
+    // The first matching rule wins, so /accounts/me has to come before /accounts/*.
+    private static void apiRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
+        // Own account
+        auth.requestMatchers("/api/v1/accounts/me").authenticated();
+        auth.requestMatchers("/api/v1/accounts/me/password").authenticated();
+        auth.requestMatchers("/api/v1/accounts/me/permissions").authenticated();
+
+        // Accounts
+        auth.requestMatchers(GET, "/api/v1/accounts").hasAuthority(ACCOUNT_READ);
+        auth.requestMatchers(GET, "/api/v1/accounts/*").hasAuthority(ACCOUNT_READ);
+        auth.requestMatchers(POST, "/api/v1/accounts").hasAuthority(ACCOUNT_CREATE);
+        auth.requestMatchers(PATCH, "/api/v1/accounts/*").hasAuthority(ACCOUNT_UPDATE);
+        auth.requestMatchers(PATCH, "/api/v1/accounts/*/password").hasAuthority(ACCOUNT_UPDATE);
+        auth.requestMatchers(PATCH, "/api/v1/accounts/*/roles").hasAuthority(ACCOUNT_UPDATE);
+        auth.requestMatchers(PATCH, "/api/v1/accounts/*/status").hasAuthority(ACCOUNT_UPDATE);
+
+        // Roles and permissions
+        auth.requestMatchers(GET, "/api/v1/permissions").hasAuthority(ROLE_READ);
+        auth.requestMatchers(GET, "/api/v1/roles").hasAuthority(ROLE_READ);
+        auth.requestMatchers(GET, "/api/v1/roles/*").hasAuthority(ROLE_READ);
+        auth.requestMatchers(POST, "/api/v1/roles").hasAuthority(ROLE_CREATE);
+        auth.requestMatchers(PATCH, "/api/v1/roles/*").hasAuthority(ROLE_UPDATE);
+        auth.requestMatchers(DELETE, "/api/v1/roles/*").hasAuthority(ROLE_DELETE);
+
+        // People. An import shows existing people and may both add and change them.
+        auth.requestMatchers(GET, "/api/v1/people").hasAuthority(PERSON_READ);
+        auth.requestMatchers(GET, "/api/v1/people/*").hasAuthority(PERSON_READ);
+        auth.requestMatchers(POST, "/api/v1/people").hasAuthority(PERSON_CREATE);
+        auth.requestMatchers(PATCH, "/api/v1/people/*").hasAuthority(PERSON_UPDATE);
+        auth.requestMatchers(DELETE, "/api/v1/people/*").hasAuthority(PERSON_DELETE);
+        auth.requestMatchers(POST, "/api/v1/people/import", "/api/v1/people/import/preview")
+                .hasAllAuthorities(PERSON_READ, PERSON_CREATE, PERSON_UPDATE);
+
+        // Employments
+        auth.requestMatchers(GET, "/api/v1/employments").hasAuthority(EMPLOYMENT_READ);
+        auth.requestMatchers(GET, "/api/v1/employments/*").hasAuthority(EMPLOYMENT_READ);
+        auth.requestMatchers(GET, "/api/v1/people/*/employments").hasAuthority(EMPLOYMENT_READ);
+        auth.requestMatchers(POST, "/api/v1/people/*/employments").hasAuthority(EMPLOYMENT_CREATE);
+        auth.requestMatchers(PATCH, "/api/v1/employments/*").hasAuthority(EMPLOYMENT_UPDATE);
+        auth.requestMatchers(DELETE, "/api/v1/employments/*").hasAuthority(EMPLOYMENT_DELETE);
+
+        // Positions. Employments show their position, and it is chosen from this list when hiring.
+        // An import shows existing positions and only adds new ones.
+        auth.requestMatchers(GET, "/api/v1/positions").hasAnyAuthority(POSITION_READ, EMPLOYMENT_READ);
+        auth.requestMatchers(POST, "/api/v1/positions").hasAuthority(POSITION_CREATE);
+        auth.requestMatchers(PATCH, "/api/v1/positions/*").hasAuthority(POSITION_UPDATE);
+        auth.requestMatchers(PATCH, "/api/v1/positions/*/status").hasAuthority(POSITION_UPDATE);
+        auth.requestMatchers(DELETE, "/api/v1/positions/*").hasAuthority(POSITION_DELETE);
+        auth.requestMatchers(POST, "/api/v1/positions/import", "/api/v1/positions/import/preview")
+                .hasAllAuthorities(POSITION_READ, POSITION_CREATE);
+
+        // Departments. Employments show their department, and it is chosen from this list when hiring.
+        // An import shows existing departments and only adds new ones.
+        auth.requestMatchers(GET, "/api/v1/departments").hasAnyAuthority(DEPARTMENT_READ, EMPLOYMENT_READ);
+        auth.requestMatchers(POST, "/api/v1/departments").hasAuthority(DEPARTMENT_CREATE);
+        auth.requestMatchers(PATCH, "/api/v1/departments/*").hasAuthority(DEPARTMENT_UPDATE);
+        auth.requestMatchers(PATCH, "/api/v1/departments/*/status").hasAuthority(DEPARTMENT_UPDATE);
+        auth.requestMatchers(DELETE, "/api/v1/departments/*").hasAuthority(DEPARTMENT_DELETE);
+        auth.requestMatchers(POST, "/api/v1/departments/import", "/api/v1/departments/import/preview")
+                .hasAllAuthorities(DEPARTMENT_READ, DEPARTMENT_CREATE);
+
+        // Absences and vacation balances
+        auth.requestMatchers(GET, "/api/v1/employments/*/absences").hasAuthority(ABSENCE_READ);
+        auth.requestMatchers(POST, "/api/v1/employments/*/absences").hasAuthority(ABSENCE_CREATE);
+        auth.requestMatchers(POST, "/api/v1/employments/*/vacation-balances").hasAuthority(ABSENCE_CREATE);
+        auth.requestMatchers(PATCH, "/api/v1/absences/*").hasAuthority(ABSENCE_UPDATE);
+        auth.requestMatchers(PATCH, "/api/v1/vacation-balances/*").hasAuthority(ABSENCE_UPDATE);
+        auth.requestMatchers(DELETE, "/api/v1/absences/*").hasAuthority(ABSENCE_DELETE);
+        auth.requestMatchers(DELETE, "/api/v1/vacation-balances/*").hasAuthority(ABSENCE_DELETE);
+
+        // Reports. This one names employees next to their vacation balances.
+        auth.requestMatchers(GET, "/api/v1/reports/vacation-balances")
+                .hasAllAuthorities(EMPLOYMENT_READ, ABSENCE_READ);
+
+        // A new route is closed to everyone until it gets a rule above.
+        auth.anyRequest().denyAll();
     }
 
     @Bean
