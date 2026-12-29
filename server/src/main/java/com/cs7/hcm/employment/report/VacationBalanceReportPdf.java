@@ -22,7 +22,7 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
  */
 final class VacationBalanceReportPdf implements AutoCloseable {
 
-    record Row(String fullName, String positions, int days) {}
+    record Row(String fullName, String positions, String departments, int days) {}
 
     // Comes with PDFBox and has Ukrainian letters, unlike the standard PDF fonts.
     private static final String FONT = "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf";
@@ -33,9 +33,9 @@ final class VacationBalanceReportPdf implements AutoCloseable {
     private static final float TEXT_SIZE = 10;
     private static final float LINE_HEIGHT = 13;
     private static final float PADDING = 5;
-    private static final List<String> HEADER = List.of("№", "Працівник", "Посада", "Залишок, днів");
+    private static final List<String> HEADER = List.of("№", "Працівник", "Посада", "Підрозділ", "Залишок, днів");
     // Together as wide as the page without its margins.
-    private static final float[] WIDTHS = {32, 200, 187, 80};
+    private static final float[] WIDTHS = {28, 144, 122, 127, 78};
 
     private final PDDocument document = new PDDocument();
     private final PDFont font;
@@ -76,7 +76,9 @@ final class VacationBalanceReportPdf implements AutoCloseable {
             int number = 1;
             for (Row row : rows) {
                 tableRow(
-                        List.of(String.valueOf(number++), row.fullName(), row.positions(), String.valueOf(row.days())),
+                        List.of(
+                                String.valueOf(number++), row.fullName(), row.positions(), row.departments(),
+                                String.valueOf(row.days())),
                         false);
             }
         }

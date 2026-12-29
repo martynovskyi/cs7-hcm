@@ -50,7 +50,7 @@ class AbsenceServiceTest {
     private final VacationBalance year = new VacationBalance(employment, 1);
 
     private static void addWorked(Employment employment, LocalDate start, LocalDate end) {
-        EmploymentFixture.addPosition(employment, mock(Position.class), start, end);
+        EmploymentFixture.addPosition(employment, mock(Position.class), null, start, end);
     }
 
     private static LocalDate date(String value) {

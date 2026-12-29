@@ -32,18 +32,18 @@ class VacationBalanceReportPdfTest {
     }
 
     @Test
-    void showsNamesPositionsAndDays() throws IOException {
-        List<String> pages = pages(List.of(new Row("Ґалаґан Єва Іллівна", "Інженер", 14)));
+    void showsNamesPositionsDepartmentsAndDays() throws IOException {
+        List<String> pages = pages(List.of(new Row("Ґалаґан Єва Іллівна", "Інженер", "Деканат", 14)));
 
         assertThat(pages).singleElement().asString()
-                .contains("Залишки відпусток працівників", "Станом на 28.12.2026", "Працівник", "Посада")
-                .containsPattern("1 +Ґалаґан Єва Іллівна +Інженер +14")
+                .contains("Залишки відпусток працівників", "Станом на 28.12.2026", "Працівник", "Посада", "Підрозділ")
+                .containsPattern("1 +Ґалаґан Єва Іллівна +Інженер +Деканат +14")
                 .contains("Сторінка 1 з 1");
     }
 
     @Test
     void repeatsTheHeaderOnEveryPage() throws IOException {
-        List<String> pages = pages(IntStream.rangeClosed(1, 100).mapToObj(i -> new Row("Особа" + i, "Посада", i)).toList());
+        List<String> pages = pages(IntStream.rangeClosed(1, 100).mapToObj(i -> new Row("Особа" + i, "Посада", "Деканат", i)).toList());
 
         assertThat(pages).hasSizeGreaterThan(1).allSatisfy(page -> assertThat(page).contains("Залишок, днів"));
         assertThat(pages.getLast()).contains("Особа100", "Сторінка " + pages.size() + " з " + pages.size());
@@ -51,7 +51,7 @@ class VacationBalanceReportPdfTest {
 
     @Test
     void wrapsLongText() throws IOException {
-        String text = pages(List.of(new Row("Я".repeat(255), "провідний фахівець ".repeat(13).strip(), 1))).getFirst();
+        String text = pages(List.of(new Row("Я".repeat(255), "провідний фахівець ".repeat(13).strip(), "Деканат", 1))).getFirst();
 
         assertThat(text.chars().filter(c -> c == 'Я').count()).isEqualTo(255);
         assertThat(text.split("провідний", -1)).hasSize(14);
@@ -60,7 +60,7 @@ class VacationBalanceReportPdfTest {
     @Test
     void movesARowThatDoesNotFitToTheNextPage() throws IOException {
         String positions = "посада ".repeat(100).strip();
-        List<String> pages = pages(IntStream.rangeClosed(1, 12).mapToObj(i -> new Row("Особа" + i, positions, i)).toList());
+        List<String> pages = pages(IntStream.rangeClosed(1, 12).mapToObj(i -> new Row("Особа" + i, positions, "Деканат", i)).toList());
 
         assertThat(pages).hasSizeGreaterThan(1).allSatisfy(page ->
                 assertThat(count(page, "посада")).isEqualTo(100 * count(page, "Особа")));
@@ -69,7 +69,7 @@ class VacationBalanceReportPdfTest {
     @Test
     void splitsARowHigherThanAPage() throws IOException {
         List<String> pages = pages(List.of(
-                new Row("Перша", "посада ".repeat(1000).strip(), 7), new Row("Друга", "Лікар", 8)));
+                new Row("Перша", "посада ".repeat(1000).strip(), "Деканат", 7), new Row("Друга", "Лікар", "Деканат", 8)));
 
         assertThat(pages).hasSizeGreaterThan(1).allSatisfy(page ->
                 assertThat(page).contains("Залишок, днів", "посада"));
@@ -86,7 +86,7 @@ class VacationBalanceReportPdfTest {
 
     @Test
     void replacesCharactersThatTheFontDoesNotHave() throws IOException {
-        assertThat(pages(List.of(new Row("Лі 李\nОлена", "Лікар", 2))).getFirst()).contains("Лі ? Олена");
+        assertThat(pages(List.of(new Row("Лі 李\nОлена", "Лікар", "Деканат", 2))).getFirst()).contains("Лі ? Олена");
     }
 
     @Test

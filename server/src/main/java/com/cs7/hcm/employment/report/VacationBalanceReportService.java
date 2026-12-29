@@ -2,13 +2,16 @@ package com.cs7.hcm.employment.report;
 
 import com.cs7.hcm.employment.absence.AbsenceService;
 import com.cs7.hcm.employment.absence.VacationBalance;
+import com.cs7.hcm.employment.department.Department;
 import com.cs7.hcm.employment.employment.Employment;
+import com.cs7.hcm.employment.employment.EmploymentPosition;
 import com.cs7.hcm.employment.employment.EmploymentStatus;
 import com.cs7.hcm.people.person.Person;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
@@ -38,7 +41,10 @@ public class VacationBalanceReportService {
         }
         return totals.entrySet().stream()
                 .map(e -> new VacationBalanceReportPdf.Row(
-                        fullName(e.getKey().getPerson()), positions(e.getKey(), today), e.getValue()))
+                        fullName(e.getKey().getPerson()),
+                        positions(e.getKey(), today),
+                        departments(e.getKey(), today),
+                        e.getValue()))
                 .toList();
     }
 
@@ -48,12 +54,22 @@ public class VacationBalanceReportService {
                 .collect(Collectors.joining(" "));
     }
 
-    // Those held now. The same position may be held in two departments.
+    // The same position may be held in two departments, and two positions in the same one.
     private static String positions(Employment e, LocalDate today) {
-        return e.getPositions().stream()
-                .filter(p -> p.getStatus(today) == EmploymentStatus.CURRENT)
-                .map(p -> p.getPosition().getName())
+        return held(e, today).map(p -> p.getPosition().getName()).distinct().collect(Collectors.joining(", "));
+    }
+
+    private static String departments(Employment e, LocalDate today) {
+        String names = held(e, today)
+                .map(EmploymentPosition::getDepartment)
+                .filter(Objects::nonNull)
+                .map(Department::getName)
                 .distinct()
                 .collect(Collectors.joining(", "));
+        return names.isEmpty() ? "—" : names;
+    }
+
+    private static Stream<EmploymentPosition> held(Employment e, LocalDate today) {
+        return e.getPositions().stream().filter(p -> p.getStatus(today) == EmploymentStatus.CURRENT);
     }
 }

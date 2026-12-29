@@ -1,5 +1,6 @@
 package com.cs7.hcm.employment.employment;
 
+import com.cs7.hcm.employment.department.Department;
 import com.cs7.hcm.employment.position.Position;
 import com.cs7.hcm.people.person.Person;
 import java.time.LocalDate;
@@ -13,10 +14,11 @@ public final class EmploymentFixture {
         return new Employment(person, 1);
     }
 
-    /** A side of the period is null when it is not known. */
-    public static void addPosition(Employment employment, Position position, LocalDate start, LocalDate end) {
+    /** The department and a side of the period are null when not known. */
+    public static void addPosition(
+            Employment employment, Position position, Department department, LocalDate start, LocalDate end) {
         employment.getPositions()
                 .add(new EmploymentPosition(
-                        employment, new Assignment(position, null, 100, new Period(start, end)), 1));
+                        employment, new Assignment(position, department, 100, new Period(start, end)), 1));
     }
 }

@@ -19,7 +19,7 @@ current employees who have unused vacation days.
 
 ### Business rules
 - only employments that are current today, in the server's time zone
-- one row per employment, with the positions held today and the total of its [vacation balances](absence.md); a person with two jobs
+- one row per employment, with the positions held today, their departments («—» if not known) and the total of its [vacation balances](absence.md); a person with two jobs
   has a row for each
 - employments whose total is 0, or that have no balances, are left out
 - days off that were taken do not lower the total, because an absence does not change a balance

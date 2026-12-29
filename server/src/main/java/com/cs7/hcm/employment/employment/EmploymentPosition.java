@@ -66,7 +66,7 @@ public class EmploymentPosition {
     }
 
     /** Null when it is not known. */
-    Department getDepartment() {
+    public Department getDepartment() {
         return department;
     }
 
