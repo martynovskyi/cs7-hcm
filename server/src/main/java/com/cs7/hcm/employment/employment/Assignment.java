@@ -1,5 +1,7 @@
 package com.cs7.hcm.employment.employment;
 
+import com.cs7.hcm.employment.department.Department;
+import com.cs7.hcm.employment.position.Position;
 import java.util.Objects;
 
 /**

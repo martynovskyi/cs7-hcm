@@ -8,7 +8,7 @@ import java.util.Locale;
  * Where a position of an employment, or the whole employment, is in time. Worked out from the dates, never
  * stored. An employment has the first of these that any of its positions has.
  */
-enum EmploymentStatus {
+public enum EmploymentStatus {
     CURRENT,
     UPCOMING,
     ENDED;

@@ -10,10 +10,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.cs7.hcm.employment.department.Department;
+import com.cs7.hcm.employment.department.DepartmentResponses;
+import com.cs7.hcm.employment.department.DepartmentService;
+import com.cs7.hcm.employment.position.Position;
+import com.cs7.hcm.employment.position.PositionResponses;
+import com.cs7.hcm.employment.position.PositionService;
 import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.people.person.Person;
 import com.cs7.hcm.people.person.PersonService;
+import com.cs7.hcm.shared.ActiveStatus;
 import com.cs7.hcm.shared.PageQuery;
 import java.time.LocalDate;
 import java.util.List;
@@ -251,7 +258,7 @@ class EmploymentServiceTest {
 
     @Test
     void anInactivePositionCanBeKeptButNotChosen() {
-        accountant.changeStatus(ActiveStatus.INACTIVE, 1);
+        ReflectionTestUtils.setField(accountant, "status", ActiveStatus.INACTIVE);
 
         // Kept, also in another department.
         service.update(10, input(job(3, 6, 50, START, END.minusDays(1))), ACTOR);
@@ -267,7 +274,7 @@ class EmploymentServiceTest {
     @Test
     void anInactiveDepartmentCanBeKeptButNotChosen() {
         service.update(10, input(job(3, 6, 50)), ACTOR);
-        office.changeStatus(ActiveStatus.INACTIVE, 1);
+        ReflectionTestUtils.setField(office, "status", ActiveStatus.INACTIVE);
 
         // Kept, also with another position.
         service.update(10, input(job(3, 6, 50, START, END.minusDays(1))), ACTOR);

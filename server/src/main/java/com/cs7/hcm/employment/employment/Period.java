@@ -9,7 +9,7 @@ import java.util.Objects;
  * @param start null when it is not known: any earlier day may belong to the period
  * @param end null when it is not known
  */
-record Period(LocalDate start, LocalDate end) {
+public record Period(LocalDate start, LocalDate end) {
 
     /** Whether they share at least one day. */
     boolean overlaps(Period other) {

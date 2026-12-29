@@ -1,5 +1,7 @@
 package com.cs7.hcm.employment.employment;
 
+import com.cs7.hcm.employment.department.DepartmentResponses;
+import com.cs7.hcm.employment.position.PositionResponses;
 import com.cs7.hcm.people.person.Person;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;

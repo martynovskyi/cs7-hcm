@@ -1,9 +1,12 @@
 package com.cs7.hcm.employment.employment;
 
+import com.cs7.hcm.employment.department.DepartmentService;
+import com.cs7.hcm.employment.position.PositionService;
 import com.cs7.hcm.errors.AppException;
 import com.cs7.hcm.errors.ErrorCode;
 import com.cs7.hcm.people.person.Person;
 import com.cs7.hcm.people.person.PersonService;
+import com.cs7.hcm.shared.ActiveStatus;
 import com.cs7.hcm.shared.PageQuery;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -158,7 +161,7 @@ public class EmploymentService {
         log.atInfo().addKeyValue("employmentId", employmentId).addKeyValue("changedBy", changedBy).log(message);
     }
 
-    Employment require(int id) {
+    public Employment require(int id) {
         return employments.findById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, ErrorCode.EMPLOYMENT_NOT_FOUND));
     }

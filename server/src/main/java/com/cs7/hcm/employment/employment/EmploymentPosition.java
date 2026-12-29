@@ -1,5 +1,7 @@
 package com.cs7.hcm.employment.employment;
 
+import com.cs7.hcm.employment.department.Department;
+import com.cs7.hcm.employment.position.Position;
 import com.cs7.hcm.shared.UtcTime;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -14,7 +16,7 @@ import java.time.LocalDateTime;
 /** A position held during an employment: when, in which department and how much of a full-time job it takes. */
 @Entity
 @Table(schema = "employment", name = "employment_position")
-class EmploymentPosition {
+public class EmploymentPosition {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -59,7 +61,7 @@ class EmploymentPosition {
         this.updatedAt = UtcTime.now();
     }
 
-    Position getPosition() {
+    public Position getPosition() {
         return position;
     }
 
@@ -77,7 +79,7 @@ class EmploymentPosition {
         return new Period(startDate, endDate);
     }
 
-    EmploymentStatus getStatus(LocalDate today) {
+    public EmploymentStatus getStatus(LocalDate today) {
         return EmploymentStatus.of(getPeriod(), today);
     }
 

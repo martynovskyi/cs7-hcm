@@ -28,7 +28,7 @@ import org.hibernate.annotations.Formula;
  */
 @Entity
 @Table(schema = "employment", name = "employment")
-class Employment {
+public class Employment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -105,7 +105,7 @@ class Employment {
     }
 
     /** From the first day in any position to the last one. A side is unknown if it is for any of the positions. */
-    Period getPeriod() {
+    public Period getPeriod() {
         return new Period(
                 limit(Period::start, Comparator.naturalOrder()), limit(Period::end, Comparator.reverseOrder()));
     }
@@ -126,15 +126,15 @@ class Employment {
                 .orElse(EmploymentStatus.ENDED);
     }
 
-    Integer getId() {
+    public Integer getId() {
         return id;
     }
 
-    Person getPerson() {
+    public Person getPerson() {
         return person;
     }
 
-    List<EmploymentPosition> getPositions() {
+    public List<EmploymentPosition> getPositions() {
         return positions;
     }
 
