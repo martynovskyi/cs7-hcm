@@ -10,14 +10,14 @@ ENV APP_ENV=${APP_ENV}
 WORKDIR /app/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci
-COPY version.json /app/version.json
+COPY .version /app/.version
 COPY client/ ./
 RUN if [ "$APP_ENV" = "stage" ]; then npm run build:stage; else npm run build; fi
 
 # ---- server build ----
 FROM eclipse-temurin:${JAVA_VERSION}-jdk AS server-build
 WORKDIR /app/server
-COPY version.json /app/version.json
+COPY .version /app/.version
 COPY server/gradlew server/build.gradle server/settings.gradle server/gradle.properties ./
 COPY server/gradle ./gradle
 COPY server/src/main ./src/main

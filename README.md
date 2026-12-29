@@ -65,7 +65,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately, as des
 ./scripts/release.ps1 0.2.0
 ```
 
-Bumps `version.json`, runs lint and tests, then commits, tags `v0.2.0` and pushes. The tag starts `.github/workflows/release.yml`, which reruns CI, publishes the Docker image to GHCR and creates a GitHub release:
+Bumps `.version`, runs lint and tests, then commits, tags `v0.2.0` and pushes. The tag starts `.github/workflows/release.yml`, which reruns CI, publishes the Docker image to GHCR and creates a GitHub release:
 
 ```bash
 docker pull ghcr.io/martynovskyi/cs7-hcm:latest   # or :0.2 / :0.2.0

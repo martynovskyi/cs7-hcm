@@ -15,12 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Tag matches version.json
+      - name: Tag matches .version
         run: |
-          version=$(jq -r .version version.json)
+          version=$(tr -d '[:space:]' < .version)
           tag="${GITHUB_REF_NAME#v}"
           if [ "$version" != "$tag" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version.json ($version)"
+            echo "::error::Tag $GITHUB_REF_NAME does not match .version ($version)"
             exit 1
           fi
 

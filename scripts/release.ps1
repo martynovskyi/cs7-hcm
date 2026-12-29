@@ -1,7 +1,7 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-    Cuts a release: bumps version.json, runs the CI checks, commits, tags vX.Y.Z and pushes.
+    Cuts a release: bumps .version, runs the CI checks, commits, tags vX.Y.Z and pushes.
     The pushed tag triggers .github/workflows/release.yml (GHCR image + GitHub release).
 
 .EXAMPLE
@@ -39,17 +39,15 @@ $behind = git rev-list --count HEAD..origin/main
 if ([int]$behind -gt 0) { throw "main is $behind commit(s) behind origin/main; pull first" }
 if (git tag --list $Tag) { throw "Tag $Tag already exists" }
 
-$versionFile = Join-Path $Root 'version.json'
-$versionJson = Get-Content $versionFile -Raw
-$current = ($versionJson | ConvertFrom-Json).version
+$versionFile = Join-Path $Root '.version'
+$current = (Get-Content $versionFile -Raw).Trim()
 if ([version]$Version -le [version]$current) {
     throw "New version $Version must be greater than the current $current"
 }
 
 # --- bump ---
 Write-Host "Releasing $current -> $Version"
-$updated = $versionJson -replace '("version"\s*:\s*")[^"]+', "`${1}$Version"
-[IO.File]::WriteAllText($versionFile, $updated)
+[IO.File]::WriteAllText($versionFile, "$Version`n")
 
 try {
     if (-not $SkipChecks) {
@@ -57,11 +55,11 @@ try {
         Invoke-Native { & "$Root/test-all.ps1" }
     }
 } catch {
-    git checkout -- version.json
+    git checkout -- .version
     throw
 }
 
-Invoke-Native { git add version.json }
+Invoke-Native { git add .version }
 Invoke-Native { git commit --quiet -m "chore: release $Tag" }
 Invoke-Native { git tag -a $Tag -m "Release $Tag" }
 Write-Host "Created commit and tag $Tag." -ForegroundColor Green
