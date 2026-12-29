@@ -19,22 +19,24 @@ final class EmploymentRequests {
     private EmploymentRequests() {}
 
     /**
-     * The full wanted data: an absent date is cleared, and the positions replace the current ones.
-     * EmploymentService checks the dates and that no position is repeated in the same department.
+     * The full wanted data: the positions replace the current ones, and an absent date is cleared.
+     * EmploymentService checks the dates and that no position is repeated in the same department and period.
      */
     record Save(
             @NotNull(message = POSITIONS_SIZE) @Size(min = 1, max = 10, message = POSITIONS_SIZE)
-                    List<@NotNull(message = REQUIRED) @Valid PositionInput> positions,
-            @JsonProperty("start_date") LocalDate startDate,
-            @JsonProperty("end_date") LocalDate endDate) {}
+                    List<@NotNull(message = REQUIRED) @Valid PositionInput> positions) {}
 
     /**
      * @param departmentId null when it is not known
      * @param fte percent of a full-time job
+     * @param startDate null when it is not known
+     * @param endDate the last day in the position; null while it is not known
      */
     record PositionInput(
             @JsonProperty("position_id") @NotNull(message = "Оберіть посаду") Integer positionId,
             @JsonProperty("department_id") Integer departmentId,
             @NotNull(message = FTE_RANGE) @Min(value = 1, message = FTE_RANGE) @Max(value = 200, message = FTE_RANGE)
-                    Integer fte) {}
+                    Integer fte,
+            @JsonProperty("start_date") LocalDate startDate,
+            @JsonProperty("end_date") LocalDate endDate) {}
 }

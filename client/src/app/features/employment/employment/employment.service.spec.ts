@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { EmploymentService } from './employment.service';
 
-const body = { positions: [{ position_id: 3, department_id: null, fte: 100 }], start_date: '2026-01-01', end_date: null };
+const body = { positions: [{ position_id: 3, department_id: null, fte: 100, start_date: '2026-01-01', end_date: null }] };
 
 function setup() {
   TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });

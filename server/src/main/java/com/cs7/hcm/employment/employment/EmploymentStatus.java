@@ -4,19 +4,22 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.LocalDate;
 import java.util.Locale;
 
-/** Where an employment is in time. Worked out from its dates, never stored. */
+/**
+ * Where a position of an employment, or the whole employment, is in time. Worked out from the dates, never
+ * stored. An employment has the first of these that any of its positions has.
+ */
 enum EmploymentStatus {
-    UPCOMING,
     CURRENT,
+    UPCOMING,
     ENDED;
 
     /**
-     * The end date is the last day of work, so on that day the employment is still current. One with an
+     * The end date is the last day of work, so that day is still current. One with an
      * unknown start date is taken as already started.
      */
-    static EmploymentStatus of(LocalDate start, LocalDate end, LocalDate today) {
-        if (start != null && start.isAfter(today)) return UPCOMING;
-        return end != null && end.isBefore(today) ? ENDED : CURRENT;
+    static EmploymentStatus of(Period period, LocalDate today) {
+        if (period.start() != null && period.start().isAfter(today)) return UPCOMING;
+        return period.end() != null && period.end().isBefore(today) ? ENDED : CURRENT;
     }
 
     @JsonValue

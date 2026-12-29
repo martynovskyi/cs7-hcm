@@ -71,9 +71,9 @@ public class EmploymentService {
         Person person = people.get(personId);
         List<Assignment> assignments = toAssignments(input);
         requireActive(assignments, List.of());
-        requireValidPeriod(personId, input, assignments, null);
+        requireNoOverlaps(personId, assignments, null);
 
-        Employment employment = new Employment(person, input.startDate(), input.endDate(), createdBy);
+        Employment employment = new Employment(person, createdBy);
         employment.setPositions(assignments, createdBy);
         employments.save(employment);
         logChange("Employment created", employment.getId(), createdBy);
@@ -84,9 +84,8 @@ public class EmploymentService {
         Employment employment = require(id);
         List<Assignment> assignments = toAssignments(input);
         requireActive(assignments, employment.getPositions());
-        requireValidPeriod(employment.getPerson().getId(), input, assignments, id);
+        requireNoOverlaps(employment.getPerson().getId(), assignments, id);
 
-        employment.change(input.startDate(), input.endDate(), updatedBy);
         employment.setPositions(assignments, updatedBy);
         logChange("Employment updated", id, updatedBy);
         return EmploymentResponses.Summary.of(employment);
@@ -109,8 +108,10 @@ public class EmploymentService {
             Assignment assignment = new Assignment(
                     positionService.require(p.positionId()),
                     p.departmentId() == null ? null : departmentService.require(p.departmentId()),
-                    p.fte());
-            if (assignments.stream().anyMatch(assignment::isSameJob)) {
+                    p.fte(),
+                    validPeriod(p.startDate(), p.endDate()));
+            if (assignments.stream()
+                    .anyMatch(a -> a.isSameJob(assignment) && a.period().overlaps(assignment.period()))) {
                 throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_POSITION_REPEATED);
             }
             assignments.add(assignment);
@@ -132,21 +133,23 @@ public class EmploymentService {
         }
     }
 
-    // Several employments at the same time are allowed, but not with the same position in the same department.
-    private void requireValidPeriod(
-            int personId, EmploymentRequests.Save input, List<Assignment> assignments, Integer ownId) {
-        LocalDate start = input.startDate();
-        LocalDate end = input.endDate();
+    private static Period validPeriod(LocalDate start, LocalDate end) {
         if (start != null && start.isBefore(EARLIEST_DATE) || end != null && end.isBefore(EARLIEST_DATE)) {
             throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_DATE_TOO_EARLY);
         }
         if (start != null && end != null && end.isBefore(start)) {
             throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.EMPLOYMENT_END_BEFORE_START);
         }
+        return new Period(start, end);
+    }
+
+    // Several employments at the same time are allowed, but not with the same position in the same department.
+    private void requireNoOverlaps(int personId, List<Assignment> assignments, Integer ownId) {
         boolean overlaps = employments.listByPerson(personId).stream()
                 .filter(e -> !e.getId().equals(ownId))
-                .filter(e -> e.getPositions().stream().anyMatch(p -> assignments.stream().anyMatch(a -> a.isSameJob(p))))
-                .anyMatch(e -> e.overlaps(start, end));
+                .flatMap(e -> e.getPositions().stream())
+                .anyMatch(p -> assignments.stream()
+                        .anyMatch(a -> a.isSameJob(p) && a.period().overlaps(p.getPeriod())));
         if (overlaps) throw new AppException(HttpStatus.CONFLICT, ErrorCode.EMPLOYMENT_OVERLAPS);
     }
 

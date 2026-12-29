@@ -51,7 +51,7 @@
       <ng-container matColumnDef="position">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Посада, ставка</th>
         <td mat-cell *matCellDef="let e">
-          @for (p of e.positions; track $index) {
+          @for (p of mainPositions(e); track $index) {
             <div>{{ p.position.name }}, {{ p.fte }}%</div>
             @if (p.department) {
               <div class="department" [title]="p.department.name">{{ p.department.short_name || p.department.name }}</div>

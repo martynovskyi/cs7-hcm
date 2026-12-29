@@ -17,7 +17,7 @@ import { EmployeeAbsences } from '../absence/employee-absences';
 import { DeleteEmploymentDialog, type DeleteEmploymentDialogData } from './delete-employment-dialog';
 import { EMPLOYMENT_DIALOG, EmploymentFormDialog, type EmploymentFormDialogData } from './employment-form-dialog';
 import { EmploymentService } from './employment.service';
-import { employmentStatusLabel, positionNames, type Employment } from './employment.types';
+import { employmentStatusLabel, positionNames, positionPeriod, type Employment } from './employment.types';
 
 // Everything about one employment (/hr/employees/:id). The person is changed in «Люди».
 @Component({
@@ -73,6 +73,7 @@ export class EmployeeProfile {
 
   protected readonly fullName = fullName;
   protected readonly positionNames = positionNames;
+  protected readonly positionPeriod = positionPeriod;
   protected readonly statusLabel = employmentStatusLabel;
   protected readonly formatDate = formatDate;
 

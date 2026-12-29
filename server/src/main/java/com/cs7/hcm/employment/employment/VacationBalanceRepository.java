@@ -18,8 +18,9 @@ interface VacationBalanceRepository extends JpaRepository<VacationBalance, Integ
             join fetch b.employment e
             join fetch e.person p
             where b.days > 0
-              and (e.startDate is null or e.startDate <= :today)
-              and (e.endDate is null or e.endDate >= :today)
+              and exists (select 1 from EmploymentPosition s where s.employment = e
+                and (s.startDate is null or s.startDate <= :today)
+                and (s.endDate is null or s.endDate >= :today))
             order by p.surname, p.name, p.patronymic, e.id, b.id
             """)
     List<VacationBalance> listUnusedOfCurrent(LocalDate today);

@@ -34,7 +34,7 @@ View, create, rename, deactivate and delete the positions that people are hired 
 - only a position that no employment has can be deleted, e.g. one added by mistake
 - an inactive position keeps its name: another one cannot have the same
 - employments refer to the position, so a new name also shows in past employments. When someone gets a
-  different job, choose another position instead of renaming this one
+  different job, end this position in the employment and add another one instead of renaming it
 
 ### UI
 - «Відділ кадрів» in the top bar → «Посади» (`/hr/positions`); actions are disabled without their permission

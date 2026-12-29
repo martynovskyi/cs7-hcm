@@ -18,7 +18,7 @@ import { formatDate } from '@/shared/format-date';
 import { DeleteEmploymentDialog, type DeleteEmploymentDialogData } from './delete-employment-dialog';
 import { EMPLOYMENT_DIALOG, EmploymentFormDialog, type EmploymentFormDialogData } from './employment-form-dialog';
 import { EmploymentService } from './employment.service';
-import { employmentStatusLabel, positionNames, type Employment } from './employment.types';
+import { employmentStatusLabel, positionNames, positionPeriod, type Employment } from './employment.types';
 
 // Employment history of one person (/people/:id/employments).
 @Component({
@@ -83,6 +83,7 @@ export class PersonEmployments {
   protected readonly fullName = fullName;
   protected readonly statusLabel = employmentStatusLabel;
   protected readonly positionNames = positionNames;
+  protected readonly positionPeriod = positionPeriod;
   protected readonly formatDate = formatDate;
 
   protected hire(person: PersonDetailData): void {

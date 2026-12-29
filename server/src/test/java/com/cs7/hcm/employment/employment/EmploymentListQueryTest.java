@@ -26,7 +26,7 @@ class EmploymentListQueryTest {
     void sortsByEachColumnThenByName() {
         assertThat(sort("position", "desc").toString())
                 .isEqualTo("mainPosition: DESC,person.surname: ASC,person.name: ASC,id: ASC");
-        assertThat(sort("start_date", "asc").iterator().next()).isEqualTo(Sort.Order.asc("startDate").nullsLast());
-        assertThat(sort("end_date", "desc").iterator().next()).isEqualTo(Sort.Order.desc("endDate").nullsLast());
+        assertThat(sort("start_date", "asc").iterator().next()).isEqualTo(Sort.Order.asc("firstDay").nullsLast());
+        assertThat(sort("end_date", "desc").iterator().next()).isEqualTo(Sort.Order.desc("lastDay").nullsLast());
     }
 }

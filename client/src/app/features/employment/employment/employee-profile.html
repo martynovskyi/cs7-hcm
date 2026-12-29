@@ -46,6 +46,9 @@
                     @if (p.department) {
                       <div class="department">{{ p.department.name }}</div>
                     }
+                    @if (positionPeriod(p); as period) {
+                      <div class="department">{{ period }}</div>
+                    }
                   }
                 </td>
               </tr>

@@ -22,6 +22,7 @@ import { EMPLOYMENT_DIALOG, EmploymentFormDialog, type EmploymentFormDialogData 
 import { EmploymentService } from './employment.service';
 import {
   employmentStatusLabel,
+  mainPositions,
   type Employment,
   type EmploymentFilter,
   type EmploymentSortField,
@@ -102,6 +103,7 @@ export class Employees {
   protected readonly rows = computed<Employment[]>(() => (this.list.hasValue() ? this.list.value().data : []));
   protected readonly total = computed(() => (this.list.hasValue() ? this.list.value().total : 0));
 
+  protected readonly mainPositions = mainPositions;
   protected readonly statusLabel = employmentStatusLabel;
   protected readonly fullName = fullName;
   protected readonly formatDate = formatDate;

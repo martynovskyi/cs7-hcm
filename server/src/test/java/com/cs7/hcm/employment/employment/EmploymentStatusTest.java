@@ -20,6 +20,6 @@ class EmploymentStatusTest {
         "2026-01-01, 2026-06-14, ENDED",
     })
     void dependsOnTheDates(LocalDate start, LocalDate end, EmploymentStatus expected) {
-        assertThat(EmploymentStatus.of(start, end, LocalDate.of(2026, 6, 15))).isEqualTo(expected);
+        assertThat(EmploymentStatus.of(new Period(start, end), LocalDate.of(2026, 6, 15))).isEqualTo(expected);
     }
 }

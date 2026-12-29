@@ -42,7 +42,7 @@ All fields are mandatory. Dates are `yyyy-MM-dd`, from 1900-01-01.
 ### Business rules
 - an absence does not change a balance, and only vacations concern balances at all
 - `days` of an absence may be fewer than in its period, e.g. because of public holidays. The form suggests the calendar days
-- days off have to be within the employment, if its dates are known. This is checked when saving days off, not when the
+- days off have to be between the first and the last day of the employment, if they are known; time between two positions is not checked. This is checked when saving days off, not when the
   dates of the employment change later
 - the period of a balance may go beyond the employment, e.g. the calendar year in which the person was hired
 - an employment that has days off or balances cannot be deleted (`409`)

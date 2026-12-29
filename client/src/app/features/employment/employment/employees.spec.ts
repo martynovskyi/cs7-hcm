@@ -20,8 +20,10 @@ const page: EmploymentsPage = {
       id: 10,
       person: { id: 5, surname: 'Петренко', name: 'Іван', patronymic: null },
       positions: [
-        { position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: { id: 6, name: 'Бухгалтерія', short_name: null, status: 'active' }, fte: 50 },
-        { position: { id: 4, name: 'Юрист', status: 'active' }, department: null, fte: 50 },
+        { position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: { id: 6, name: 'Бухгалтерія', short_name: null, status: 'active' }, fte: 50, start_date: '2026-01-15', end_date: null, status: 'current' },
+        { position: { id: 4, name: 'Юрист', status: 'active' }, department: null, fte: 50, start_date: '2026-02-01', end_date: null, status: 'current' },
+        // Not shown: the person does something else now.
+        { position: { id: 5, name: 'Водій', status: 'active' }, department: null, fte: 100, start_date: '2026-01-15', end_date: '2026-01-31', status: 'ended' },
       ],
       start_date: '2026-01-15',
       end_date: null,

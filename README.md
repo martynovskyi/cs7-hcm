@@ -18,6 +18,22 @@ docker compose cp docker/initdb/05_absence.sql postgres:/tmp/05_absence.sql
 docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/05_absence.sql'
 ```
 
+If `employment.employment` still has the columns `start_date` and `end_date`, move them to the positions. Make a backup, stop the server and run this in `psql`:
+
+```sql
+BEGIN;
+ALTER TABLE employment.employment_position
+  ADD COLUMN start_date DATE,
+  ADD COLUMN end_date DATE,
+  ADD CONSTRAINT chk_employment_position_dates CHECK (end_date >= start_date),
+  DROP CONSTRAINT uq_employment_position;
+UPDATE employment.employment_position p SET start_date = e.start_date, end_date = e.end_date
+  FROM employment.employment e WHERE e.id = p.employment_id;
+ALTER TABLE employment.employment DROP COLUMN start_date, DROP COLUMN end_date;
+CREATE INDEX ON employment.employment_position (employment_id);
+COMMIT;
+```
+
 Later schema changes are Flyway scripts in `server/src/main/resources/db/migration`; the server applies pending ones when it starts. Create one with `.\migrate.ps1 create <name>`.
 
 ## Development

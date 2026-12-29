@@ -8,9 +8,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** A position held during an employment, the department it is in and how much of a full-time job it takes. */
+/** A position held during an employment: when, in which department and how much of a full-time job it takes. */
 @Entity
 @Table(schema = "employment", name = "employment_position")
 class EmploymentPosition {
@@ -25,6 +26,8 @@ class EmploymentPosition {
     @ManyToOne(fetch = FetchType.LAZY)
     private Department department;
     private Integer fte;
+    private LocalDate startDate;
+    private LocalDate endDate;
     private LocalDateTime createdAt;
     private Integer createdBy;
     private LocalDateTime updatedAt;
@@ -37,6 +40,8 @@ class EmploymentPosition {
         this.position = assignment.position();
         this.department = assignment.department();
         this.fte = assignment.fte();
+        this.startDate = assignment.period().start();
+        this.endDate = assignment.period().end();
         this.createdBy = createdBy;
         this.createdAt = UtcTime.now();
         this.updatedBy = createdBy;
@@ -45,9 +50,11 @@ class EmploymentPosition {
 
     /** The position itself stays the same. */
     void change(Assignment assignment, int updatedBy) {
-        if (assignment.isSameJob(this) && fte == assignment.fte()) return;
+        if (assignment.isSameJob(this) && fte == assignment.fte() && assignment.period().equals(getPeriod())) return;
         this.department = assignment.department();
         this.fte = assignment.fte();
+        this.startDate = assignment.period().start();
+        this.endDate = assignment.period().end();
         this.updatedBy = updatedBy;
         this.updatedAt = UtcTime.now();
     }
@@ -64,6 +71,14 @@ class EmploymentPosition {
     /** Percent of a full-time job. */
     int getFte() {
         return fte;
+    }
+
+    Period getPeriod() {
+        return new Period(startDate, endDate);
+    }
+
+    EmploymentStatus getStatus(LocalDate today) {
+        return EmploymentStatus.of(getPeriod(), today);
     }
 
     Integer getCreatedBy() {

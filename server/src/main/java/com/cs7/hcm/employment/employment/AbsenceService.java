@@ -90,8 +90,9 @@ public class AbsenceService {
             throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.ABSENCE_TOO_MANY_DAYS);
         }
         Employment employment = absence.getEmployment();
-        if (employment.getStartDate() != null && start.isBefore(employment.getStartDate())
-                || employment.getEndDate() != null && end.isAfter(employment.getEndDate())) {
+        Period worked = employment.getPeriod();
+        if (worked.start() != null && start.isBefore(worked.start())
+                || worked.end() != null && end.isAfter(worked.end())) {
             throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.ABSENCE_OUTSIDE_EMPLOYMENT);
         }
         boolean overlaps = absences.findAllByEmploymentIdOrderByStartDateDesc(employment.getId()).stream()

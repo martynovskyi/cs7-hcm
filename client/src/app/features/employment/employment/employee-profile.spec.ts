@@ -19,6 +19,17 @@ const employment: Employment = {
       position: { id: 4, name: 'Юрист', status: 'active' },
       department: { id: 6, name: 'Канцелярія', short_name: 'КАНЦ', status: 'active' },
       fte: 50,
+      start_date: '2024-07-01',
+      end_date: null,
+      status: 'current',
+    },
+    {
+      position: { id: 3, name: 'Бухгалтер', status: 'active' },
+      department: null,
+      fte: 100,
+      start_date: '2024-01-15',
+      end_date: '2024-06-30',
+      status: 'ended',
     },
   ],
   start_date: '2024-01-15',
@@ -28,7 +39,7 @@ const employment: Employment = {
 const former: Employment = {
   ...employment,
   id: 9,
-  positions: [{ position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: null, fte: 100 }],
+  positions: [{ position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: null, fte: 100, start_date: null, end_date: '2020-12-31', status: 'ended' }],
   start_date: null,
   end_date: '2020-12-31',
   status: 'ended',
@@ -61,7 +72,7 @@ describe('EmployeeProfile', () => {
     expect(screen.getByRole('link', { name: 'Відкрити в «Люди»' })).toHaveAttribute('href', '/people/5');
 
     const job = await section('Робота');
-    for (const name of ['Посада, ставка Юрист, 50% Канцелярія', 'Дата прийняття 15.01.2024', 'Дата звільнення —', 'Стан Працює']) {
+    for (const name of ['Посада, ставка Юрист, 50% Канцелярія з 01.07.2024 Бухгалтер, 100% 15.01.2024 – 30.06.2024', 'Дата прийняття 15.01.2024', 'Дата звільнення —', 'Стан Працює']) {
       expect(job.getByRole('row', { name })).toBeInTheDocument();
     }
     expect(await screen.findByRole('region', { name: 'Залишки відпусток' })).toBeInTheDocument();

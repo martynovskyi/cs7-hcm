@@ -17,15 +17,25 @@ final class EmploymentResponses {
     }
 
     /** @param department null when it is not known */
-    record PositionInfo(PositionResponses.Summary position, DepartmentResponses.Summary department, int fte) {
-        static PositionInfo of(EmploymentPosition p) {
+    record PositionInfo(
+            PositionResponses.Summary position,
+            DepartmentResponses.Summary department,
+            int fte,
+            @JsonProperty("start_date") LocalDate startDate,
+            @JsonProperty("end_date") LocalDate endDate,
+            EmploymentStatus status) {
+        static PositionInfo of(EmploymentPosition p, LocalDate today) {
             return new PositionInfo(
                     PositionResponses.Summary.of(p.getPosition()),
                     p.getDepartment() == null ? null : DepartmentResponses.Summary.of(p.getDepartment()),
-                    p.getFte());
+                    p.getFte(),
+                    p.getPeriod().start(),
+                    p.getPeriod().end(),
+                    p.getStatus(today));
         }
     }
 
+    /** The dates and the status are worked out from the positions. */
     record Summary(
             int id,
             PersonName person,
@@ -34,13 +44,15 @@ final class EmploymentResponses {
             @JsonProperty("end_date") LocalDate endDate,
             EmploymentStatus status) {
         static Summary of(Employment e) {
+            LocalDate today = LocalDate.now();
+            Period period = e.getPeriod();
             return new Summary(
                     e.getId(),
                     PersonName.of(e.getPerson()),
-                    e.getPositions().stream().map(PositionInfo::of).toList(),
-                    e.getStartDate(),
-                    e.getEndDate(),
-                    EmploymentStatus.of(e.getStartDate(), e.getEndDate(), LocalDate.now()));
+                    e.getPositions().stream().map(p -> PositionInfo.of(p, today)).toList(),
+                    period.start(),
+                    period.end(),
+                    e.getStatus(today));
         }
     }
 

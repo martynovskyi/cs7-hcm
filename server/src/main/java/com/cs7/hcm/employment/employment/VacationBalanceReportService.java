@@ -34,7 +34,7 @@ public class VacationBalanceReportService {
         }
         return totals.entrySet().stream()
                 .map(e -> new VacationBalanceReportPdf.Row(
-                        fullName(e.getKey().getPerson()), positions(e.getKey()), e.getValue()))
+                        fullName(e.getKey().getPerson()), positions(e.getKey(), today), e.getValue()))
                 .toList();
     }
 
@@ -44,8 +44,12 @@ public class VacationBalanceReportService {
                 .collect(Collectors.joining(" "));
     }
 
-    // The same position may be held in two departments.
-    private static String positions(Employment e) {
-        return e.getPositions().stream().map(p -> p.getPosition().getName()).distinct().collect(Collectors.joining(", "));
+    // Those held now. The same position may be held in two departments.
+    private static String positions(Employment e, LocalDate today) {
+        return e.getPositions().stream()
+                .filter(p -> p.getStatus(today) == EmploymentStatus.CURRENT)
+                .map(p -> p.getPosition().getName())
+                .distinct()
+                .collect(Collectors.joining(", "));
     }
 }

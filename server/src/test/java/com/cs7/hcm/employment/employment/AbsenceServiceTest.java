@@ -41,9 +41,14 @@ class AbsenceServiceTest {
     @Mock EmploymentService employmentService;
     @InjectMocks AbsenceService service;
 
-    private final Employment employment = new Employment(mock(Person.class), HIRED, LEFT, 1);
+    private final Employment employment = new Employment(mock(Person.class), 1);
     private final Absence june = new Absence(employment, 1);
     private final VacationBalance year = new VacationBalance(employment, 1);
+
+    private static EmploymentPosition worked(Employment employment, LocalDate start, LocalDate end) {
+        return new EmploymentPosition(
+                employment, new Assignment(mock(Position.class), null, 100, new Period(start, end)), 1);
+    }
 
     private static LocalDate date(String value) {
         return LocalDate.parse(value);
@@ -60,6 +65,7 @@ class AbsenceServiceTest {
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(employment, "id", 10);
+        employment.getPositions().add(worked(employment, HIRED, LEFT));
         june.change(AbsenceType.SICK, date("2026-06-10"), date("2026-06-20"), 11, 1);
         ReflectionTestUtils.setField(june, "id", 3);
         year.change(date("2025-01-01"), date("2025-12-31"), 9, 1);
@@ -150,7 +156,7 @@ class AbsenceServiceTest {
 
     @Test
     void anUnknownEmploymentDateSetsNoLimit() {
-        employment.change(null, null, 1);
+        employment.getPositions().add(worked(employment, null, null));
         assertThat(service.createAbsence(10, off("2001-01-01", "2001-01-02", 2), ACTOR).id()).isEqualTo(5);
         assertThat(service.createAbsence(10, off("2030-01-01", "2030-01-02", 2), ACTOR).id()).isEqualTo(5);
     }

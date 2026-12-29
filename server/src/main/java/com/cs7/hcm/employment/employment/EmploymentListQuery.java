@@ -30,8 +30,8 @@ record EmploymentListQuery(PageQuery page, String status, Sort sort) {
         return switch (field == null ? "" : field) {
             case "position" -> Sort.by(direction, "mainPosition").and(byFullName);
             // Employments without the date come last in both directions.
-            case "start_date" -> Sort.by(new Sort.Order(direction, "startDate").nullsLast()).and(byFullName);
-            case "end_date" -> Sort.by(new Sort.Order(direction, "endDate").nullsLast()).and(byFullName);
+            case "start_date" -> Sort.by(new Sort.Order(direction, "firstDay").nullsLast()).and(byFullName);
+            case "end_date" -> Sort.by(new Sort.Order(direction, "lastDay").nullsLast()).and(byFullName);
             default -> Sort.by(direction, "person.surname", "person.name").and(Sort.by("id"));
         };
     }

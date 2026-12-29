@@ -39,7 +39,7 @@
           </td>
         </tr>
         <tr>
-          <th scope="row">Посада, ставка, підрозділ</th>
+          <th scope="row">Посада, ставка, підрозділ, дати</th>
           <td formArrayName="positions">
             @for (position of positions.controls; track position; let i = $index) {
               <div class="position" [formGroupName]="i">
@@ -67,6 +67,14 @@
                     }
                   </mat-select>
                 </mat-form-field>
+                <div class="date">
+                  <span class="helper-text" aria-hidden="true">Перший день</span>
+                  <app-date-field formControlName="startDate" [label]="'Перший день ' + (i + 1)" />
+                </div>
+                <div class="date">
+                  <span class="helper-text" aria-hidden="true">Останній день</span>
+                  <app-date-field formControlName="endDate" [label]="'Останній день ' + (i + 1)" />
+                </div>
               </div>
             }
             <button mat-button type="button" [disabled]="positions.length >= maxPositions" (click)="addPosition()">
@@ -74,24 +82,12 @@
               Додати посаду
             </button>
             @if (positions.length > 1) {
-              <p class="helper-text">Разом: {{ totalFte() }}%</p>
+              <p class="helper-text">Разом без завершених: {{ totalFte() }}%</p>
             }
+            <p class="helper-text">Залиште дату порожньою, якщо вона невідома. Щоб звільнити людину, вкажіть останній день на кожній посаді.</p>
             @if (positionOptions.hasValue() && availablePositions().length === 0) {
               <p class="helper-text">Спочатку додайте посади на сторінці «Посади».</p>
             }
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Дата прийняття</th>
-          <td>
-            <app-date-field formControlName="startDate" label="Дата прийняття" />
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Дата звільнення</th>
-          <td>
-            <app-date-field formControlName="endDate" label="Дата звільнення" />
-            <p class="helper-text">Останній день роботи. Залиште порожнім, якщо він невідомий.</p>
           </td>
         </tr>
       </tbody>

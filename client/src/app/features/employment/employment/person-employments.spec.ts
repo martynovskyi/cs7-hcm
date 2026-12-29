@@ -10,8 +10,8 @@ import { PersonEmployments } from './person-employments';
 const URL = '/api/v1/people/5/employments';
 const person = { id: 5, surname: 'Петренко', name: 'Іван', patronymic: null };
 const history: Employment[] = [
-  { id: 11, person, positions: [{ position: { id: 4, name: 'Юрист', status: 'active' }, department: { id: 6, name: 'Канцелярія', short_name: 'КАНЦ', status: 'active' }, fte: 100 }], start_date: '2025-01-01', end_date: null, status: 'current' },
-  { id: 10, person, positions: [{ position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: null, fte: 50 }], start_date: null, end_date: '2020-12-31', status: 'ended' },
+  { id: 11, person, positions: [{ position: { id: 4, name: 'Юрист', status: 'active' }, department: { id: 6, name: 'Канцелярія', short_name: 'КАНЦ', status: 'active' }, fte: 100, start_date: '2025-01-01', end_date: null, status: 'current' }], start_date: '2025-01-01', end_date: null, status: 'current' },
+  { id: 10, person, positions: [{ position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: null, fte: 50, start_date: null, end_date: '2020-12-31', status: 'ended' }], start_date: null, end_date: '2020-12-31', status: 'ended' },
 ];
 
 async function renderPage(
@@ -38,7 +38,7 @@ describe('PersonEmployments', () => {
     const user = await renderPage(['employment:read']);
     (await expectRequest(URL)).flush(history);
 
-    const ended = within((await screen.findByRole('cell', { name: 'Бухгалтер, 50%' })).closest('tr')!);
+    const ended = within((await screen.findByRole('cell', { name: 'Бухгалтер, 50% до 31.12.2020' })).closest('tr')!);
     for (const name of ['—', '31.12.2020', 'Завершено']) {
       expect(ended.getByRole('cell', { name })).toBeInTheDocument();
     }
@@ -88,7 +88,7 @@ describe('PersonEmployments', () => {
     await user.click(screen.getByRole('button', { name: 'Скасувати' }));
 
     await choose(user, 'Бухгалтер', 'Редагувати');
-    expect(await screen.findByLabelText('Дата звільнення')).toHaveValue('31.12.2020');
+    expect(await screen.findByLabelText('Останній день 1')).toHaveValue('31.12.2020');
   });
 
   it('deletes after confirmation and reloads', async () => {

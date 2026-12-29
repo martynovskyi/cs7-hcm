@@ -35,7 +35,7 @@ View, create, rename, deactivate and delete the departments that people work in.
 - only a department that no employment has can be deleted, e.g. one added by mistake
 - an inactive department keeps its name: another one cannot have the same
 - employments refer to the department, so a new name also shows in past employments. When someone moves
-  to another department, choose it in the employment instead of renaming this one
+  to another department, end the position in the employment and add it again with the new department, instead of renaming this one
 - the employees list shows the short name if there is one, with the full name as a tooltip; other places show the full name
 
 ### UI

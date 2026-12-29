@@ -12,7 +12,7 @@ const person = { id: 5, surname: 'Петренко', name: 'Іван', patronymi
 const employment: Employment = {
   id: 10,
   person,
-  positions: [{ position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: null, fte: 50 }],
+  positions: [{ position: { id: 3, name: 'Бухгалтер', status: 'active' }, department: null, fte: 50, start_date: '2026-01-01', end_date: null, status: 'current' }],
   start_date: '2026-01-01',
   end_date: null,
   status: 'current',
@@ -47,11 +47,11 @@ describe('EmploymentFormDialog', () => {
 
     await user.click(screen.getByRole('combobox', { name: 'Посада 1' }));
     await user.click(await screen.findByRole('option', { name: 'Юрист' }));
-    setDate('Дата прийняття', '2026-02-01');
+    setDate('Перший день 1', '2026-02-01');
     await user.click(screen.getByRole('button', { name: 'Прийняти' }));
 
     const req = await expectRequest({ method: 'POST', url: '/api/v1/people/5/employments' });
-    expect(req.request.body).toEqual({ positions: [{ position_id: 4, department_id: null, fte: 100 }], start_date: '2026-02-01', end_date: null });
+    expect(req.request.body).toEqual({ positions: [{ position_id: 4, department_id: null, fte: 100, start_date: '2026-02-01', end_date: null }] });
     expect(dialogRef.disableClose).toBe(true);
     req.flush({});
     expect(dialogRef.close).toHaveBeenCalledWith(true);
@@ -79,12 +79,12 @@ describe('EmploymentFormDialog', () => {
     const { dialogRef, user } = await renderDialog({ employment });
     expect(screen.getByRole('heading', { name: 'Редагувати працевлаштування' })).toBeInTheDocument();
     expect(await screen.findByText('Бухгалтер')).toBeInTheDocument();
-    expect(screen.getByLabelText('Дата прийняття')).toHaveValue('01.01.2026');
+    expect(screen.getByLabelText('Перший день 1')).toHaveValue('01.01.2026');
 
-    setDate('Дата звільнення', '2026-03-31');
+    setDate('Останній день 1', '2026-03-31');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
     const req = await expectRequest({ method: 'PATCH', url: '/api/v1/employments/10' });
-    expect(req.request.body).toEqual({ positions: [{ position_id: 3, department_id: null, fte: 50 }], start_date: '2026-01-01', end_date: '2026-03-31' });
+    expect(req.request.body).toEqual({ positions: [{ position_id: 3, department_id: null, fte: 50, start_date: '2026-01-01', end_date: '2026-03-31' }] });
     req.flush({});
     expect(dialogRef.close).toHaveBeenCalledWith(true);
   });
@@ -95,10 +95,10 @@ describe('EmploymentFormDialog', () => {
     expect(fte).toHaveValue(50);
     await user.clear(fte);
     await user.type(fte, '150');
-    setDate('Дата прийняття', '');
+    setDate('Перший день 1', '');
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
     const req = await expectRequest('/api/v1/employments/10');
-    expect(req.request.body).toEqual({ positions: [{ position_id: 3, department_id: null, fte: 150 }], start_date: null, end_date: null });
+    expect(req.request.body).toEqual({ positions: [{ position_id: 3, department_id: null, fte: 150, start_date: null, end_date: null }] });
   });
 
   it('splits the time between two jobs, then goes back to one', async () => {
@@ -106,7 +106,7 @@ describe('EmploymentFormDialog', () => {
     expect(screen.queryByRole('button', { name: 'Прибрати посаду 1' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Додати посаду' }));
     expect(screen.getByRole('spinbutton', { name: 'Ставка 2, %' })).toHaveValue(50);
-    expect(screen.getByText('Разом: 100%')).toBeInTheDocument();
+    expect(screen.getByText('Разом без завершених: 100%')).toBeInTheDocument();
     await user.click(screen.getByRole('combobox', { name: 'Посада 2' }));
     await user.click(await screen.findByRole('option', { name: 'Юрист' }));
 
@@ -114,15 +114,33 @@ describe('EmploymentFormDialog', () => {
     await user.click(save);
     const both = await expectRequest('/api/v1/employments/10');
     expect(both.request.body.positions).toEqual([
-      { position_id: 3, department_id: null, fte: 50 },
-      { position_id: 4, department_id: null, fte: 50 },
+      { position_id: 3, department_id: null, fte: 50, start_date: '2026-01-01', end_date: null },
+      { position_id: 4, department_id: null, fte: 50, start_date: null, end_date: null },
     ]);
     both.flush(...errorResponse(500));
 
     await user.click(await screen.findByRole('button', { name: 'Прибрати посаду 1' }));
     await user.click(save);
     const one = await expectRequest('/api/v1/employments/10');
-    expect(one.request.body.positions).toEqual([{ position_id: 4, department_id: null, fte: 50 }]);
+    expect(one.request.body.positions).toEqual([{ position_id: 4, department_id: null, fte: 50, start_date: null, end_date: null }]);
+  });
+
+  it('moves to another position after the first one ends', async () => {
+    const { user } = await renderDialog({ employment });
+    setDate('Останній день 1', '2026-03-31');
+    await user.click(screen.getByRole('button', { name: 'Додати посаду' }));
+    // The one that has ended leaves the whole time free.
+    expect(screen.getByRole('spinbutton', { name: 'Ставка 2, %' })).toHaveValue(100);
+    expect(screen.getByText('Разом без завершених: 100%')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Посада 2' }));
+    await user.click(await screen.findByRole('option', { name: 'Юрист' }));
+    setDate('Перший день 2', '2026-04-01');
+    await user.click(screen.getByRole('button', { name: 'Зберегти' }));
+    const req = await expectRequest('/api/v1/employments/10');
+    expect(req.request.body.positions).toEqual([
+      { position_id: 3, department_id: null, fte: 50, start_date: '2026-01-01', end_date: '2026-03-31' },
+      { position_id: 4, department_id: null, fte: 100, start_date: '2026-04-01', end_date: null },
+    ]);
   });
 
   it('sets and clears the department', async () => {
@@ -133,7 +151,7 @@ describe('EmploymentFormDialog', () => {
       await user.click(await screen.findByRole('option', { name: option }));
       await user.click(save);
       const req = await expectRequest('/api/v1/employments/10');
-      expect(req.request.body.positions).toEqual([{ position_id: 3, department_id: id, fte: 50 }]);
+      expect(req.request.body.positions).toEqual([{ position_id: 3, department_id: id, fte: 50, start_date: '2026-01-01', end_date: null }]);
       req.flush(...errorResponse(500));
       await screen.findByRole('alert');
     }
@@ -145,7 +163,7 @@ describe('EmploymentFormDialog', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
     const req = await expectRequest('/api/v1/employments/10');
-    expect(req.request.body.positions).toEqual([{ position_id: 3, department_id: 6, fte: 50 }]);
+    expect(req.request.body.positions).toEqual([{ position_id: 3, department_id: 6, fte: 50, start_date: '2026-01-01', end_date: null }]);
   });
 
   it('offers an inactive position only to the employment that has it', async () => {
@@ -182,7 +200,7 @@ describe('EmploymentFormDialog', () => {
 
   it('does not drop a half-typed date silently', async () => {
     const { dialogRef, user } = await renderDialog({ employment });
-    fireEvent.input(screen.getByLabelText('Дата звільнення'), { target: { value: '31.03' } });
+    fireEvent.input(screen.getByLabelText('Останній день 1'), { target: { value: '31.03' } });
     await user.click(screen.getByRole('button', { name: 'Зберегти' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Некоректна дата');
     expect(dialogRef.disableClose).toBe(false);

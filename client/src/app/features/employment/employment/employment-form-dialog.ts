@@ -15,11 +15,11 @@ import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
 import { DateField } from '@/shared/date-field';
 import { FORM_DIALOG } from '@/shared/dialog';
-import { formatDate } from '@/shared/format-date';
+import { formatDate, toIsoDate } from '@/shared/format-date';
 import { DepartmentService } from '../department/department.service';
 import { PositionService } from '../position/position.service';
 import { EmploymentService } from './employment.service';
-import { MAX_POSITIONS, type Employment, type EmploymentPerson } from './employment.types';
+import { MAX_POSITIONS, type Employment, type EmploymentPerson, type EmploymentPosition } from './employment.types';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MAX_SUGGESTIONS = 10;
@@ -57,12 +57,13 @@ export interface EmploymentFormDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employment-form-dialog.html',
   styles: `
-    .position { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .position { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 24px; }
     /* Long names are shortened instead of widening the table. */
     .attr-table { table-layout: fixed; }
     .position-select { flex: 1 1 160px; min-width: 0; }
     .department-select { flex: 1 0 100%; min-width: 0; }
     .fte { flex: 0 0 88px; }
+    .date { flex: 1 1 160px; min-width: 0; }
     @media (max-width: 599.98px) {
       .attr-table th, .attr-table td { display: block; width: auto; }
       .attr-table th { padding-bottom: 0; border-bottom: 0; }
@@ -86,12 +87,8 @@ export class EmploymentFormDialog {
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly form = this.fb.group({
     positions: this.fb.array(
-      this.employment?.positions.map((p) => this.positionGroup(p.position.id, p.department?.id ?? null, p.fte)) ?? [
-        this.positionGroup(null, null, 100),
-      ],
+      this.employment?.positions.map((p) => this.positionGroup(p.fte, p)) ?? [this.positionGroup(100)],
     ),
-    startDate: [this.employment?.start_date ?? ''],
-    endDate: [this.employment?.end_date ?? ''],
   });
 
   protected readonly positionOptions = rxResource({ stream: () => this.positionService.list() });
@@ -142,18 +139,29 @@ export class EmploymentFormDialog {
     return this.form.controls.positions;
   }
 
+  // Positions that have ended take no time any more.
   protected totalFte(): number {
-    return this.positions.getRawValue().reduce((sum, p) => sum + (p.fte ?? 0), 0);
+    const today = toIsoDate(new Date());
+    return this.positions
+      .getRawValue()
+      .filter((p) => !p.endDate || p.endDate >= today)
+      .reduce((sum, p) => sum + (p.fte ?? 0), 0);
   }
 
   // Suggests what is left of a full-time job.
   protected addPosition(): void {
     const left = 100 - this.totalFte();
-    this.positions.push(this.positionGroup(null, null, left > 0 ? left : null));
+    this.positions.push(this.positionGroup(left > 0 ? left : null));
   }
 
-  private positionGroup(positionId: number | null, departmentId: number | null, fte: number | null) {
-    return this.fb.group({ positionId: [positionId], departmentId: [departmentId], fte: [fte] });
+  private positionGroup(fte: number | null, current?: EmploymentPosition) {
+    return this.fb.group({
+      positionId: [current?.position.id ?? null],
+      departmentId: [current?.department?.id ?? null],
+      fte: [fte],
+      startDate: [current?.start_date ?? ''],
+      endDate: [current?.end_date ?? ''],
+    });
   }
 
   protected submit(): void {
@@ -164,25 +172,24 @@ export class EmploymentFormDialog {
       this.error.set('Оберіть людину зі списку');
       return;
     }
-    const { startDate: start, endDate: end } = this.form.controls;
-    if (start.hasError('date') || end.hasError('date')) {
+    if (this.positions.controls.some(({ controls: c }) => c.startDate.hasError('date') || c.endDate.hasError('date'))) {
       this.error.set('Некоректна дата');
       return;
     }
-    const { positions, startDate, endDate } = this.form.getRawValue();
+    const { positions } = this.form.getRawValue();
     // The server cannot read a fraction and would only answer that the request is invalid.
     if (positions.some(({ fte }) => fte !== null && !Number.isInteger(fte))) {
       this.error.set('Ставка має бути цілим числом від 1 до 200 %');
       return;
     }
     const body = {
-      positions: positions.map(({ positionId, departmentId, fte }) => ({
+      positions: positions.map(({ positionId, departmentId, fte, startDate, endDate }) => ({
         position_id: positionId,
         department_id: departmentId,
         fte,
+        start_date: startDate || null,
+        end_date: endDate || null,
       })),
-      start_date: startDate || null,
-      end_date: endDate || null,
     };
 
     this.error.set('');

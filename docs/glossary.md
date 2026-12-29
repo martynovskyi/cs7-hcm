@@ -47,10 +47,10 @@ birth date belong to `people`.
 
 | Term | In code | In the UI | Meaning | Status |
 |---|---|---|---|---|
-| Employment | `Employment`, `employment.employment` | «Працевлаштування»; «Працівники» for the list and menu | One period of work of a person: start and end dates, and one or more positions | exists |
+| Employment | `Employment`, `employment.employment` | «Працевлаштування»; «Працівники» for the list and menu | Says that a person has the role of an employee; has one or more positions. Its dates and status are worked out from them | exists |
 | Position | `Position`, `employment.position` | «Посада» | What people are hired as; managed on their own page. Is **active** or **inactive** («Активна» / «Неактивна») | exists |
 | Department | `Department`, `employment.department` | «Підрозділ» | A part of the organization where people work: a department, chair, office. A flat list, managed on its own page. May have an abbreviation: `short_name`, «Скорочення». Is **active** or **inactive** («Активний» / «Неактивний») | exists |
-| Employment position | `EmploymentPosition`, `employment.employment_position` | «Посада, ставка» | A position held during an employment, with its FTE and, if known, department | exists |
+| Employment position | `EmploymentPosition`, `employment.employment_position` | «Посада, ставка» | A position held during an employment: its dates, FTE and, if known, department | exists |
 | FTE | `fte` | «Ставка» | How much of a full-time job an employment position takes, in percent: 100 is full time | exists |
 | Absence | `Absence`, `employment.absence` | «Відсутність» | Days off that an employee takes: a vacation, sick leave, unpaid leave or other; its period and number of days | exists |
 | Vacation balance | `VacationBalance`, `employment.vacation_balance` | «Залишок відпустки» | Vacation days left unused for a period, e.g. the previous year. Entered by hand for now | exists |
@@ -71,14 +71,15 @@ table or class of their own:
 | Former employee / student | «Колишній працівник» / «Колишній студент» | A person who has only ended relations of that kind |
 
 A relation is **current** when it has started (an unknown start date counts as started) and its end date is empty or not yet passed (the end
-date is the last day). One that has not started yet is **upcoming**.
+date is the last day). One that has not started yet is **upcoming**. An employment has no dates of its own: it is current
+when any of its positions is, otherwise upcoming when any of them is, otherwise ended.
 
 ## Actions
 
 | Action | In the UI | What it does |
 |---|---|---|
 | Hire | «Прийняти на роботу» | Adds an employment to a new or existing person |
-| Dismiss | «Звільнити» | Sets the end date of an employment; the person and history stay |
+| Dismiss | «Звільнити» | Sets the end date of every position of an employment that has not ended; the person and history stay |
 | Enroll | «Зарахувати» | Adds an enrollment to a new or existing person |
 | End enrollment | «Завершити навчання» | Sets the end date of an enrollment |
 | Block / activate | «Заблокувати» / «Активувати» | Changes an account's status; never used for people |

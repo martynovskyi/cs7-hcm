@@ -8,8 +8,9 @@ import java.util.Objects;
  *
  * @param department null when it is not known
  * @param fte percent of a full-time job
+ * @param period when the person holds the position
  */
-record Assignment(Position position, Department department, int fte) {
+record Assignment(Position position, Department department, int fte, Period period) {
 
     boolean isSameJob(EmploymentPosition other) {
         return isSamePosition(other) && isSameDepartment(other);
