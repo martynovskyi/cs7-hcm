@@ -1,0 +1,85 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    @if (error()) {
+      <app-alert severity="error" style="margin-bottom: 16px">{{ error() }}</app-alert>
+    }
+    <table class="attr-table">
+      <tbody>
+        @if (data.ofRelative) {
+          <tr>
+            <th scope="row">Ім'я родича</th>
+            <td>
+              <mat-form-field class="compact-field">
+                <textarea matInput appSoftWrap formControlName="relativeName" aria-label="Ім'я родича" autocomplete="off" required maxlength="255"></textarea>
+              </mat-form-field>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Ким доводиться</th>
+            <td>
+              <mat-form-field class="compact-field">
+                <textarea matInput appSoftWrap formControlName="kinship" aria-label="Ким доводиться" placeholder="мати, чоловік, сестра" autocomplete="off" maxlength="100"></textarea>
+              </mat-form-field>
+            </td>
+          </tr>
+        }
+        <tr>
+          <th scope="row">Вид</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <mat-select formControlName="type" aria-label="Вид">
+                @for (t of types; track t.value) {
+                  <mat-option [value]="t.value">{{ t.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Контакт</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <textarea
+                #valueInput
+                matInput
+                appSoftWrap
+                formControlName="value"
+                aria-label="Контакт"
+                [placeholder]="typeInfo().placeholder"
+                [attr.inputmode]="typeInfo().inputMode"
+                autocomplete="off"
+                required
+                maxlength="255"
+                (focus)="startValue(valueInput)"
+                (blur)="formatValue()"
+              ></textarea>
+            </mat-form-field>
+            @if (typeInfo().hint; as hint) {
+              <p class="helper-text">{{ hint }}</p>
+            }
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Примітка</th>
+          <td>
+            <mat-form-field class="compact-field">
+              <textarea matInput cdkTextareaAutosize style="min-height: 48px" formControlName="note" aria-label="Примітка" maxlength="500"></textarea>
+            </mat-form-field>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Основний</th>
+          <td>
+            <mat-checkbox formControlName="isPrimary" aria-label="Основний" />
+            <p class="helper-text">Основним може бути один контакт кожного виду. Попередній перестане ним бути.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="loading()" (click)="dialogRef.close()">Скасувати</button>
+    <button mat-flat-button type="submit" [disabled]="loading()">{{ data.contact ? 'Зберегти' : 'Додати' }}</button>
+  </mat-dialog-actions>
+</form>

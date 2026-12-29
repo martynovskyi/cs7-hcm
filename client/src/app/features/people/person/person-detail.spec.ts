@@ -52,6 +52,13 @@ describe('PersonDetail', () => {
     expect(within(breadcrumbs).getByText('Петренко Іван')).toBeInTheDocument();
   });
 
+  it('shows the contacts', async () => {
+    await renderDetail();
+    (await expectRequest('/api/v1/people/5')).flush(person);
+    (await expectRequest('/api/v1/people/5/contacts')).flush([]);
+    expect(await screen.findByRole('region', { name: 'Контакти' })).toBeInTheDocument();
+  });
+
   it('opens the employments page', async () => {
     const { navigate, user } = await renderDetail(['person:read', 'employment:read']);
     (await expectRequest('/api/v1/people/5')).flush(person);

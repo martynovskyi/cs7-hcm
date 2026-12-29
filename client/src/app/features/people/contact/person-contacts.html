@@ -1,0 +1,70 @@
+@if (list.error()) {
+  <app-alert severity="error">Не вдалося завантажити контакти</app-alert>
+}
+
+@if (sections(); as all) {
+  @for (s of all; track s.id) {
+    <section [attr.aria-labelledby]="s.id">
+      <div class="section-header">
+        <h2 class="section-title" [id]="s.id">{{ s.title }}</h2>
+        <button mat-stroked-button type="button" [disabled]="!canUpdate()" (click)="edit(s.ofRelative)">
+          <mat-icon>add</mat-icon>
+          {{ s.add }}
+        </button>
+      </div>
+      <div class="outlined-panel">
+        <table mat-table [dataSource]="s.rows">
+          <ng-container matColumnDef="relative">
+            <th mat-header-cell *matHeaderCellDef>Родич</th>
+            <td mat-cell *matCellDef="let c" class="text">
+              {{ c.relative_name }}
+              @if (c.kinship) {
+                <div class="secondary">{{ c.kinship }}</div>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Вид</th>
+            <td mat-cell *matCellDef="let c">{{ typeInfo(c.type).label }}</td>
+          </ng-container>
+          <ng-container matColumnDef="value">
+            <th mat-header-cell *matHeaderCellDef>Контакт</th>
+            <td mat-cell *matCellDef="let c" class="text">
+              @if (link(c.type, c.value); as href) {
+                <a [href]="href" [attr.target]="c.type === 'messenger' ? '_blank' : null" rel="noopener noreferrer">{{ format(c.type, c.value) }}</a>
+              } @else {
+                {{ format(c.type, c.value) }}
+              }
+              @if (c.is_primary) {
+                <span class="primary">Основний</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="note">
+            <th mat-header-cell *matHeaderCellDef>Примітка</th>
+            <td mat-cell *matCellDef="let c" class="text note">{{ c.note ?? '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions" stickyEnd>
+            <th mat-header-cell *matHeaderCellDef class="actions">Дії</th>
+            <td mat-cell *matCellDef="let c" class="actions">
+              <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Редагувати контакт ' + format(c.type, c.value)" (click)="edit(s.ofRelative, c)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button type="button" [disabled]="!canUpdate()" [attr.aria-label]="'Видалити контакт ' + format(c.type, c.value)" (click)="delete(c)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="s.columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: s.columns"></tr>
+        </table>
+        @if (s.rows.length === 0) {
+          <div class="placeholder">{{ s.empty }}</div>
+        }
+      </div>
+    </section>
+  }
+} @else if (list.isLoading()) {
+  <div class="placeholder"><mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Завантаження контактів" /></div>
+}

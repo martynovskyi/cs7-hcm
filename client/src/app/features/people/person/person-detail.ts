@@ -7,6 +7,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { PersonContacts } from '@/features/people/contact/person-contacts';
 import { Alert } from '@/shared/alert';
 import { AuthService } from '@/shared/auth.service';
 import { FORM_DIALOG } from '@/shared/dialog';
@@ -19,7 +20,7 @@ import { fullName, type PersonDetailData } from './person.types';
 // Shows one person (/people/:id).
 @Component({
   selector: 'app-person-detail',
-  imports: [RouterLink, MatButton, MatIcon, MatProgressSpinner, Alert],
+  imports: [RouterLink, MatButton, MatIcon, MatProgressSpinner, Alert, PersonContacts],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './person-detail.html',
   styleUrl: './person-detail.scss',

@@ -38,7 +38,9 @@ birth date belong to `people`.
 |---|---|---|---|---|
 | Person | `Person`, `people.person` | «Людина»; «Люди» for the list and menu | General data: name, surname, patronymic, birth date | exists |
 | Import | `PersonImport` | «Імпорт» | Adding and updating people from a CSV file | exists |
-| Contact | `PersonContact`, `people.person_contact` | «Контакт» | One way to reach a person: email, phone, messenger | planned |
+| Contact | `PersonContact`, `people.person_contact` | «Контакт» | One way to reach a person: phone, email, messenger or other. Can be **primary** («Основний») among contacts of its type | exists |
+| Relative contact | `PersonContact` with `relative_name` | «Резервний контакт родича» | A contact of the person's relative, a backup for when the person cannot be reached. The relative is not a person record | exists |
+| Kinship | `kinship` | «Ким доводиться» | Who the relative is to the person, e.g. mother. Not a relation: that word is for the organization | exists |
 | Enrollment | `Enrollment`, `people.enrollment` | «Навчання» | One period of study: program or group, start and end dates | planned |
 | Note | `Note`, `people.note` | «Нотатка» | Free text about a person, written by an account | planned |
 | Reminder | `Reminder`, `people.reminder` | «Нагадування» | Something to do about a person by a date | planned |

@@ -1,0 +1,69 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+section,
+app-alert {
+  margin-top: 32px;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.outlined-panel {
+  overflow-x: auto;
+}
+
+table {
+  @include mat.table-overrides((row-item-container-height: 44px, header-container-height: 44px));
+}
+
+.text {
+  min-width: 120px;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  white-space: pre-line;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+.secondary {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.primary {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.placeholder {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+  color: var(--mat-sys-on-surface-variant);
+}

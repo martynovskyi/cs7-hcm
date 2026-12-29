@@ -25,6 +25,9 @@ A permission is `<area>:<operation>`, e.g. `person:update`. There are four opera
 | `department` | ✓ | ✓ | ✓ | ✓ |
 | `absence` | ✓ | ✓ | ✓ | ✓ |
 
+`person` also covers the contacts of a person and of their relatives: adding, changing and deleting a contact are all
+`person:update`.
+
 Importing people needs `person:read`, `person:create` and `person:update` together.
 Importing positions needs `position:read` and `position:create`, and importing departments `department:read` and
 `department:create`.

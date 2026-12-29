@@ -106,6 +106,12 @@ public class SecurityConfig {
         auth.requestMatchers(POST, "/api/v1/people/import", "/api/v1/people/import/preview")
                 .hasAllAuthorities(PERSON_READ, PERSON_CREATE, PERSON_UPDATE);
 
+        // Contacts are part of the data about a person, so any change to them is an update of the person.
+        auth.requestMatchers(GET, "/api/v1/people/*/contacts").hasAuthority(PERSON_READ);
+        auth.requestMatchers(POST, "/api/v1/people/*/contacts").hasAuthority(PERSON_UPDATE);
+        auth.requestMatchers(PATCH, "/api/v1/contacts/*").hasAuthority(PERSON_UPDATE);
+        auth.requestMatchers(DELETE, "/api/v1/contacts/*").hasAuthority(PERSON_UPDATE);
+
         // Employments
         auth.requestMatchers(GET, "/api/v1/employments").hasAuthority(EMPLOYMENT_READ);
         auth.requestMatchers(GET, "/api/v1/employments/*").hasAuthority(EMPLOYMENT_READ);

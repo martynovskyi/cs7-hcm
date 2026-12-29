@@ -46,5 +46,6 @@ The full wanted data: an absent optional field is cleared.
 
 ### Out of scope
 - employment, see [employment-mngmt.md](../employment/employment-mngmt.md)
-- contacts, enrollment, notes, reminders
+- contacts, see [person-contacts.md](person-contacts.md)
+- enrollment, notes, reminders
 - linking a person to an account, and with it the `own` scope
