@@ -3,12 +3,17 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatFormField } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { Alert } from '@/shared/alert';
 import { apiErrorMessage } from '@/shared/api-error';
 import { DateField } from '@/shared/date-field';
 import { AbsenceService } from './absence.service';
 import type { VacationBalance } from './absence.types';
+
+// Offered in the year menu, the current one included. Other periods are entered as dates.
+const YEARS = 10;
 
 export interface VacationBalanceFormDialogData {
   employmentId: number;
@@ -26,7 +31,11 @@ export interface VacationBalanceFormDialogData {
     MatDialogActions,
     MatButton,
     MatFormField,
+    MatIcon,
     MatInput,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
     Alert,
     DateField,
   ],
@@ -40,6 +49,20 @@ export interface VacationBalanceFormDialogData {
         }
         <table class="attr-table">
           <tbody>
+            <tr>
+              <th scope="row">Календарний рік</th>
+              <td>
+                <button mat-stroked-button type="button" [matMenuTriggerFor]="yearMenu">
+                  Обрати рік
+                  <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+                </button>
+                <mat-menu #yearMenu="matMenu">
+                  @for (year of years; track year) {
+                    <button mat-menu-item type="button" (click)="fillYear(year)">{{ year }}</button>
+                  }
+                </mat-menu>
+              </td>
+            </tr>
             <tr>
               <th scope="row">Початок періоду</th>
               <td>
@@ -82,6 +105,7 @@ export class VacationBalanceFormDialog {
   protected readonly dialogRef = inject<MatDialogRef<VacationBalanceFormDialog, boolean>>(MatDialogRef);
   private readonly absences = inject(AbsenceService);
 
+  protected readonly years = Array.from({ length: YEARS }, (_, i) => new Date().getFullYear() - i);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -89,6 +113,10 @@ export class VacationBalanceFormDialog {
     endDate: [this.balance?.end_date ?? ''],
     days: [this.balance?.days ?? null],
   });
+
+  protected fillYear(year: number): void {
+    this.form.patchValue({ startDate: `${year}-01-01`, endDate: `${year}-12-31` });
+  }
 
   protected submit(): void {
     if (this.loading()) return;

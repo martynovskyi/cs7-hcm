@@ -51,6 +51,8 @@ All fields are mandatory. Dates are `yyyy-MM-dd`, from 1900-01-01.
 ### UI
 - the sections «Залишки відпусток», with their total, and «Відсутності» of the employee profile (`/hr/employees/:id`),
   see [employment-mngmt.md](employment-mngmt.md)
+- in the balance form, «Обрати рік» fills the period with a calendar year (1 January – 31 December): the current one or
+  one of the nine before it. The dates can still be changed, e.g. for other periods
 
 ### Out of scope
 - working out balances, days earned, requests and approval, public holidays, a calendar of who is away

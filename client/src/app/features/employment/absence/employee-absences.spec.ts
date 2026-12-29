@@ -136,6 +136,26 @@ describe('EmployeeAbsences', () => {
     await expectRequest({ method: 'PATCH', url: '/api/v1/vacation-balances/1' });
   });
 
+  it('fills the period of a balance with the chosen year', async () => {
+    const user = await renderPage();
+    (await expectRequest(URL)).flush(overview);
+    await user.click(await screen.findByRole('button', { name: 'Додати залишок' }));
+    await screen.findByRole('dialog');
+    // Replaces what was entered before, even if it is not a date.
+    fireEvent.input(screen.getByLabelText('Початок періоду'), { target: { value: 'abc' } });
+
+    const year = new Date().getFullYear() - 1;
+    await user.click(screen.getByRole('button', { name: 'Обрати рік' }));
+    await user.click(await screen.findByRole('menuitem', { name: String(year) }));
+    expect(screen.getByLabelText('Початок періоду')).toHaveValue(`01.01.${year}`);
+    expect(screen.getByLabelText('Кінець періоду')).toHaveValue(`31.12.${year}`);
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Невикористано днів' }), '5');
+    await user.click(screen.getByRole('button', { name: 'Додати' }));
+    const req = await expectRequest({ method: 'POST', url: '/api/v1/employments/10/vacation-balances' });
+    expect(req.request.body).toEqual({ start_date: `${year}-01-01`, end_date: `${year}-12-31`, days: 5 });
+  });
+
   it.each([
     ['Видалити Лікарняний 03.02.2026', 'Лікарняний, 03.02.2026', '/api/v1/absences/3'],
     ['Видалити залишок 01.01.2024 – 31.12.2024', '01.01.2024 – 31.12.2024, 7 днів', '/api/v1/vacation-balances/1'],
