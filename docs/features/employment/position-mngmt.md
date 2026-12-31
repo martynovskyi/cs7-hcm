@@ -26,7 +26,7 @@ View, create, rename, deactivate and delete the positions that people are hired 
 - `409` - name is taken, or the position to delete is used in an employment
 
 ### Data model
-- `employment.position`, created by `docker/initdb/04_employment.sql`
+- `employment.position`, created by `docker/initdb/07_employment_position.sql`
 
 ### Business rules
 - a position that is not used any more is made inactive instead of deleted. It stays in the employments that have it,

@@ -41,7 +41,7 @@ The full wanted data: the positions replace the current ones, and an absent date
   or the employment to delete has days off or vacation balances, see [absence.md](absence.md)
 
 ### Data model
-- `employment.employment`, created by `docker/initdb/04_employment.sql`; refers to `people.person`
+- `employment.employment`, created by `docker/initdb/09_employment_employment.sql`; refers to `people.person`
 - `employment.employment_position` — a position, its department, FTE and dates within an employment; refers to `employment.position` and `employment.department`
 
 ### Business rules

@@ -28,7 +28,7 @@ The full wanted data: an absent optional field is cleared.
 - `404` - person or contact does not exist
 
 ### Data model
-- `people.person_contact`, created by `docker/initdb/06_person_contact.sql`. Rows are deleted together with the person
+- `people.person_contact`, created by `docker/initdb/06_people_contact.sql`. Rows are deleted together with the person
 
 ### Formats
 The server checks the value (`ContactValue`) and stores it in one form; the client has the same rules (`contact.format.ts`).

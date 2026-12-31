@@ -1,4 +1,4 @@
--- The people domain: its tables, permissions and grants. Needs only the iam schema and account
+-- People: the schema, its tables, permissions and grants. Needs only the iam schema and account
 -- `master`, so it can also be run by hand on a database created before this file existed.
 BEGIN;
 

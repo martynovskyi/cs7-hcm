@@ -1,5 +1,5 @@
 -- Contacts of people and of their relatives. Extends the people schema, so it can also be run by hand on a
--- database that already has 03_people.sql. Uses the person:* permissions, so it adds none.
+-- database that already has 05_people_person.sql. Uses the person:* permissions, so it adds none.
 BEGIN;
 
 -- One way to reach a person, or a relative of theirs as a backup. Deleted together with the person.

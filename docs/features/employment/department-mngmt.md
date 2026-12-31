@@ -27,7 +27,7 @@ View, create, rename, deactivate and delete the departments that people work in.
 - `409` - name is taken, or the department to delete is used in an employment
 
 ### Data model
-- `employment.department`, created by `docker/initdb/04_employment.sql`
+- `employment.department`, created by `docker/initdb/08_employment_department.sql`
 
 ### Business rules
 - a department that is closed or not used any more is made inactive instead of deleted. It stays in the employments that

@@ -115,7 +115,7 @@ log.error("Something failed", ex);
 
 ### Database
 
-- `docker/initdb/` creates the initial schema. Later changes are Flyway scripts in `src/main/resources/db/migration` (`.\migrate.ps1 create <name>`), applied when the server starts. Hibernate only validates the schema.
+- `docker/initdb/` creates the initial schema. Its files are named `<number>_<domain>_<area>[_<purpose>].sql`, e.g. `08_employment_department.sql` or `04_iam_role_seed.sql`, and run in number order; an area's permissions and grants are in its own file. Later changes are Flyway scripts in `src/main/resources/db/migration` (`.\migrate.ps1 create <name>`), applied when the server starts. Hibernate only validates the schema.
 - Use derived queries or `@Query` with named parameters; never build SQL from user input.
 - Link tables carry `created_by`, so they are written with native queries instead of `@ManyToMany`.
 - `TIMESTAMP` columns hold UTC: use `UtcTime.now()`.

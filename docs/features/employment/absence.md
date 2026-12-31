@@ -36,7 +36,7 @@ All fields are mandatory. Dates are `yyyy-MM-dd`, from 1900-01-01.
 - `409` - the period overlaps another absence, or another balance, of the same employment
 
 ### Data model
-- `employment.absence` and `employment.vacation_balance`, created by `docker/initdb/05_absence.sql`; both refer to
+- `employment.absence` and `employment.vacation_balance`, created by `docker/initdb/10_employment_absence.sql`; both refer to
   `employment.employment`
 
 ### Business rules

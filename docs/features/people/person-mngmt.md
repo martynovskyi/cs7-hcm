@@ -31,7 +31,7 @@ The full wanted data: an absent optional field is cleared.
 - `409` - the person to delete still has related records, such as an employment
 
 ### Data model
-- `people.person`, created by `docker/initdb/03_people.sql`. Names use the `uk-x-icu` collation, so that
+- `people.person`, created by `docker/initdb/05_people_person.sql`. Names use the `uk-x-icu` collation, so that
   Ukrainian letters are sorted alphabetically and search ignores case
 
 ### Business rules

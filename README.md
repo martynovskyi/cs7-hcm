@@ -6,19 +6,28 @@ Open-source, self-hosted web service for document management.
 
 `docker compose up -d postgres` runs the scripts in `docker/initdb/` on first start: the `iam` schema with a `master` account (Admin role), and the `people` and `employment` schemas. On its first start the server generates a random password for `master` and prints it once in its log (look for `one-time password`); you must change it at the first login.
 
-A database created by an older version needs the scripts it is missing, once each and in this order, before the new server starts. Skip `03_people.sql` if the `people` schema already exists:
+The files are named `<number>_<domain>_<area>[_<purpose>].sql` and run in number order.
+
+A database created by an older version needs the scripts it is missing, once each and in this order, before the new server starts. Remove from the list the files whose table already exists:
+
+| File | Table |
+|---|---|
+| `05_people_person.sql` | `people.person` |
+| `06_people_contact.sql` | `people.person_contact` |
+| `07_employment_position.sql` | `employment.position` |
+| `08_employment_department.sql` | `employment.department` |
+| `09_employment_employment.sql` | `employment.employment` |
+| `10_employment_absence.sql` | `employment.absence` |
 
 ```bash
-docker compose cp docker/initdb/03_people.sql postgres:/tmp/03_people.sql
-docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/03_people.sql'
-
-docker compose cp docker/initdb/04_employment.sql postgres:/tmp/04_employment.sql
-docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/04_employment.sql'
-docker compose cp docker/initdb/05_absence.sql postgres:/tmp/05_absence.sql
-docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/05_absence.sql'
-docker compose cp docker/initdb/06_person_contact.sql postgres:/tmp/06_person_contact.sql
-docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/06_person_contact.sql'
+for f in 05_people_person 06_people_contact 07_employment_position 08_employment_department \
+         09_employment_employment 10_employment_absence; do
+  docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+    < "docker/initdb/$f.sql" || break
+done
 ```
+
+The scripts were renamed and split; the schema they create is the same, so a database that has all these tables needs nothing.
 
 If `employment.employment` still has the columns `start_date` and `end_date`, move them to the positions. Make a backup, stop the server and run this in `psql`:
 

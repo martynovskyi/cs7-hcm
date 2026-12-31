@@ -1,5 +1,5 @@
 -- Days off and unused vacation of employees, with their permissions and grants. Extends the employment
--- schema, so it can also be run by hand on a database that already has 04_employment.sql.
+-- schema, so it can also be run by hand on a database that already has 09_employment_employment.sql.
 BEGIN;
 
 -- Days off that an employee takes. An employment that has any cannot be deleted.
